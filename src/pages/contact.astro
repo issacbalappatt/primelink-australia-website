@@ -5,13 +5,13 @@ import PageHero from '../components/PageHero.astro';
 import { site } from '../config/site';
 
 const channels = [
-  { title: 'Sales and quotes', text: 'Part enquiries, quotes and orders.', email: site.contact.salesEmail },
+  { title: 'Sales and quotes', text: 'Part enquiries, testing proposals, quotes and orders.', email: site.contact.salesEmail },
   { title: 'General enquiries', text: 'Accounts, suppliers and everything else.', email: site.contact.generalEmail },
 ];
 ---
 
 <Base title="Contact" description="Contact Primelink Australia about HVAC and refrigeration spare parts: quotes, orders, logistics and general enquiries.">
-  <PageHero title="Contact us" lead="Talk to a person who understands HVAC parts. For part enquiries, the quote form is the fastest route." crumbs={[{ label: 'Contact' }]} />
+  <PageHero title="Contact us" lead="Tell us what you need tested, certified or supplied. For a list of spare parts, use the quote form." crumbs={[{ label: 'Contact' }]} />
 
   <section class="py-12 md:py-16">
     <div class="wrap grid gap-12 lg:grid-cols-12">
@@ -68,6 +68,7 @@ const channels = [
             <span>Topic</span>
             <select name="topic" class="input" data-label="Topic">
               <option>Part enquiry</option>
+              <option>Testing and certification</option>
               <option>Existing order</option>
               <option>Spares programme or shutdown</option>
               <option>Supplier enquiry</option>
@@ -94,6 +95,9 @@ const channels = [
 <script>
   import { initForm } from '../scripts/forms';
   const form = document.getElementById('contact-form') as HTMLFormElement;
+  const topic = new URLSearchParams(location.search).get('topic');
+  const topics = form.querySelector<HTMLSelectElement>('[name="topic"]');
+  if (topics && topic && Array.from(topics.options).some((option) => option.value === topic)) topics.value = topic;
   initForm(form, {
     to: form.dataset.to || '',
     subject: (fd) => `Website enquiry: ${fd.get('topic') || 'General'}`,

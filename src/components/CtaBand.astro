@@ -4,9 +4,13 @@ import { site } from '../config/site';
 
 interface Props {
   title?: string;
+  href?: string;
+  label?: string;
   text?: string;
 }
 const {
+  href = '/request-a-quote/',
+  label = 'Request a quote',
   title = 'Send us a part number. We send you a quote.',
   text = `Add as many lines as you need, with photos or drawings. We aim to reply within ${site.quoteResponse}.`,
 } = Astro.props;
@@ -19,8 +23,8 @@ const {
       <p class="t-lead mt-4 max-w-xl text-ink/80">{text}</p>
     </div>
     <div class="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
-      <a href="/request-a-quote/" class="btn btn-dark">
-        <Icon name="tabler:file-text" class="size-5" aria-hidden="true" />Request a quote
+      <a href={href} class="btn btn-dark">
+        <Icon name="tabler:file-text" class="size-5" aria-hidden="true" />{label}
       </a>
       <a href={`mailto:${site.contact.salesEmail}`} class="btn border border-ink/30 text-ink hover:border-ink">
         <Icon name="tabler:mail" class="size-5" aria-hidden="true" />Email the sales team

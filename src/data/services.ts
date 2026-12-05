@@ -4,6 +4,7 @@ export interface Service {
   short: string;
   icon: string;
   intro: string;
+  enquiryTopic?: string;
   steps?: { title: string; text: string }[];
   points: { title: string; text: string }[];
 }
@@ -61,6 +62,31 @@ export const services: Service[] = [
       { title: 'Australian requirements', text: 'We understand AS/NZS 60079 requirements for equipment used in Australia.' },
       { title: 'Hydrogen and IIC areas', text: 'We source equipment rated for gas group IIC and IIB+H2 for hydrogen sites.' },
       { title: 'Zone 1 and Zone 2', text: 'Parts for gas and dust hazardous areas, matched to the equipment protection level.' },
+    ],
+  },
+  {
+    slug: 'testing-and-certification',
+    name: 'Product testing and certification support',
+    short: 'Plan IECEx and ATEX assessments, product testing, inspections and training with an Australian point of contact.',
+    icon: 'tabler:clipboard-check',
+    enquiryTopic: 'Testing and certification',
+    intro:
+      'Bring us a new design, a change to certified equipment or a site inspection requirement. Primelink helps define the work and coordinates the laboratory, assessor or training provider. Your proposal identifies who will do the work, where it will take place and who can issue each report or certificate.',
+    points: [
+      { title: 'IECEx and ATEX equipment', text: 'Scope design reviews, sample testing and certificate variations for electrical equipment and assemblies. For mechanical equipment, scope ignition hazard assessments and non-electrical protection testing.' },
+      { title: 'High-voltage motors', text: 'Arrange specialist gas testing for applicable motor designs. Send the protection concept, voltage rating, machine drawings and intended gas group for a scope review.' },
+      { title: 'Indian market approvals', text: 'Identify the BIS, PESO or DGMS route relevant to the product and end use. We coordinate the application evidence with the responsible laboratory or authority.' },
+      { title: 'Electrical safety and EMC', text: 'Arrange safe-area electrical safety, electromagnetic emissions and immunity testing. For CE marking, we help scope the evidence needed for the intended European market.' },
+      { title: 'Enclosure and environmental testing', text: 'Specify dust and water ingress tests against the target IP rating. Select temperature, humidity and salt mist tests to match the operating environment.' },
+      { title: 'Inspection and audit support', text: 'Scope area classification, initial and periodic Ex inspections, and visual, close or detailed inspection work. Manufacturers can also request preparation for a factory quality assessment.' },
+      { title: 'Training and personnel competency', text: 'Arrange training for equipment designers, manufacturers and site personnel. For IECEx CoPC or CompEx enquiries, we identify the relevant units and assessment provider.' },
+      { title: 'Calibration and validation', text: 'Arrange electrical, temperature and pressure instrument calibration. For cold rooms, ovens and storage areas, request temperature mapping or equipment qualification documentation.' },
+    ],
+    steps: [
+      { title: 'Describe the job', text: 'Send the product or site location, intended market, target date and any existing certificate number.' },
+      { title: 'Agree the scope', text: 'We identify applicable tests, drawings, samples and deliverables with the provider.' },
+      { title: 'Review the proposal', text: 'Check the provider, assessment location, scope of accreditation, price and lead time before committing.' },
+      { title: 'Receive the records', text: 'The laboratory provides its results. The responsible certification body makes the certification decision and issues the certificate when requirements are met.' },
     ],
   },
   {

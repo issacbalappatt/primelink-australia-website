@@ -13,10 +13,11 @@ interface Props {
   service: Service;
 }
 const { service: s } = Astro.props;
+const enquiryUrl = s.enquiryTopic ? `/contact/?topic=${encodeURIComponent(s.enquiryTopic)}#contact-form` : '/request-a-quote/';
 const others = services.filter((o) => o.slug !== s.slug);
 ---
 
-<Base title={s.name} description={`${s.short} HVAC and refrigeration spare parts services from Primelink Australia.`} keywords={[s.name, 'HVAC spare parts', 'recommended spares lists']}>
+<Base title={s.name} description={s.enquiryTopic ? s.short : `${s.short} HVAC and refrigeration spare parts services from Primelink Australia.`} keywords={s.enquiryTopic ? [s.name, 'IECEx', 'ATEX', 'product testing'] : [s.name, 'HVAC spare parts', 'recommended spares lists']}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify({
     '@context': 'https://schema.org', '@type': 'Service',
     name: s.name, description: s.intro,
@@ -29,7 +30,7 @@ const others = services.filter((o) => o.slug !== s.slug);
     <div class="wrap grid gap-12 lg:grid-cols-12">
       <p class="text-[1.3rem] leading-relaxed text-ink lg:col-span-7" style="font-stretch:102%">{s.intro}</p>
       <div class="lg:col-span-4 lg:col-start-9">
-        <a href="/request-a-quote/" class="btn btn-primary w-full justify-center">Start a request</a>
+        <a href={enquiryUrl} class="btn btn-primary w-full justify-center">{s.enquiryTopic ? 'Discuss your assessment' : 'Start a request'}</a>
         <a href="/contact/" class="btn btn-outline mt-3 w-full justify-center">Talk to the team</a>
       </div>
     </div>
@@ -91,5 +92,5 @@ const others = services.filter((o) => o.slug !== s.slug);
     </div>
   </section>
 
-  <CtaBand />
+  {s.enquiryTopic ? <CtaBand title="What do you need assessed?" text="Tell us about the equipment or installation, the intended market and your target date." href={enquiryUrl} label="Discuss your assessment" /> : <CtaBand />}
 </Base>
