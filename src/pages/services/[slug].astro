@@ -28,7 +28,14 @@ const others = services.filter((o) => o.slug !== s.slug);
 
   <section class="py-16 md:py-24">
     <div class="wrap grid gap-12 lg:grid-cols-12">
-      <p class="text-[1.3rem] leading-relaxed text-ink lg:col-span-7" style="font-stretch:102%">{s.intro}</p>
+      <div class="lg:col-span-7">
+        <p class="text-[1.3rem] leading-relaxed text-ink" style="font-stretch:102%">{s.intro}</p>
+        {s.slug === 'testing-and-certification' && (
+          <p class="mt-5 leading-relaxed text-ink">
+            Primelink Australia works in association with <a href="https://karandikarlab.com/" class="font-semibold underline underline-offset-4">Karandikar Laboratories Pvt. Ltd.</a> to support product testing and certification.
+          </p>
+        )}
+      </div>
       <div class="lg:col-span-4 lg:col-start-9">
         <a href={enquiryUrl} class="btn btn-primary w-full justify-center">{s.enquiryTopic ? 'Discuss your assessment' : 'Start a request'}</a>
         <a href="/contact/" class="btn btn-outline mt-3 w-full justify-center">Talk to the team</a>
