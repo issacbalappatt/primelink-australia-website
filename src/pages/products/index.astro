@@ -8,21 +8,26 @@ import { categories } from '../../data/products';
 import { equipment } from '../../data/equipment';
 
 const index = categories.flatMap((c) =>
-  c.parts.map((p) => ({ part: p.name, note: p.note, cat: c.name, slug: c.slug })),
+  c.parts.map((p) => ({ part: p.name, note: p.note, cat: c.name, slug: c.slug, makes: c.makes })),
 );
 ---
 
 <Base title="HVAC spare parts catalogue" description="HVAC and refrigeration spare parts: compressors, coils, Ex-rated fans and motors, controls, valves, dampers, filters and heaters, for packaged units, chillers, AHUs, cabinet coolers and more." keywords={['HVAC spare parts', 'chiller spare parts', 'packaged HVAC unit spares', 'cabinet cooler spares', 'Ex-rated fan motors']}>
   <PageHero
     title="HVAC spare parts catalogue"
-    lead="Eight product families, from the original maker or a qualified alternative. Search by part type, or send us the part number."
+    lead="Eight product families, from the original maker or a qualified alternative. Search by manufacturer or part type. Enter a part number to request a sourcing check."
     crumbs={[{ label: 'Products' }]}
   >
     <div class="mt-10 max-w-2xl">
-      <label for="cat-search" class="t-label">Search part types</label>
+      <label for="cat-search" class="t-label">Search manufacturers and parts</label>
       <div class="relative mt-2">
         <Icon name="tabler:search" class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-steel" aria-hidden="true" />
-        <input id="cat-search" type="search" class="input h-13 pl-12 text-[1.05rem]" placeholder="For example: solenoid valve, blast damper, Ex motor" autocomplete="off" />
+        <input id="cat-search" type="search" class="input scroll-mt-36 h-13 pl-12 text-[1.05rem]" placeholder="Try Bitzer compressor, fan motor or a part number" autocomplete="off" />
+      </div>
+      <p class="mt-3 text-sm">Manufacturer names identify product families. Exact model, availability and suitability are checked on enquiry.</p>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <a class="link" href="#manufacturers">Browse manufacturers</a>
+        <a class="link" href="/PrimeLink-Capability.pdf" download>Capability statement (PDF)</a>
       </div>
     </div>
   </PageHero>
@@ -34,14 +39,26 @@ const index = categories.flatMap((c) =>
       <div id="search-empty" class="hidden rounded-[var(--radius-card)] bg-fog p-8">
         <p class="t-h3 text-ink">No matching part type in the catalogue</p>
         <p class="mt-2 text-steel">The catalogue shows typical items only. Send us the part number or a photo and we will search for it.</p>
-        <a id="search-rfq" href="/request-a-quote/" class="btn btn-primary mt-5">Request this part</a>
       </div>
+      <a id="search-rfq" href="/request-a-quote/" class="btn btn-primary mt-5">Request a quote for this search</a>
     </div>
   </section>
 
   <section class="py-16 md:py-24">
     <div class="wrap grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {categories.map((c) => <CategoryCard category={c} examples={4} />)}
+    </div>
+  </section>
+
+  <section id="manufacturers" class="scroll-mt-28 border-t border-line bg-fog-2 py-16">
+    <div class="wrap">
+      <h2 class="t-h2 text-ink">Find parts by manufacturer</h2>
+      <p class="mt-4 max-w-2xl text-steel">Choose the name on the equipment label to see relevant product families. PrimeLink is an independent supplier.</p>
+      <ul class="mt-7 grid grid-cols-2 gap-3 md:grid-cols-4">
+        {Array.from(new Set(categories.flatMap(c => c.makes))).sort().map(make =>
+          <li><a class="block rounded-lg border border-line bg-white p-4 text-ink hover:underline" href={`?make=${encodeURIComponent(make)}#cat-search`}>{make}</a></li>
+        )}
+      </ul>
     </div>
   </section>
 
@@ -98,7 +115,7 @@ const index = categories.flatMap((c) =>
 <script is:inline type="application/json" id="part-index" set:html={JSON.stringify(index)} />
 
 <script>
-  type Row = { part: string; note: string; cat: string; slug: string };
+  type Row = { part: string; note: string; cat: string; slug: string; makes: string[] };
   const data: Row[] = JSON.parse(document.getElementById('part-index')?.textContent || '[]');
   const input = document.getElementById('cat-search') as HTMLInputElement | null;
   const section = document.getElementById('search-results')!;
@@ -115,10 +132,13 @@ const index = categories.flatMap((c) =>
       section.classList.add('hidden');
       return;
     }
-    const terms = q.split(/\s+/);
+    const normalise = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '');
+    const terms = q.split(/\s+/).map(normalise).filter(Boolean);
+    const exactMake = data.some(r => r.makes.some(m => normalise(m) === normalise(q)));
     const hits = data.filter((r) => {
-      const hay = `${r.part} ${r.note} ${r.cat}`.toLowerCase();
-      return terms.every((t) => hay.includes(t));
+      if (exactMake) return r.makes.some(m => normalise(m) === normalise(q));
+      const fields = [r.part, r.note, r.cat, ...r.makes].map(normalise);
+      return terms.length > 0 && terms.every(t => fields.some(f => f.includes(t)));
     });
     section.classList.remove('hidden');
     count.textContent = hits.length ? `${hits.length} matching part type${hits.length === 1 ? '' : 's'}` : '';
@@ -135,4 +155,7 @@ const index = categories.flatMap((c) =>
       .join('');
   };
   input?.addEventListener('input', run);
+  const make = new URLSearchParams(location.search).get('make');
+  if (input && make && data.some(r => r.makes.includes(make))) input.value = make;
+  run();
 </script>

@@ -67,6 +67,8 @@ const year = new Date().getFullYear();
         <p class="text-[0.95rem] font-[600] text-white">Company</p>
         <ul class="mt-4 grid gap-2.5 text-[0.9rem]">
           {nav.company.map((c) => <li><a href={c.href} class="hover:text-white">{c.label}</a></li>)}
+          <li><a href="/products/#manufacturers" class="hover:text-white">Manufacturers</a></li>
+          <li><a href="/PrimeLink-Capability.pdf" download class="hover:text-white">Capability statement (PDF)</a></li>
           <li><a href="/request-a-quote/" class="hover:text-white">Request a quote</a></li>
         </ul>
       </div>
