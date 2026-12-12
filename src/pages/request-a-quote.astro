@@ -30,6 +30,12 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
           <fieldset>
             <legend class="t-h3 text-ink">Parts</legend>
             <p class="t-small mt-1 text-steel">Enter the OEM part number if you have it. If not, describe the part and attach a photo below.</p>
+            <details class="mt-4 rounded-lg border border-line bg-fog-2 p-4">
+              <summary class="cursor-pointer font-semibold text-ink">Quoting a shutdown or a full spare parts list?</summary>
+              <p class="mt-3 text-steel">Use your own list or download the template. Enter one item per row, then add the file under Attachments below. Include the site delivery date and flag any items needed earlier.</p>
+              <a class="link mt-3 inline-block" download="PrimeLink-spares-RFQ.csv" href="data:text/csv;charset=utf-8,Line%2CSite%20or%20project%2CEquipment%20tag%2CEquipment%20model%2CManufacturer%2CPart%20number%2CDescription%2CQuantity%2CUnit%2CRequired%20on%20site%20YYYY-MM-DD%2CDelivery%20postcode%20and%20country%2CAlternatives%20permitted%2CCertificates%20or%20documents%20required%2CNotes%0D%0A">Download the RFQ template (CSV)</a>
+              <p class="mt-3 text-steel">For an obsolete part, include the original model, a nameplate photo and whether you will consider alternatives. For hazardous areas, list the documentation your site requires.</p>
+            </details>
             <div id="lines" class="mt-6 grid gap-4">
               <div class="line grid gap-3 rounded-[var(--radius-card)] border border-line p-4 md:grid-cols-[1.2fr_1fr_1.6fr_5rem_auto] md:items-end md:border-0 md:p-0" data-line>
                 <label class="field"><span>Part number</span><input name="line_part[]" class="input" autocomplete="off" /></label>
@@ -59,7 +65,7 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
                 <input name="attachments" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls,.csv,.doc,.docx" class="input file:mr-3 file:rounded file:border-0 file:bg-fog file:px-3 file:py-1.5 file:font-[560] file:text-ink" />
               </label>
             </div>
-            <p class="t-small mt-2 text-steel">Nameplate photos, drawings, datasheets or a spares list. PDF, image, Excel or Word. Up to 5 files, 10 MB combined.</p>
+            <p class="t-small mt-2 text-steel">Nameplate photos, drawings, datasheets or a spares list. PDF, image, Excel, CSV or Word. Up to 5 files, 10 MB combined.</p>
           </fieldset>
 
           <fieldset>
