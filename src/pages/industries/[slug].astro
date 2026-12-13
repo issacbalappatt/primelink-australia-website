@@ -17,10 +17,36 @@ interface Props {
 const { industry: i } = Astro.props;
 const cats = i.supply.map(getCategory).filter((c) => !!c);
 const others = industries.filter((o) => o.slug !== i.slug);
+
+// Reuse the existing catalogue and quote fields. Keep other industry pages unchanged.
+const guide = i.slug === 'mining-minerals' ? {
+  title: 'Mining HVAC spares for switchrooms and E-houses',
+  description: 'Request filters, fan motors and condenser coils for Australian mine switchrooms and E-houses. Compare what to include for each part before a shutdown.',
+  heading: 'Mine switchroom cooling spares',
+  context: 'Mine switchroom',
+  tip: 'If the switchroom has two cooling units, list each unit tag and model separately. Give the quantity per unit and the total needed on site.',
+  lines: [
+    { part: 'Pressurisation filter', category: 'filters-air-quality', details: 'Include the filter label, frame width, height and depth in millimetres, and the number fitted per bank.' },
+    { part: 'Fan motor', category: 'fans-motors', details: 'Send the motor nameplate and fan model. Specify whether you need the motor alone or the complete fan assembly.' },
+    { part: 'Condenser coil', category: 'coils-heat-exchangers', details: 'Attach the unit model and a drawing or photos showing the coil dimensions, connection side and mounting points.' },
+  ],
+} : i.slug === 'lng-gas-processing' ? {
+  title: 'LNG plant and analyser shelter HVAC spares',
+  description: 'Request analyser shelter HVAC spares for Australian LNG and gas plants. Prepare compressor, controller and intake filter details for a planned outage.',
+  heading: 'Analyser shelter HVAC spares',
+  context: 'Analyser shelter',
+  tip: 'Include the shelter tag and the cooling unit model. For a hazardous area, attach the original marking and list the certificates your site requires.',
+  lines: [
+    { part: 'Compressor', category: 'compressors', details: 'Attach the compressor and packaged unit nameplates. Include the refrigerant designation and full model suffix.' },
+    { part: 'HVAC controller', category: 'controls-instrumentation', details: 'Include the controller order code and revision. Specify whether you need the display, control board or a complete module.' },
+    { part: 'Intake filter', category: 'filters-air-quality', details: 'Identify the air intake or pressurisation unit. Include the filter grade, frame dimensions and quantity for each stage.' },
+  ],
+} : null;
+
 ---
 
-<Base title={`${i.name} HVAC spare parts`} description={`${i.short} Primelink Australia supplies HVAC and refrigeration spare parts with full documentation and delivery to site.`} keywords={i.keywords}>
-  <PageHero title={i.name} lead={i.short} crumbs={[{ label: 'Industries', href: '/industries/' }, { label: i.name }]} tone="dark" />
+<Base title={guide?.title ?? `${i.name} HVAC spare parts`} description={guide?.description ?? `${i.short} Primelink Australia supplies HVAC and refrigeration spare parts with full documentation and delivery to site.`} keywords={i.keywords}>
+  <PageHero title={guide?.title ?? i.name} lead={i.short} crumbs={[{ label: 'Industries', href: '/industries/' }, { label: i.name }]} tone="dark" />
 
   <section class="py-16 md:py-24">
     <div class="wrap grid gap-12 lg:grid-cols-12">
@@ -44,6 +70,28 @@ const others = industries.filter((o) => o.slug !== i.slug);
       </div>
     </div>
   </section>
+
+  {guide && (
+    <section class="pb-16 md:pb-24" aria-labelledby="parts-guide">
+      <div class="wrap">
+        <h2 id="parts-guide" class="t-h2 text-ink">{guide.heading}</h2>
+        <p class="mt-4 max-w-3xl text-steel">{guide.tip}</p>
+        <p class="mt-3 text-steel">Choose a part to start a quote with the description and product family filled in.</p>
+        <ul class="mt-7 grid gap-5 md:grid-cols-3">
+          {guide.lines.map((line) => (
+            <li class="flex flex-col rounded-[var(--radius-card)] border border-line p-6">
+              <h3 class="t-h3 text-ink">{line.part}</h3>
+              <p class="mt-3 mb-6 text-steel">{line.details}</p>
+              <a class="link mt-auto self-start py-2" href={`/request-a-quote/?part=${encodeURIComponent(guide.context + ' / ' + line.part)}&category=${line.category}`}>
+                Start quote for {line.part === 'HVAC controller' ? line.part : line.part.toLowerCase()}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-6 text-steel">For several items, <a class="link" href="/request-a-quote/?category=mixed">attach a shutdown spares list</a> with quantities and required dates. For a discontinued model, see <a class="link" href="/services/obsolete-parts/">obsolete part sourcing</a>.</p>
+      </div>
+    </section>
+  )}
 
   <section class="border-y border-line bg-fog py-16 md:py-24">
     <div class="wrap">
