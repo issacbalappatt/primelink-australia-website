@@ -31,15 +31,15 @@ export const services: Service[] = [
   },
   {
     slug: 'obsolete-parts',
-    name: 'Obsolete parts and cross-reference',
-    short: 'Equivalent parts for discontinued items, checked against the original data.',
+    name: 'Obsolete HVAC spare parts',
+    short: 'Request an original part or a comparison of replacement options for a discontinued HVAC or refrigeration component.',
     icon: 'tabler:arrows-exchange',
     intro:
-      'Many plants, mines and offshore facilities run HVAC equipment that is twenty or thirty years old. When the original part is no longer made, we find remaining stock or an engineered equivalent, and we document the differences so your engineers can approve the change.',
+      'Send the full part number, including any suffix, and a photo of the equipment nameplate. For a mine switchroom fan motor or an analyser shelter controller, include the unit model as well as the component label. Tell us if your site accepts alternatives for engineering review or requires the original part.',
     steps: [
       { title: 'Collect the data', text: 'Nameplates, drawings, datasheets and photos of the installed part.' },
       { title: 'Search for remaining stock', text: 'We check makers, distributors and surplus stock worldwide.' },
-      { title: 'Propose an equivalent', text: 'If no stock exists, we propose a replacement that fits form, fit and function.' },
+      { title: 'Propose an equivalent', text: 'If alternatives are permitted, we compare candidate parts against the original specification.' },
       { title: 'Document the change', text: 'We give you a comparison sheet to support your management of change.' },
     ],
     points: [
@@ -91,19 +91,19 @@ export const services: Service[] = [
   },
   {
     slug: 'shutdown-support',
-    name: 'Shutdown and turnaround support',
-    short: 'Spares planned, kitted and delivered before your outage window opens.',
+    name: 'Shutdown and turnaround HVAC spares',
+    short: 'Request a quote for a mixed list of HVAC and refrigeration parts for a mine shutdown, LNG turnaround or planned outage.',
     icon: 'tabler:calendar-event',
     intro:
-      'A shutdown has a fixed window. Parts that arrive late cost more than parts that cost more. We work from your work packs to plan, expedite and kit HVAC spares so they arrive on site before the first permit is issued.',
+      'Attach your existing work pack or use the spreadsheet on the quote form. Put each item on its own row with the equipment tag, part number and quantity. For remote sites, distinguish the freight depot cut-off from the date the maintenance crew needs the parts. Flag any item that could delay the shutdown.',
     steps: [
       { title: 'Review the scope', text: 'We review the HVAC work packs and spares lists with your planners.' },
       { title: 'Order early', text: 'We place long-lead items first and track them weekly.' },
       { title: 'Kit and label', text: 'We pack parts by work order, so each crew gets what it needs.' },
-      { title: 'Deliver to site', text: 'We deliver to the site, the laydown yard or the supply base on the agreed date.' },
+      { title: 'Deliver to site', text: 'Specify the receiving point, access hours and freight cut-off so we can check the proposed delivery schedule.' },
     ],
     points: [
-      { title: 'Weekly expediting reports', text: 'Status of every line, every week, until delivery.' },
+      { title: 'Order tracking', text: 'Agree on progress updates for critical items and flag changes to expected dispatch dates.' },
       { title: 'Kits by work order', text: 'Less time searching, more time working.' },
       { title: 'Contingency spares', text: 'Advice on extra items to hold in case of findings during inspection.' },
     ],

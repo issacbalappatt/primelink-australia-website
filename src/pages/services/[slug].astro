@@ -13,11 +13,26 @@ interface Props {
   service: Service;
 }
 const { service: s } = Astro.props;
-const enquiryUrl = s.enquiryTopic ? `/contact/?topic=${encodeURIComponent(s.enquiryTopic)}#contact-form` : '/request-a-quote/';
+const request = s.slug === 'shutdown-support' ? {
+  href: '/request-a-quote/?category=mixed',
+  label: 'Quote a shutdown list',
+  guide: '/insights/planning-hvac-spares-for-shutdowns/',
+  link: 'How to plan a shutdown spares list',
+  title: 'Have a work pack ready?',
+  text: 'Upload your spreadsheet or PDF once. Include the delivery point and the earliest date needed.',
+} : s.slug === 'obsolete-parts' ? {
+  href: '/request-a-quote/?request=obsolete',
+  label: 'Request a part search',
+  guide: '/insights/sourcing-obsolete-hvac-parts/',
+  link: 'How to compare discontinued HVAC parts',
+  title: 'Working from an old nameplate?',
+  text: 'Attach a clear photo of the original label and any drawings. Identify which dimensions or connections must stay the same.',
+} : null;
+const enquiryUrl = request ? request.href : s.enquiryTopic ? `/contact/?topic=${encodeURIComponent(s.enquiryTopic)}#contact-form` : '/request-a-quote/';
 const others = services.filter((o) => o.slug !== s.slug);
 ---
 
-<Base title={s.name} description={s.enquiryTopic ? s.short : `${s.short} HVAC and refrigeration spare parts services from Primelink Australia.`} keywords={s.enquiryTopic ? [s.name, 'IECEx', 'ATEX', 'product testing'] : [s.name, 'HVAC spare parts', 'recommended spares lists']}>
+<Base title={s.name} description={request || s.enquiryTopic ? s.short : `${s.short} HVAC and refrigeration spare parts services from Primelink Australia.`} keywords={s.enquiryTopic ? [s.name, 'IECEx', 'ATEX', 'product testing'] : [s.name, 'HVAC spare parts', 'recommended spares lists']}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify({
     '@context': 'https://schema.org', '@type': 'Service',
     name: s.name, description: s.intro,
@@ -37,7 +52,8 @@ const others = services.filter((o) => o.slug !== s.slug);
         )}
       </div>
       <div class="lg:col-span-4 lg:col-start-9">
-        <a href={enquiryUrl} class="btn btn-primary w-full justify-center">{s.enquiryTopic ? 'Discuss your assessment' : 'Start a request'}</a>
+        <a href={enquiryUrl} class="btn btn-primary w-full justify-center">{request?.label ?? (s.enquiryTopic ? 'Discuss your assessment' : 'Start a request')}</a>
+        {request && <a href={request.guide} class="link my-3 block py-2">{request.link}</a>}
         <a href="/contact/" class="btn btn-outline mt-3 w-full justify-center">Talk to the team</a>
       </div>
     </div>
@@ -99,5 +115,5 @@ const others = services.filter((o) => o.slug !== s.slug);
     </div>
   </section>
 
-  {s.enquiryTopic ? <CtaBand title="What do you need assessed?" text="Tell us about the equipment or installation, the intended market and your target date." href={enquiryUrl} label="Discuss your assessment" /> : <CtaBand />}
+  {request ? <CtaBand title={request.title} text={request.text} href={request.href} label={request.label} /> : s.enquiryTopic ? <CtaBand title="What do you need assessed?" text="Tell us about the equipment or installation, the intended market and your target date." href={enquiryUrl} label="Discuss your assessment" /> : <CtaBand />}
 </Base>
