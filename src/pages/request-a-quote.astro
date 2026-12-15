@@ -198,8 +198,11 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
     refresh();
   });
 
-  // Prefill from ?part= and ?category=
+  // Keep the equipment maker separate from the part number or description.
   const params = new URLSearchParams(location.search);
+  const maker = params.get('make');
+  const makerInput = template.querySelector<HTMLInputElement>('[name="line_maker[]"]');
+  if (maker && makerInput && !makerInput.value) makerInput.value = maker.trim().slice(0, 100);
   const part = params.get('part');
   const cat = params.get('category');
   if (part) {

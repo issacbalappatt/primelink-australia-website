@@ -7,15 +7,14 @@ import CtaBand from '../../components/CtaBand.astro';
 import { categories } from '../../data/products';
 import { equipment } from '../../data/equipment';
 
-const index = categories.flatMap((c) =>
-  c.parts.map((p) => ({ part: p.name, note: p.note, cat: c.name, slug: c.slug, makes: c.makes })),
-);
+const index = categories.map(({ slug, name, makes, parts }) => ({ slug, name, makes, parts }));
+const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort();
 ---
 
-<Base title="HVAC spare parts catalogue" description="HVAC and refrigeration spare parts: compressors, coils, Ex-rated fans and motors, controls, valves, dampers, filters and heaters, for packaged units, chillers, AHUs, cabinet coolers and more." keywords={['HVAC spare parts', 'chiller spare parts', 'packaged HVAC unit spares', 'cabinet cooler spares', 'Ex-rated fan motors']}>
+<Base title="HVAC spare parts by manufacturer and part number" description="Search industrial HVAC and refrigeration spares by manufacturer or part type. Request a quote using the part number from your equipment label." keywords={['HVAC spare parts', 'chiller spare parts', 'packaged HVAC unit spares', 'cabinet cooler spares', 'Ex-rated fan motors']}>
   <PageHero
     title="HVAC spare parts catalogue"
-    lead="Eight product families, from the original maker or a qualified alternative. Search by manufacturer or part type. Enter a part number to request a sourcing check."
+    lead="Search for a part type or select the manufacturer on the label. If you know the part number, enter it after the manufacturer’s name to start a quote."
     crumbs={[{ label: 'Products' }]}
   >
     <div class="mt-10 max-w-2xl">
@@ -40,7 +39,7 @@ const index = categories.flatMap((c) =>
         <p class="t-h3 text-ink">No matching part type in the catalogue</p>
         <p class="mt-2 text-steel">The catalogue shows typical items only. Send us the part number or a photo and we will search for it.</p>
       </div>
-      <a id="search-rfq" href="/request-a-quote/" class="btn btn-primary mt-5">Request a quote for this search</a>
+      <a id="search-rfq" href="/request-a-quote/" class="btn btn-primary mt-5">Request a quote</a>
     </div>
   </section>
 
@@ -55,8 +54,13 @@ const index = categories.flatMap((c) =>
       <h2 class="t-h2 text-ink">Find parts by manufacturer</h2>
       <p class="mt-4 max-w-2xl text-steel">Choose the name on the equipment label to see relevant product families. PrimeLink is an independent supplier.</p>
       <ul class="mt-7 grid grid-cols-2 gap-3 md:grid-cols-4">
-        {Array.from(new Set(categories.flatMap(c => c.makes))).sort().map(make =>
-          <li><a class="block rounded-lg border border-line bg-white p-4 text-ink hover:underline" href={`?make=${encodeURIComponent(make)}#cat-search`}>{make}</a></li>
+        {manufacturers.map(make =>
+          <li class="min-w-0">
+            <a class="block h-full rounded-lg border border-line bg-white p-4 text-ink hover:border-ink" href={`?make=${encodeURIComponent(make)}#cat-search`}>
+              <span class="font-semibold break-words">{make}</span>
+              <span class="mt-2 block text-sm text-steel">{categories.filter(c => c.makes.includes(make)).map(c => c.name).join(' · ')}</span>
+            </a>
+          </li>
         )}
       </ul>
     </div>
@@ -115,7 +119,7 @@ const index = categories.flatMap((c) =>
 <script is:inline type="application/json" id="part-index" set:html={JSON.stringify(index)} />
 
 <script>
-  type Row = { part: string; note: string; cat: string; slug: string; makes: string[] };
+  type Row = { name: string; slug: string; makes: string[]; parts: { name: string; note: string }[] };
   const data: Row[] = JSON.parse(document.getElementById('part-index')?.textContent || '[]');
   const input = document.getElementById('cat-search') as HTMLInputElement | null;
   const section = document.getElementById('search-results')!;
@@ -124,35 +128,73 @@ const index = categories.flatMap((c) =>
   const empty = document.getElementById('search-empty')!;
   const rfq = document.getElementById('search-rfq') as HTMLAnchorElement;
 
-  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const normalise = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '');
+  const makers = new Map(data.flatMap(row => row.makes.map(m => [normalise(m), m] as const)));
 
   const run = () => {
-    const q = (input?.value || '').trim().toLowerCase();
-    if (q.length < 2) {
+    const q = input?.value.trim() || '';
+    list.replaceChildren();
+    if (normalise(q).length < 2) {
       section.classList.add('hidden');
       return;
     }
-    const normalise = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '');
-    const terms = q.split(/\s+/).map(normalise).filter(Boolean);
-    const exactMake = data.some(r => r.makes.some(m => normalise(m) === normalise(q)));
-    const hits = data.filter((r) => {
-      if (exactMake) return r.makes.some(m => normalise(m) === normalise(q));
-      const fields = [r.part, r.note, r.cat, ...r.makes].map(normalise);
-      return terms.length > 0 && terms.every(t => fields.some(f => f.includes(t)));
+
+    // Match whole words at the start only. Preserve punctuation and case in part numbers.
+    const words = q.split(/\s+/);
+    let maker = '';
+    let part = q;
+    for (let n = Math.min(2, words.length); n > 0; n--) {
+      const match = makers.get(normalise(words.slice(0, n).join(' ')));
+      if (match) {
+        maker = match;
+        part = words.slice(n).join(' ');
+        break;
+      }
+    }
+    const terms = part.split(/\s+/).map(normalise).filter(Boolean);
+    const quote = (slug: string, value: string) => {
+      const params = new URLSearchParams();
+      if (maker) params.set('make', maker);
+      if (value) params.set('part', value);
+      if (slug) params.set('category', slug);
+      return '/request-a-quote/?' + params.toString();
+    };
+    const families = data.filter(row => !maker || row.makes.includes(maker));
+    const byMake = !!maker && !part;
+    const hits = families.flatMap(row => {
+      if (byMake) return [{ row, title: row.name, detail: 'View typical parts', value: '' }];
+      return row.parts.filter(p => {
+        const fields = [p.name, p.note, row.name, ...row.makes].map(normalise);
+        return terms.length && terms.every(t => fields.some(f => f.includes(t)));
+      }).map(p => ({ row, title: p.name, detail: row.name + ' · ' + p.note, value: p.name }));
     });
     section.classList.remove('hidden');
-    count.textContent = hits.length ? `${hits.length} matching part type${hits.length === 1 ? '' : 's'}` : '';
+    count.textContent = hits.length
+      ? (maker ? maker + ' · ' : '') + hits.length + (byMake ? (hits.length === 1 ? ' product family' : ' product families') : (hits.length === 1 ? ' matching part type' : ' matching part types'))
+      : '';
     empty.classList.toggle('hidden', hits.length > 0);
-    rfq.href = `/request-a-quote/?part=${encodeURIComponent(input?.value || '')}`;
+    rfq.href = quote('', part);
+    rfq.textContent = maker ? 'Request a ' + maker + ' quote' : 'Request a quote';
     list.classList.toggle('hidden', hits.length === 0);
-    list.innerHTML = hits
-      .map(
-        (r) => `<li><a href="/products/${r.slug}/" class="grid gap-1 py-4 hover:bg-fog-2 md:grid-cols-[1.3fr_1fr_1fr] md:items-center md:gap-6 md:px-3">
-          <span class="font-[600] text-ink">${esc(r.part)}</span>
-          <span class="t-small text-steel">${esc(r.note)}</span>
-          <span class="t-small text-ink md:text-right">${esc(r.cat)}</span></a></li>`,
-      )
-      .join('');
+    for (const { row, title, detail, value } of hits) {
+      const item = document.createElement('li');
+      item.className = 'grid gap-2 py-4 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-6';
+      const family = document.createElement('a');
+      family.href = '/products/' + row.slug + '/#parts';
+      family.className = 'block font-semibold text-ink hover:underline';
+      family.textContent = title;
+      const note = document.createElement('span');
+      note.className = 'mt-1 block text-sm font-normal text-steel';
+      note.textContent = detail;
+      family.append(note);
+      const action = document.createElement('a');
+      action.href = quote(row.slug, value);
+      action.className = 'link inline-flex min-h-11 items-center justify-self-start';
+      action.textContent = 'Start quote';
+      action.setAttribute('aria-label', ['Start quote for', maker, title].filter(Boolean).join(' '));
+      item.append(family, action);
+      list.append(item);
+    }
   };
   input?.addEventListener('input', run);
   const make = new URLSearchParams(location.search).get('make');
