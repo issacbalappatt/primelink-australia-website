@@ -1,37 +1,35 @@
 ---
 title: Sourcing obsolete HVAC parts for ageing offshore assets
-description: When the original part is no longer made, there are still options. A practical approach from remaining stock to engineered equivalents.
+description: Request discontinued HVAC parts for offshore platforms and gas plants. Compare original codes, successor models and site approval requirements.
 date: 2026-09-22
 topic: Procurement
-minutes: 5
+minutes: 2
 ---
 
-Many offshore platforms and gas plants now run HVAC equipment that is older than the people who maintain it. Controllers, compressors and damper actuators from the 1990s and 2000s are often no longer made. When one fails, the question is not only where to buy a part, but which part to buy.
+A missing catalogue entry does not establish that a part is obsolete. Start with the full code on the installed component and any discontinuation notice from the manufacturer. If you have only the equipment tag, include the parts drawing or the relevant page from the maintenance manual.
 
-We use a simple order of options. Each step takes more engineering effort than the one before it, so we move to the next step only when the previous one fails.
+[Start a discontinued part search](/request-a-quote/?request=obsolete) with a label photo and your site's restrictions on alternatives.
 
-## Step 1: Find remaining original stock
+## Identify the item before comparing options
 
-Original parts often remain in distributor warehouses, surplus stock and other operators' spares long after production stops. We search these sources first. If we find stock, we check its age, storage condition and documents before we offer it.
+For an [analyser shelter](/industries/lng-gas-processing/#parts-guide), the number on the cooling unit may identify the complete package. A failed display, controller or input module can have its own order code and revision.
 
-Original stock is the fastest route to approval, because nothing changes in the installation.
+An example request for a [replacement HVAC controller](/products/controls-instrumentation/) could read like this.
 
-## Step 2: Find the successor part from the same maker
+> Shelter AS-02, cooling unit B. One controller only. Retain the existing display and input modules. Original label and wiring diagram attached. Please identify any changes to the connections or software. Quote alternatives separately for site review.
 
-Many makers replace a discontinued part with a successor. The successor is often a drop-in replacement, but not always. Connections, dimensions, software or certification can change between generations. We compare the old and new data and tell you what differs.
+Replace the example tag with your own. Include the actual model and revision as text as well as a photo so the buyer can check the quoted code.
 
-## Step 3: Propose an equivalent from another maker
+## Compare the options
 
-If no successor exists, we look for an equivalent that matches form, fit and function. For a compressor, that means capacity, refrigerant, voltage, connections and mounting. For a damper actuator, it means torque, fail-safe action, running time, signal and Ex rating.
+- **Original part.** Ask for the exact suffix, condition, date of manufacture and available traceability records. Confirm whether the offer covers new, surplus or refurbished equipment.
+- **Manufacturer's successor.** Request the supersession notice and a list of differences. A new ordering code alone does not establish compatibility.
+- **Alternative component.** Ask for a side-by-side comparison for site engineering review. For a [damper actuator](/products/dampers-airflow/), include its mounting, torque, control signal and specified fail position.
 
-We give you a comparison sheet that lists each parameter for the original and the proposed part. Your engineers can use it to support a management of change.
+If the replacement needs other components, ask for those items on separate lines. A controller price alone can leave out a display, adaptor or configuration work.
 
-## Step 4: Plan a small upgrade
+## Record the approval requirements
 
-Sometimes the right answer is to replace a small assembly rather than one part. For example, a new controller with a new I/O module and wiring adapter can replace an obsolete controller that has no equivalent. We help you define the scope so the upgrade stays small.
+State whether an exact match is mandatory or alternatives may be submitted for review. List the [documents required for each item](/insights/documentation-pack-checklist/) and the required delivery point and date. Keep any proposed change subject to the site's approval process.
 
-## Plan before the failure
-
-The best time to deal with obsolescence is before the part fails. We can review your critical spares list and tell you which items are discontinued, which are near the end of production, and what the replacement path is for each one.
-
-[Send us your spares list](/request-a-quote/) for an obsolescence review.
+[Request an obsolete parts quote](/request-a-quote/?request=obsolete) and attach the original equipment details or your tagged spares list.

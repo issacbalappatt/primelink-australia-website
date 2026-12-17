@@ -1,41 +1,35 @@
 ---
 title: Planning HVAC spares for a shutdown
-description: How to build a spares list that arrives on time for a planned outage, and how to prepare for findings during inspection.
+description: Prepare a multi-item HVAC quote for a mine or gas plant shutdown. List equipment tags, quantities and site dates for planned and contingency spares.
 date: 2026-07-28
 topic: Logistics
-minutes: 5
+minutes: 2
 ---
 
-HVAC work is often a small part of a large shutdown, but it can still delay the restart. A control room cannot be reoccupied without pressurisation. A switch room cannot be energised without cooling. If an HVAC part arrives late, the whole plant can wait.
+Start with the work orders for this shutdown. Last year's list may include a unit that has since been replaced, or miss a change to a filter bank. Check each tag against the current equipment register before combining quantities.
 
-## Start from the work packs
+[Open the shutdown RFQ form](/request-a-quote/?category=mixed) to download a blank CSV or attach your own spreadsheet.
 
-Build the HVAC spares list from the planned work orders, not from last year's list. For each work order, list the parts that will certainly be replaced, such as filters, belts, gaskets and wear parts.
+## Build the list by equipment tag
 
-Then add the parts that may be needed if inspection finds a problem. These are the items that cause most delays, because nobody ordered them.
+Use one line for each combination of equipment tag and part number. Record the maker, full model suffix, quantity, unit of measure and required site date. Put the work order reference in Notes so the receiving team can match each line to the job.
 
-## Separate long-lead items
+For example, a [mine switchroom](/industries/mining-minerals/#parts-guide) has two cooling units. Each takes four intake filters and the work order covers one change per unit. A fan motor may also be needed after inspection.
 
-Some HVAC parts can take many weeks to arrive. Typical long-lead items include:
+- **Unit A, planned.** Four [intake filters](/products/filters-air-quality/). Record the actual frame dimensions and grade.
+- **Unit B, planned.** Four filters. Check the label on Unit B before using Unit A’s part number.
+- **Unit A, contingency.** One [fan motor](/products/fans-motors/). Attach the motor nameplate and fan model. Ask for a separate price pending inspection.
 
-- Compressors and compressor overhaul kits
-- Custom coils and heat exchangers
-- Ex-rated motors and duct heaters
-- Fire and blast dampers
-- Controllers for older systems
+The planned total is eight filters. Keep the motor separate so it can be priced without being included in the planned order.
 
-Order these first. If the scope is not final, agree an early order for the items most likely to be needed.
+## Work back from the site date
 
-## Decide on contingency spares
+List the delivery postcode and the date each line must reach the receiving point. For a remote site, distinguish the freight depot cut-off from the date the crew needs the parts. Flag any items that can travel separately.
 
-For each critical system, ask what failure during inspection would stop the restart. Then decide whether to hold that part on site. A spare that is not used can often be returned to stock or kept as an operating spare. A spare that is missing costs days.
+Ask for lead times against each line, especially for [replacement coils](/products/coils-heat-exchangers/) and compressors. If a model is discontinued, state whether the site will review [alternative parts](/insights/sourcing-obsolete-hvac-parts/).
 
-## Kit by work order
+## Check the quote against the work orders
 
-Ask for parts to be packed and labelled by work order. Crews then receive one kit per job instead of searching through mixed pallets in the laydown yard.
+Match each quoted line to its tag, quantity and unit of measure. Check whether a price covers one filter or a full set. Record any exclusions and outstanding documents before confirming the order. Review delivery dates weekly as the shutdown approaches.
 
-## Track every line weekly
-
-From order to delivery, track every line every week. When a lead time changes, you need to know early enough to choose another source.
-
-We provide weekly expediting reports and kit parts by work order for shutdown customers. [Send us your shutdown scope](/request-a-quote/) to start planning.
+[Attach your shutdown spares list](/request-a-quote/?category=mixed) and flag the items needed first. If the file contains the details, you can leave the individual part rows blank.

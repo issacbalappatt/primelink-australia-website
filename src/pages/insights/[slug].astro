@@ -18,6 +18,18 @@ const { Content } = await render(post);
 const date = post.data.date.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
 const more = (await getCollection('insights')).filter((p) => p.id !== post.id).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
 
+const quote = post.id === 'planning-hvac-spares-for-shutdowns' ? {
+  href: '/request-a-quote/?category=mixed',
+  title: 'Ready to price your shutdown list?',
+  label: 'Upload a spares list',
+  text: 'Use your own spreadsheet or download the CSV template. Flag any lines needed before the main shutdown.',
+} : post.id === 'sourcing-obsolete-hvac-parts' ? {
+  href: '/request-a-quote/?request=obsolete',
+  title: 'Looking for a discontinued HVAC part?',
+  label: 'Start a part search',
+  text: 'Attach the original label and tell us whether your site can review alternatives.',
+} : {};
+
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'Article',
@@ -63,5 +75,18 @@ const ld = {
     </div>
   </section>
 
-  <CtaBand />
+  <CtaBand {...quote} />
 </Base>
+
+<style>
+  .prose-pl :global(a) {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .prose-pl :global(blockquote) {
+    border-inline-start: 3px solid var(--color-signal);
+    padding-inline-start: 1rem;
+  }
+</style>
