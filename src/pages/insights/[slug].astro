@@ -28,6 +28,11 @@ const quote = post.id === 'planning-hvac-spares-for-shutdowns' ? {
   title: 'Looking for a discontinued HVAC part?',
   label: 'Start a part search',
   text: 'Attach the original label and tell us whether your site can review alternatives.',
+} : post.id === 'replacing-ex-rated-fan-motors' ? {
+  href: '/request-a-quote/?part=Ex-rated%20fan%20motor&category=fans-motors',
+  title: 'Have the motor and fan details ready?',
+  label: 'Request a motor quote',
+  text: 'Attach a nameplate image or data sheet and list the documents your site requires.',
 } : {};
 
 const ld = {

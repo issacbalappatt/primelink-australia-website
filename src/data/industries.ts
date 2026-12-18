@@ -18,14 +18,14 @@ export const industries: Industry[] = [
     name: 'Offshore platforms',
     short: 'HVAC parts for fixed platforms, wellhead platforms and accommodation modules.',
     intro:
-      'Offshore HVAC keeps control rooms pressurised, equipment rooms cool and people safe. A missing part can mean a helicopter seat, a shutdown or a safety case deviation. We supply the right part, with the right papers, to the supply base on time.',
+      'For an offshore platform, start with the module name, ventilation unit tag and component code. Include the Australian supply base, receiving postcode and freight cut-off so the quote can be assessed against the next sailing.',
     conditions: [
-      { title: 'Hazardous areas', text: 'Motors, heaters, actuators and instruments must match the zone, gas group and temperature class of the installation.' },
-      { title: 'Salt-laden air', text: 'Coils, fans and enclosures need marine-grade materials and coatings to survive.' },
-      { title: 'Limited deck space and lift windows', text: 'Parts must arrive complete, correctly packed and labelled for the next vessel or flight.' },
+      { title: 'Hazardous areas', text: 'Include the original equipment marking, certificate reference if available and current site specification. Flag any proposed changes for site engineering review.' },
+      { title: 'Salt exposure', text: 'For exposed intakes, identify the original material, coating and fastener specification from the drawing or data sheet.' },
+      { title: 'Supply base handover', text: 'Give the date each item is needed at the base, the work order reference and any packing or labelling instructions.' },
     ],
     supply: ['fans-motors', 'dampers-airflow', 'heaters-electrical', 'coils-heat-exchangers', 'controls-instrumentation'],
-    focus: ['Fire, blast and gas-tight dampers', 'Ex-rated fan motors and duct heaters', 'Control room pressurisation parts', 'Salt-air intake filtration'],
+    focus: ['Fire, blast and gas-tight dampers', 'Ex-rated fan motors and duct heaters', 'Control room pressurisation parts', 'Ventilation fan assemblies'],
   },
   {
     slug: 'fpso-marine',
