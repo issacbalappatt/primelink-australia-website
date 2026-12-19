@@ -55,6 +55,34 @@ test('quote includes multiple lines, documents, attachment and stable retry key'
   } finally { globalThis.fetch = realFetch; }
 });
 
+test('mixed RFQ accepts a spreadsheet with blank part rows and rejects more than 50 rows', async () => {
+  const fd = form({ form: 'Request for quote', company: 'Test Company', country: 'Australia', category: 'mixed' });
+  fd.delete('message');
+  fd.delete('topic');
+  fd.append('line_part[]', '');
+  fd.append('line_desc[]', '');
+  fd.append('line_qty[]', '1');
+  const csv = 'Equipment tag,Description,Quantity\r\nAC-01,Filter,4\r\nAC-02,Fan motor,1\r\n';
+  fd.append('attachments', new File([csv], 'shutdown.csv', { type: 'text/csv' }));
+  const sent = [];
+  globalThis.fetch = async (_url, options) => {
+    sent.push(JSON.parse(options.body));
+    return Response.json({ id: 'mixed-test' });
+  };
+  try {
+    assert.equal((await run(fd)).status, 200);
+    assert.match(sent[0].text, /Product family: mixed/);
+    assert.equal(sent[0].attachments.length, 1);
+    assert.equal(sent[0].attachments[0].filename, 'shutdown.csv');
+    assert.equal(atob(sent[0].attachments[0].content), csv);
+    for (let i = 2; i <= 50; i++) fd.append('line_part[]', 'PART-' + i);
+    assert.equal((await run(fd)).status, 200);
+    fd.append('line_part[]', 'PART-51');
+    assert.equal((await run(fd)).status, 400);
+    assert.equal(sent.length, 2);
+  } finally { globalThis.fetch = realFetch; }
+});
+
 test('no secret never reports success', async () => {
   const response = await run(form(), {});
   assert.equal(response.status, 503);
