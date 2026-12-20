@@ -25,8 +25,9 @@ const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort
       </div>
       <p class="mt-3 text-sm">Manufacturer names identify product families. Exact model, availability and suitability are checked on enquiry.</p>
       <div class="mt-4 flex flex-wrap gap-3">
-        <a class="link" href="#manufacturers">Browse manufacturers</a>
-        <a class="link" href="/PrimeLink-Capability.pdf" download>Capability statement (PDF)</a>
+        <a class="link inline-flex min-h-11 items-center" href="/request-a-quote/?category=mixed">Upload a shutdown list</a>
+        <a class="link inline-flex min-h-11 items-center" href="#manufacturers">Browse manufacturers</a>
+        <a class="link inline-flex min-h-11 items-center" href="/PrimeLink-Capability.pdf" download>Capability statement (PDF)</a>
       </div>
     </div>
   </PageHero>
@@ -37,9 +38,12 @@ const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort
       <ul id="search-list" class="mt-4 divide-y divide-line border-y border-line"></ul>
       <div id="search-empty" class="hidden rounded-[var(--radius-card)] bg-fog p-8">
         <p class="t-h3 text-ink">No matching part type in the catalogue</p>
-        <p class="mt-2 text-steel">The catalogue shows typical items only. Send us the part number or a photo and we will search for it.</p>
+        <p class="mt-2 text-steel">Check the spelling or use the code from the equipment label. You can attach a photo to your quote request.</p>
       </div>
-      <a id="search-rfq" href="/request-a-quote/" class="btn btn-primary mt-5">Request a quote</a>
+      <div class="mt-5 flex flex-wrap items-center gap-4">
+        <a id="search-rfq" href="/request-a-quote/" class="btn btn-primary">Request a quote</a>
+        <a data-obsolete href="/request-a-quote/?request=obsolete" class="link inline-flex min-h-11 items-center">Search for a discontinued part</a>
+      </div>
     </div>
   </section>
 
@@ -92,22 +96,22 @@ const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort
 
   <section class="border-t border-line bg-fog-2 py-16 md:py-20">
     <div class="wrap grid gap-10 lg:grid-cols-12">
-      <h2 class="t-h2 text-ink lg:col-span-5">Not in the catalogue? We can still find it.</h2>
+      <h2 class="t-h2 text-ink lg:col-span-5">Other ways to request a quote</h2>
       <div class="grid gap-8 sm:grid-cols-3 lg:col-span-7">
         <div>
           <Icon name="tabler:camera" class="size-7 text-ink" stroke-width="1.5" aria-hidden="true" />
-          <p class="mt-3 font-[600] text-ink">Send a photo</p>
-          <p class="t-small mt-1 text-steel">A clear photo of the nameplate is often enough to identify the part.</p>
+          <a id="photo-rfq" class="link mt-3 inline-flex min-h-11 items-center" href="/request-a-quote/#quote-attachments">Attach a nameplate photo</a>
+          <p class="t-small mt-1 text-steel">Include the full model code and suffix. Add the equipment tag in Notes.</p>
         </div>
         <div>
           <Icon name="tabler:arrows-exchange" class="size-7 text-ink" stroke-width="1.5" aria-hidden="true" />
-          <p class="mt-3 font-[600] text-ink">Ask for an equivalent</p>
-          <p class="t-small mt-1 text-steel">If the part is obsolete, we propose a documented equivalent.</p>
+          <a data-obsolete class="link mt-3 inline-flex min-h-11 items-center" href="/request-a-quote/?request=obsolete">Request an obsolete part</a>
+          <p class="t-small mt-1 text-steel">State whether you need an exact match or can review alternatives.</p>
         </div>
         <div>
           <Icon name="tabler:list-details" class="size-7 text-ink" stroke-width="1.5" aria-hidden="true" />
-          <p class="mt-3 font-[600] text-ink">Send a full list</p>
-          <p class="t-small mt-1 text-steel">Spreadsheets, PDFs and maintenance system exports are all fine.</p>
+          <a class="link mt-3 inline-flex min-h-11 items-center" href="/request-a-quote/?category=mixed">Send a full list</a>
+          <p class="t-small mt-1 text-steel">Upload a spreadsheet or PDF with quantities and the required date for each item.</p>
         </div>
       </div>
     </div>
@@ -128,17 +132,15 @@ const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort
   const empty = document.getElementById('search-empty')!;
   const rfq = document.getElementById('search-rfq') as HTMLAnchorElement;
 
+  const photo = document.getElementById('photo-rfq') as HTMLAnchorElement;
+  const obsolete = document.querySelectorAll<HTMLAnchorElement>('a[data-obsolete]');
+
   const normalise = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '');
   const makers = new Map(data.flatMap(row => row.makes.map(m => [normalise(m), m] as const)));
 
   const run = () => {
     const q = input?.value.trim() || '';
     list.replaceChildren();
-    if (normalise(q).length < 2) {
-      section.classList.add('hidden');
-      return;
-    }
-
     // Match whole words at the start only. Preserve punctuation and case in part numbers.
     const words = q.split(/\s+/);
     let maker = '';
@@ -152,13 +154,21 @@ const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort
       }
     }
     const terms = part.split(/\s+/).map(normalise).filter(Boolean);
-    const quote = (slug: string, value: string) => {
+    const quote = (slug: string, value: string, discontinued = false) => {
       const params = new URLSearchParams();
       if (maker) params.set('make', maker);
       if (value) params.set('part', value);
       if (slug) params.set('category', slug);
-      return '/request-a-quote/?' + params.toString();
+      if (discontinued) params.set('request', 'obsolete');
+      return '/request-a-quote/' + (params.toString() ? '?' + params.toString() : '');
     };
+    // Keep both routes usable before a search and reset them when the query is cleared.
+    photo.href = quote('', part) + '#quote-attachments';
+    obsolete.forEach(link => { link.href = quote('', part, true); });
+    if (normalise(q).length < 2) {
+      section.classList.add('hidden');
+      return;
+    }
     const families = data.filter(row => !maker || row.makes.includes(maker));
     const byMake = !!maker && !part;
     const hits = families.flatMap(row => {
