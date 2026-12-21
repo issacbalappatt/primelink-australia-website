@@ -7,21 +7,21 @@ import CtaBand from '../../components/CtaBand.astro';
 import { categories } from '../../data/products';
 import { equipment } from '../../data/equipment';
 
-const index = categories.map(({ slug, name, makes, parts }) => ({ slug, name, makes, parts }));
+const index = categories.map(({ slug, name, makes, parts, pageTitle, short }) => ({ slug, name, makes, parts, pageTitle, short }));
 const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort();
 ---
 
 <Base title="HVAC spare parts by manufacturer and part number" description="Search industrial HVAC and refrigeration spares by manufacturer or part type. Request a quote using the part number from your equipment label." keywords={['HVAC spare parts', 'chiller spare parts', 'packaged HVAC unit spares', 'cabinet cooler spares', 'Ex-rated fan motors']}>
   <PageHero
     title="HVAC spare parts catalogue"
-    lead="Search for a part type or select the manufacturer on the label. If you know the part number, enter it after the manufacturer’s name to start a quote."
+    lead="Search by application, part type or manufacturer. If you know the part number, enter it after the manufacturer’s name to start a quote."
     crumbs={[{ label: 'Products' }]}
   >
     <div class="mt-10 max-w-2xl">
-      <label for="cat-search" class="t-label">Search manufacturers and parts</label>
+      <label for="cat-search" class="t-label">Search applications, manufacturers and parts</label>
       <div class="relative mt-2">
         <Icon name="tabler:search" class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-steel" aria-hidden="true" />
-        <input id="cat-search" type="search" class="input scroll-mt-36 h-13 pl-12 text-[1.05rem]" placeholder="Try Bitzer compressor, fan motor or a part number" autocomplete="off" />
+        <input id="cat-search" type="search" class="input scroll-mt-36 h-13 pl-12 text-[1.05rem]" placeholder="Try switchroom filter, Bitzer or a part number" autocomplete="off" />
       </div>
       <p class="mt-3 text-sm">Manufacturer names identify product families. Exact model, availability and suitability are checked on enquiry.</p>
       <div class="mt-4 flex flex-wrap gap-3">
@@ -31,6 +31,26 @@ const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort
       </div>
     </div>
   </PageHero>
+
+  <nav id="application-guides" aria-label="HVAC spare parts by application" class="border-b border-line bg-fog-2 py-6">
+    <div class="wrap">
+      <p class="t-label">Parts checklists by application</p>
+      <ul class="mt-3 grid gap-4 md:grid-cols-3">
+        <li data-guide="switchroom">
+          <a class="link inline-flex min-h-11 items-center" href="/industries/mining-minerals/#parts-guide">Mine switchroom cooling</a>
+          <p class="text-sm text-steel">Pressurisation filters, fan motors and condenser coils for switchrooms and E-houses.</p>
+        </li>
+        <li data-guide="shelter">
+          <a class="link inline-flex min-h-11 items-center" href="/industries/lng-gas-processing/#parts-guide">Analyser shelter HVAC</a>
+          <p class="text-sm text-steel">Compressors, controllers and intake filters for analyser shelters at gas plants.</p>
+        </li>
+        <li data-guide="offshore">
+          <a class="link inline-flex min-h-11 items-center" href="/industries/offshore-platforms/#parts-guide">Offshore platform ventilation</a>
+          <p class="text-sm text-steel">Fan motors, damper actuators and complete dampers for offshore modules.</p>
+        </li>
+      </ul>
+    </div>
+  </nav>
 
   <section id="search-results" class="hidden border-b border-line py-12" aria-live="polite">
     <div class="wrap">
@@ -123,7 +143,7 @@ const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort
 <script is:inline type="application/json" id="part-index" set:html={JSON.stringify(index)} />
 
 <script>
-  type Row = { name: string; slug: string; makes: string[]; parts: { name: string; note: string }[] };
+  type Row = { name: string; pageTitle: string; short: string; slug: string; makes: string[]; parts: { name: string; note: string }[] };
   const data: Row[] = JSON.parse(document.getElementById('part-index')?.textContent || '[]');
   const input = document.getElementById('cat-search') as HTMLInputElement | null;
   const section = document.getElementById('search-results')!;
@@ -138,8 +158,26 @@ const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort
   const normalise = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '');
   const makers = new Map(data.flatMap(row => row.makes.map(m => [normalise(m), m] as const)));
 
+  const guides = document.getElementById('application-guides')!;
+  const guideLinks = guides.querySelectorAll<HTMLElement>('[data-guide]');
+  // Match the application separately. Keep part codes and RFQ wording unchanged.
+  const showGuides = (query: string) => {
+    const matches: Record<string, boolean> = {
+      switchroom: /\b(?:switch[ -]?rooms?|e[ -]?houses?|pressuri[sz]ation filters?)\b/i.test(query),
+      shelter: /\b(?:analy[sz]er[ -]?(?:shelters?|houses?|hvac)|lng plants?)\b/i.test(query),
+      offshore: /\boffshore[ -](?:platforms?|modules?|ventilation|hvac)\b/i.test(query),
+    };
+    const matched = Object.values(matches).some(Boolean);
+    guides.hidden = !!query && !matched;
+    guideLinks.forEach(link => {
+      link.hidden = !!query && !matches[link.dataset.guide!];
+    });
+    return matched;
+  };
+
   const run = () => {
     const q = input?.value.trim() || '';
+    const hasGuide = showGuides(normalise(q).length >= 2 ? q : '');
     list.replaceChildren();
     // Match whole words at the start only. Preserve punctuation and case in part numbers.
     const words = q.split(/\s+/);
@@ -171,18 +209,27 @@ const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort
     }
     const families = data.filter(row => !maker || row.makes.includes(maker));
     const byMake = !!maker && !part;
-    const hits = families.flatMap(row => {
+    let hits = families.flatMap(row => {
       if (byMake) return [{ row, title: row.name, detail: 'View typical parts', value: '' }];
       return row.parts.filter(p => {
         const fields = [p.name, p.note, row.name, ...row.makes].map(normalise);
         return terms.length && terms.every(t => fields.some(f => f.includes(t)));
       }).map(p => ({ row, title: p.name, detail: row.name + ' · ' + p.note, value: p.name }));
     });
+    // A family description can match even when no specific part does.
+    // Show the family once rather than implying that every item matches.
+    const familyResults = byMake || hits.length === 0;
+    if (!hits.length && terms.length) {
+      hits = families.filter(row => {
+        const fields = [row.name, row.pageTitle, row.short].map(normalise);
+        return terms.every(t => fields.some(f => f.includes(t)));
+      }).map(row => ({ row, title: row.name, detail: row.short, value: part }));
+    }
     section.classList.remove('hidden');
     count.textContent = hits.length
-      ? (maker ? maker + ' · ' : '') + hits.length + (byMake ? (hits.length === 1 ? ' product family' : ' product families') : (hits.length === 1 ? ' matching part type' : ' matching part types'))
-      : '';
-    empty.classList.toggle('hidden', hits.length > 0);
+      ? (maker ? maker + ' · ' : '') + hits.length + (familyResults ? (hits.length === 1 ? ' product family' : ' product families') : (hits.length === 1 ? ' matching part type' : ' matching part types'))
+      : hasGuide ? 'Use the checklist above or request a quote below' : '';
+    empty.classList.toggle('hidden', hits.length > 0 || hasGuide);
     rfq.href = quote('', part);
     rfq.textContent = maker ? 'Request a ' + maker + ' quote' : 'Request a quote';
     list.classList.toggle('hidden', hits.length === 0);
