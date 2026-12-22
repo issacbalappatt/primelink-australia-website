@@ -14,7 +14,14 @@ const { variant = 'routes', class: className = '' } = Astro.props;
 
 const map = new DottedMap({ height: 56, grid: 'diagonal' });
 const points = map.getPoints() as { x: number; y: number }[];
-const d = points.map((p) => `M${p.x} ${+p.y.toFixed(2)}h0`).join('');
+// Start each row at an absolute position. Short relative steps between dots
+// keep the inline SVG compact without accumulating vertical rounding errors.
+const d = points.map((p, i) => {
+  const prev = points[i - 1];
+  return prev && prev.y === p.y
+    ? `m${p.x - prev.x} 0h0`
+    : `M${p.x} ${+p.y.toFixed(2)}h0`;
+}).join('');
 const W = 111;
 const H = 56;
 
