@@ -41,9 +41,14 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
               </label>
               <label class="field min-w-0">
                 <span>Attachments (optional)</span>
-                <input id="quote-attachments" name="attachments" aria-describedby="file-help" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls,.csv,.doc,.docx" class="input scroll-mt-36 min-w-0 max-w-full file:mr-3 file:rounded file:border-0 file:bg-fog file:px-3 file:py-1.5 file:font-[560] file:text-ink" />
+                <input id="quote-attachments" name="attachments" aria-describedby="file-help file-status" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls,.csv,.doc,.docx" class="input scroll-mt-36 min-w-0 max-w-full file:mr-3 file:rounded file:border-0 file:bg-fog file:px-3 file:py-1.5 file:font-[560] file:text-ink" />
               </label>
-              <p id="file-help" class="t-small text-steel md:col-span-2">Nameplate photos, drawings, datasheets or a spares list. PDF, image, Excel, CSV or Word. Up to 5 files, 10 MB combined.</p>
+              <p id="file-help" class="t-small text-steel md:col-span-2">Nameplate photos, drawings, datasheets or a spares list. PDF, JPG, PNG, Excel, CSV or Word. Up to 5 files, 10 MB combined. <span id="file-hint"></span></p>
+              <div class="t-small min-w-0 md:col-span-2" id="file-review" hidden>
+                <p id="file-status" role="status" class="font-[600]"></p>
+                <ul id="file-list" aria-label="Selected attachments"></ul>
+                <button type="button" id="clear-files" class="link py-3" hidden>Clear selection</button>
+              </div>
             </div>
             <details id="list-help" class="mt-4 rounded-lg border border-line bg-fog-2 p-4">
               <summary class="cursor-pointer font-semibold text-ink">Shutdown or mixed list? Get the CSV template</summary>
@@ -176,6 +181,97 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
   import { initForm } from '../scripts/forms';
 
   const form = document.getElementById('rfq-form') as HTMLFormElement;
+  // Keep the native FileList as the source for FormData and validity checks.
+  const picker = form.querySelector<HTMLInputElement>('#quote-attachments')!;
+  const fileList = form.querySelector<HTMLUListElement>('#file-list')!;
+  const fileStatus = form.querySelector<HTMLElement>('#file-status')!;
+  const fileHint = form.querySelector<HTMLElement>('#file-hint')!;
+  const review = form.querySelector<HTMLElement>('#file-review')!;
+  const clearFiles = form.querySelector<HTMLButtonElement>('#clear-files')!;
+  const extensions = picker.accept.split(',');
+  const mb = 1024 * 1024;
+  const sizeLabel = (bytes: number) => bytes < mb
+    ? `${Math.ceil(bytes / 1024)} KB` : `${(bytes / mb).toFixed(2)} MB`;
+
+  const canCombine = (() => {
+    try {
+      const test = document.createElement('input');
+      test.type = 'file';
+      const transfer = new DataTransfer();
+      transfer.items.add(new File(['test'], 'test.csv'));
+      test.files = transfer.files;
+      return test.files?.length === 1;
+    } catch {
+      return false;
+    }
+  })();
+
+  let selected: File[] = [];
+  const replaceFiles = (files: File[]) => {
+    const transfer = new DataTransfer();
+    for (const file of files) transfer.items.add(file);
+    picker.files = transfer.files;
+  };
+  const renderFiles = () => {
+    selected = Array.from(picker.files ?? []);
+    review.hidden = selected.length === 0;
+    clearFiles.hidden = canCombine;
+    const total = selected.reduce((sum, file) => sum + file.size, 0);
+    fileHint.textContent = canCombine
+      ? 'Choose files again to add more. Review the list before sending.'
+      : 'Choose all files together. A new selection replaces the previous one.';
+    fileList.replaceChildren();
+    let invalid = false;
+    selected.forEach((file, index) => {
+      const item = document.createElement('li');
+      item.className = 'flex min-w-0 items-center justify-between gap-3 border-t border-line';
+      const name = document.createElement('span');
+      name.className = 'min-w-0 break-all';
+      const supported = extensions.some(ext => file.name.toLowerCase().endsWith(ext));
+      const issue = !supported ? 'Unsupported format' : !file.size ? 'Empty file' : '';
+      if (issue) invalid = true;
+      name.textContent = `${file.name} (${issue || sizeLabel(file.size)})`;
+      item.append(name);
+      if (canCombine) {
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'link shrink-0 py-3';
+        remove.textContent = 'Remove';
+        remove.setAttribute('aria-label', `Remove ${file.name}`);
+        remove.addEventListener('click', () => {
+          replaceFiles(selected.filter((_, i) => i !== index));
+          picker.dispatchEvent(new Event('input', { bubbles: true }));
+          renderFiles();
+          (fileList.querySelectorAll('button')[Math.min(index, selected.length - 1)] ?? picker).focus();
+        });
+        item.append(remove);
+      }
+      fileList.append(item);
+    });
+    const error = invalid ? 'Remove or replace empty or unsupported files.'
+      : selected.length > 5 ? 'Select no more than 5 files.'
+      : total > 10 * mb ? 'Reduce the combined size to 10 MB or less.' : '';
+    picker.setCustomValidity(error);
+    picker.setAttribute('aria-invalid', String(Boolean(error)));
+    fileStatus.textContent = selected.length
+      ? `${selected.length} of 5 files selected (${sizeLabel(total)}). ${error}` : '';
+  };
+  clearFiles.addEventListener('click', () => {
+    picker.value = '';
+    picker.dispatchEvent(new Event('input', { bubbles: true }));
+    renderFiles();
+    picker.focus();
+  });
+  form.addEventListener('reset', () => queueMicrotask(renderFiles));
+  window.addEventListener('pageshow', renderFiles);
+  picker.addEventListener('change', () => {
+    if (canCombine && selected.length && picker.files?.length) {
+      replaceFiles([...selected, ...Array.from(picker.files)]);
+    }
+    renderFiles();
+  });
+  renderFiles();
+
   const lines = document.getElementById('lines')!;
   const addBtn = form.querySelector<HTMLButtonElement>('#add-line')!;
   const lineLimit = form.querySelector<HTMLElement>('#line-limit')!;
