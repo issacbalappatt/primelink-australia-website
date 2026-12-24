@@ -22,7 +22,7 @@ export const site = {
     careersEmail: 'careers@primelinkaustralia.com.au', // CONFIRM
     phone: '', // CONFIRM, for example '+61 3 0000 0000'. Hidden when empty.
     whatsapp: '', // CONFIRM optional, digits only, for example '61400000000'
-    // Suburb only: the registered address is a home. Add the street line here if the owner wants it on the website.
+    // Suburb only. Add the street line here if the owner wants it on the website.
     addressLines: ['Brunswick VIC 3056', 'Australia'],
     locality: 'Brunswick',
     region: 'VIC',
@@ -51,7 +51,7 @@ export const site = {
    * Codes from Google Search Console and Bing Webmaster Tools (the "HTML tag" method).
    * Paste only the code, not the whole tag. Nothing is added to the page when empty.
    */
-  verification: { google: '', bing: '' },
+  verification: { google: 'wI5zUJlsjkgP7eV2zUwQ9gB3XGISlcUntwrxDemlyyA', // Google Search Console. Keep it, or Google ends the access.
 
   /**
    * Form handling. Set PUBLIC_FORM_ENDPOINT in the hosting environment
