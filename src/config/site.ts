@@ -51,7 +51,8 @@ export const site = {
    * Codes from Google Search Console and Bing Webmaster Tools (the "HTML tag" method).
    * Paste only the code, not the whole tag. Nothing is added to the page when empty.
    */
-  verification: { google: 'wI5zUJlsjkgP7eV2zUwQ9gB3XGISlcUntwrxDemlyyA', // Google Search Console. Keep it, or Google ends the access.
+  // Keep the Google code. Without it, Search Console stops working for this website.
+  verification: { google: 'wI5zUJlsjkgP7eV2zUwQ9gB3XGISlcUntwrxDemlyyA', bing: '' },
 
   /**
    * Form handling. Set PUBLIC_FORM_ENDPOINT in the hosting environment
