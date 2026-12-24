@@ -1,0 +1,40 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { topics } from '../../data/topics';
+
+const posts = (await getCollection('insights')).sort((a, b) => +b.data.date - +a.data.date);
+const tools = [
+  { href: '/guides/ex-marking-decoder/', name: 'Ex marking decoder', text: 'Type a marking and see what each part means.' },
+  { href: '/products/heaters-electrical/electric-duct-heaters/', name: 'Duct heater calculator', text: 'Airflow and temperature rise in, kilowatts out.' },
+  { href: '/equipment/cabinet-air-conditioners/', name: 'Cabinet cooling calculator', text: 'How many watts of cooling a control panel needs.' },
+];
+const reference = [
+  { href: '/guides/hazardous-area-zones/', name: 'Hazardous area zones, gas groups and temperature classes', text: 'The three questions behind every Ex label, and what goes in the dossier.' },
+  { href: '/guides/iecex-or-atex-australia/', name: 'IECEx or ATEX: which certificate do you need in Australia?', text: 'What is accepted directly, and how to check a certificate.' },
+  ...topics.map((t) => ({ href: t.parent === 'equipment' ? `/equipment/${t.slug}/` : `/products/${t.parent}/${t.slug}/`, name: t.h1, text: t.short })),
+];
+---
+
+<Base ogImage="/og/guides.jpg" title="Guides and tools for HVAC parts" description="Free guides and calculators for industrial HVAC: Ex markings, hazardous area zones, TX valves, damper actuators, duct heaters and shutdown planning." keywords={['HVAC parts guides', 'hazardous area guide', 'duct heater calculator']}>
+  <PageHero title="Guides and tools" lead="Short, practical help for people who buy, plan and maintain industrial HVAC. Free to use." crumbs={[{ label: 'Guides' }]} />
+
+  <section class="py-14 md:py-20">
+    <div class="wrap grid gap-14 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <h2 class="t-h2 text-ink">Tools</h2>
+        <ul class="linkrows mt-5 border-b border-line">{tools.map((t) => <li><a href={t.href}><span class="row-name font-[600]">{t.name}</span><span class="mt-0.5 block text-[0.95rem] text-graphite">{t.text}</span></a></li>)}</ul>
+        <h2 class="t-h2 mt-12 text-ink">Buying and planning</h2>
+        <ul class="linkrows mt-5 border-b border-line">{posts.map((p) => <li><a href={`/insights/${p.id}/`}><span class="row-name font-[600]">{p.data.title}</span></a></li>)}</ul>
+      </div>
+      <div class="lg:col-span-7 lg:col-start-6">
+        <h2 class="t-h2 text-ink">Reference</h2>
+        <ul class="linkrows mt-5 border-b border-line">{reference.map((t) => <li><a href={t.href}><span class="row-name font-[600]">{t.name}</span><span class="mt-0.5 block text-[0.95rem] text-graphite">{t.text}</span></a></li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

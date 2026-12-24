@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import AustraliaMap from '../components/AustraliaMap.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Faq from '../components/Faq.astro';
+import { site } from '../config/site';
+import { states, mines, lngPlants } from '../data/states';
+
+const include = [
+  ['Delivery address', 'Site, camp, freight depot or supply base, with the postcode.'],
+  ['Receiving hours', 'And the name and phone number of the person who receives the goods.'],
+  ['Last useful date', 'The date the crew needs the part, not the date you would like it.'],
+  ['Site rules', 'Labels, crates, pallet limits, dangerous goods and access passes.'],
+  ['Order reference', 'So the store can match the parcel to the work order.'],
+];
+const faq = [
+  { q: 'Do you deliver to mine sites?', a: 'Yes. We deliver to the gate, the store or the freight depot that serves the site. Tell us which one, because it changes the freight cost and the date.' },
+  { q: 'Can you ship refrigerant and other dangerous goods?', a: 'They need special packing, labels and papers, and some freight services do not take them. Tell us the destination first and we quote the correct service.' },
+  { q: 'How fast can a part arrive?', a: 'It depends on where the part is, not only on the distance. The quote shows the dispatch date and the delivery date. If you have a breakdown, write urgent in the subject and tell us the last useful date.' },
+];
+const schema = [{
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'HVAC spare parts delivered to site in Australia',
+  serviceType: 'Supply and delivery of HVAC and refrigeration spare parts',
+  provider: { '@id': `${site.url}/#organization` },
+  url: new URL('/australia/', site.url).href,
+  areaServed: states.map((s) => ({ '@type': 'State', name: s.name })),
+}];
+---
+
+<Base title="HVAC Parts Delivered Across Australia, by State" description="HVAC and refrigeration parts delivered to mines, LNG plants, data centres and industry in WA, QLD, NSW, VIC, SA, NT, TAS and ACT. See how to plan delivery for each state." keywords={['HVAC parts Perth', 'air conditioning parts Perth', 'HVAC parts Pilbara', 'HVAC parts Mackay', 'HVAC suppliers Australia']} schema={schema}>
+  <PageHero title="HVAC parts delivered across Australia" lead="We deliver to site, camp, depot or supply base in every state and territory. Each quote shows the freight to that point." crumbs={[{ label: 'Delivery in Australia' }]} />
+
+  <section class="py-14 md:py-20">
+    <div class="wrap grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-7"><AustraliaMap /></div>
+      <div class="lg:col-span-4 lg:col-start-9">
+        <h2 class="t-h2 text-ink">What to include for delivery</h2>
+        <dl class="mt-5 border-b border-line">
+          {include.map(([k, v]) => <div class="border-t border-line py-3"><dt class="font-[600] text-ink">{k}</dt><dd class="text-[0.95rem] text-graphite">{v}</dd></div>)}
+        </dl>
+        <a href="/request-a-quote/" class="btn btn-primary mt-6">Request a quote</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-y border-line bg-fog-2 py-14 md:py-20">
+    <div class="wrap">
+      <h2 class="t-h2 text-ink">State by state</h2>
+      <div class="mt-6">
+        {states.map((s) => (
+          <article id={s.id} class="grid scroll-mt-24 gap-x-10 gap-y-3 border-t border-line py-7 last:border-b lg:grid-cols-12">
+            <div class="lg:col-span-3">
+              <h3 class="t-h3 text-ink">{s.name}</h3>
+              <p class="tnum mt-1 text-[0.95rem] text-steel">
+                {mines(s.code) > 0 && <span class="block">{mines(s.code)} operating mines</span>}
+                {lngPlants(s.code) > 0 && <span class="block">{lngPlants(s.code)} LNG plants</span>}
+              </p>
+            </div>
+            <div class="lg:col-span-5">
+              <p class="text-graphite">{s.sites}</p>
+              <p class="mt-2 text-graphite">{s.plan}</p>
+            </div>
+            <p class="text-graphite lg:col-span-4"><span class="font-[600] text-ink">Typical delivery points: </span>{s.points.join(', ')}</p>
+          </article>
+        ))}
+      </div>
+      <p class="mt-4 text-[0.875rem] text-steel">Mine numbers: Geoscience Australia, December 2025. LNG export plants: WA Government and Geoscience Australia, 2026.</p>
+    </div>
+  </section>
+
+  <section class="py-14 md:py-20">
+    <div class="wrap grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-7"><Faq items={faq} title="Common questions" /></div>
+      <div class="lg:col-span-4 lg:col-start-9">
+        <h2 class="t-h3 text-ink">Related pages</h2>
+        <ul class="linkrows mt-3 border-b border-line">
+          <li><a href="/industries/mining-minerals/"><span class="row-name font-[600]">Mining HVAC spares</span></a></li>
+          <li><a href="/industries/lng-gas-processing/"><span class="row-name font-[600]">LNG plant spares</span></a></li>
+          <li><a href="/services/shutdown-support/"><span class="row-name font-[600]">Shutdown spares</span></a></li>
+          <li><a href="/global-reach/"><span class="row-name font-[600]">Delivery outside Australia</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

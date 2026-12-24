@@ -1,23 +1,15 @@
 ---
 import { Icon } from 'astro-icon/components';
 import Base from '../layouts/Base.astro';
-import Breadcrumbs from '../components/Breadcrumbs.astro';
+import PageHero from '../components/PageHero.astro';
 import { site } from '../config/site';
 import { categories } from '../data/products';
 
 const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test report', 'Material certificate (3.1)', 'Certificate of origin', 'Not sure yet'];
 ---
 
-<Base title="Request a quote" description="Request an industrial HVAC and refrigeration spare parts quote. Enter part numbers, attach a shutdown list or download the RFQ spreadsheet template.">
-  <section class="border-b border-line bg-fog-2">
-    <div class="wrap pt-10 pb-12">
-      <Breadcrumbs items={[{ label: 'Request a quote' }]} />
-      <div class="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
-        <h1 class="t-h1 text-ink lg:col-span-7">Request a quote</h1>
-        <p class="t-lead text-steel lg:col-span-5">Enter up to 50 parts or attach a list without retyping each item. We aim to reply within {site.quoteResponse}.</p>
-      </div>
-    </div>
-  </section>
+<Base title="Request a Quote for HVAC Parts" description="Request a quote for industrial HVAC and refrigeration parts in Australia. Enter part numbers, attach a nameplate photo or shutdown list, or use the RFQ template." keywords={['RFQ template', 'HVAC parts quote', 'spare parts quote']}>
+  <PageHero title="Request a quote" lead={`Enter part numbers, attach a photo of the nameplate, or send your list. We aim to reply within ${site.quoteResponse}.`} crumbs={[{ label: 'Request a quote' }]} />
 
   <section class="py-12 md:py-16">
     <div class="wrap grid gap-12 lg:grid-cols-12">
@@ -28,8 +20,8 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
           <div class="hidden" aria-hidden="true"><label>Leave empty <input name="company_website" tabindex="-1" autocomplete="off" /></label></div>
 
           <fieldset>
-            <legend class="t-h3 text-ink">Parts</legend>
-            <p class="t-small mt-1 text-steel">Enter a part number or description, or attach your list. Choose Mixed list for parts from different product families.</p>
+            <legend class="t-h2 text-ink">What do you need?</legend>
+            <p class="mt-2 text-graphite">A part number, a description or a photo is enough. You do not need all of them.</p>
             <div id="quote-files" class="mt-6 grid min-w-0 gap-4 md:grid-cols-2">
               <label class="field">
                 <span>Product family (optional)</span>
@@ -40,7 +32,7 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
                 </select>
               </label>
               <label class="field min-w-0">
-                <span>Attachments (optional)</span>
+                <span>Photos, drawings or a list (optional)</span>
                 <input id="quote-attachments" name="attachments" aria-describedby="file-help file-status" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls,.csv,.doc,.docx" class="input scroll-mt-36 min-w-0 max-w-full file:mr-3 file:rounded file:border-0 file:bg-fog file:px-3 file:py-1.5 file:font-[560] file:text-ink" />
               </label>
               <p id="file-help" class="t-small text-steel md:col-span-2">Nameplate photos, drawings, datasheets or a spares list. PDF, JPG, PNG, Excel, CSV or Word. Up to 5 files, 10 MB combined. <span id="file-hint"></span></p>
@@ -50,13 +42,13 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
                 <button type="button" id="clear-files" class="link py-3" hidden>Clear selection</button>
               </div>
             </div>
-            <details id="list-help" class="mt-4 rounded-lg border border-line bg-fog-2 p-4">
+            <details id="list-help" class="mt-4 rounded-[var(--radius-card)] border border-line bg-fog-2 p-4">
               <summary class="cursor-pointer font-semibold text-ink">Shutdown or mixed list? Get the CSV template</summary>
               <p class="mt-3 text-steel">Attach your own spreadsheet or use the template below. Leave the part rows blank if the file includes the details.</p>
               <a class="link mt-3 inline-block" download="PrimeLink-spares-RFQ.csv" href="data:text/csv;charset=utf-8,Line%2CSite%20or%20project%2CEquipment%20tag%2CEquipment%20model%2CManufacturer%2CPart%20number%2CDescription%2CQuantity%2CUnit%2CRequired%20on%20site%20YYYY-MM-DD%2CDelivery%20postcode%20and%20country%2CAlternatives%20permitted%2CCertificates%20or%20documents%20required%2CNotes%0D%0A">Download the RFQ template (CSV)</a>
               <p class="mt-3 text-steel">Use one line per equipment tag and part. Include quantity, delivery point, required date, documents and whether alternatives are acceptable.</p>
             </details>
-            <div id="obsolete-help" hidden class="mt-4 rounded-lg border border-line bg-fog-2 p-4">
+            <div id="obsolete-help" hidden class="mt-4 rounded-[var(--radius-card)] border border-line bg-fog-2 p-4">
               <p class="font-semibold text-ink">Discontinued part search</p>
               <p class="mt-2 text-steel">Include the full model suffix and a photo of the original label. In Notes, tell us whether you need an exact match or can consider alternatives for site approval.</p>
             </div>
@@ -76,7 +68,7 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
             </button>
 
             <p id="line-limit" class="mt-4 text-steel" hidden>You've entered 50 rows. <a class="link" href="#quote-attachments">Attach a spreadsheet</a> for additional parts.</p>
-            <div id="category-help" class="mt-4 rounded-lg border border-line bg-fog-2 p-4" hidden>
+            <div id="category-help" class="mt-4 rounded-[var(--radius-card)] border border-line bg-fog-2 p-4" hidden>
               <h2 class="font-semibold text-ink">Useful details for this quote</h2>
               <p class="mt-1 text-sm text-steel">Add what you know in Notes or attach a photo or drawing. These details are optional.</p>
               <ul class="mt-3 grid list-disc gap-x-8 gap-y-2 pl-5 text-sm text-ink md:grid-cols-2"></ul>
@@ -84,7 +76,7 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
           </fieldset>
 
           <fieldset>
-            <legend class="t-h3 text-ink">Hazardous area and documents</legend>
+            <legend class="t-h2 text-ink">Hazardous area and documents</legend>
             <div class="mt-6 grid gap-5 md:grid-cols-2">
               <label class="field">
                 <span>Hazardous-area rating, if any</span>
@@ -95,37 +87,33 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
                 <input name="required_by" type="date" class="input" data-label="Required by" />
               </label>
             </div>
-            <p class="mt-6 text-[0.875rem] font-[560] text-ink">Documents you need</p>
-            <div class="mt-3 flex flex-wrap gap-2">
-              {
-                docs.map((d) => (
-                  <label class="cursor-pointer">
-                    <input type="checkbox" name="documents" value={d} class="peer sr-only" data-label="Documents" />
-                    <span class="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-[0.9rem] text-ink peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-signal">
-                      {d}
-                    </span>
-                  </label>
-                ))
-              }
+            <p class="mt-6 text-[0.95rem] font-[600] text-ink">Documents you need</p>
+            <div class="mt-2 grid gap-x-8 sm:grid-cols-2">
+              {docs.map((d) => (
+                <label class="flex min-h-11 cursor-pointer items-center gap-3 text-ink">
+                  <input type="checkbox" name="documents" value={d} class="size-5 accent-[var(--color-ink)]" data-label="Documents" />
+                  {d}
+                </label>
+              ))}
             </div>
           </fieldset>
 
           <fieldset>
-            <legend class="t-h3 text-ink">Delivery</legend>
+            <legend class="t-h2 text-ink">Where does it go?</legend>
             <div class="mt-6 grid gap-5 md:grid-cols-2">
               <label class="field">
                 <span>Destination country</span>
-                <input name="country" class="input" required autocomplete="country-name" data-label="Destination country" />
+                <input name="country" class="input" required value="Australia" autocomplete="country-name" data-label="Destination country" />
               </label>
               <label class="field">
-                <span>Delivery point</span>
-                <input name="delivery_point" class="input" placeholder="Site, supply base, port or vessel agent" data-label="Delivery point" />
+                <span>Site or postcode</span>
+                <input name="delivery_point" class="input" placeholder="For example Karratha 6714 or supply base name" data-label="Delivery point" />
               </label>
             </div>
           </fieldset>
 
           <fieldset>
-            <legend class="t-h3 text-ink">Your details</legend>
+            <legend class="t-h2 text-ink">Who do we reply to?</legend>
             <div class="mt-6 grid gap-5 md:grid-cols-2">
               <label class="field"><span>Full name</span><input name="name" class="input" required autocomplete="name" data-label="Name" /></label>
               <label class="field"><span>Company</span><input name="company" class="input" required autocomplete="organization" data-label="Company" /></label>
@@ -140,37 +128,34 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
 
           <div class="border-t border-line pt-8">
             <button type="submit" class="btn btn-primary px-7 py-4 text-[1rem]">
-              <Icon name="tabler:send" class="size-5" aria-hidden="true" />Send request
+              Send request
             </button>
-            <p class="t-small mt-4 text-steel">By sending this request you agree to our <a href="/privacy/" class="link font-[500]">privacy policy</a>. We use your details only to reply to your request.</p>
+            <p class="mt-4 text-[0.95rem] text-graphite">There is no charge for a quote, and nothing is ordered until you accept it. We use your details only to reply. See our <a href="/privacy/" class="link font-[500]">privacy policy</a>.</p>
             <p data-form-status role="status" class="t-small mt-4"></p>
           </div>
         </form>
 
-        <div id="rfq-success" class="hidden rounded-[var(--radius-card)] border border-line bg-fog-2 p-10" tabindex="-1">
-          <Icon name="tabler:circle-check" class="size-10 text-ink" aria-hidden="true" />
-          <h2 class="t-h2 mt-5 text-ink">Request sent</h2>
-          <p class="t-lead mt-3 text-steel">Thank you. We have your request and aim to reply within {site.quoteResponse}. If it is urgent, email <a href={`mailto:${site.contact.salesEmail}`} class="link">{site.contact.salesEmail}</a>.</p>
-          <a href="/" class="btn btn-outline mt-7">Back to home</a>
+        <div id="rfq-success" class="hidden border-y-2 border-ink py-10 outline-none" tabindex="-1">
+          <h2 class="t-h1 text-ink">We have your request</h2>
+          <p class="t-lead mt-4 max-w-[38rem] text-graphite">We read every line and aim to reply within {site.quoteResponse}, with a quote or with our questions. The reply comes to the email address you gave us.</p>
+          <p class="mt-4 max-w-[38rem] text-graphite">If it is a breakdown, email <a href={`mailto:${site.contact.salesEmail}?subject=Urgent`} class="link">{site.contact.salesEmail}</a> with “urgent” in the subject.</p>
+          <p class="mt-7 flex flex-wrap gap-x-8 gap-y-3"><a href="/insights/documentation-pack-checklist/" class="link">What goes in a document pack</a><a href="/guides/" class="link">All guides</a></p>
         </div>
       </div>
 
-      <aside class="lg:col-span-4">
-        <div class="grid gap-6 lg:sticky lg:top-28">
-          <div class="rounded-[var(--radius-card)] bg-ink p-7 text-white">
-            <h2 class="t-h3">What happens next</h2>
-            <ol class="mt-5 grid gap-4 text-[0.95rem] text-white/80">
-              <li class="grid grid-cols-[1.75rem_1fr]"><span class="tnum font-[600] text-signal">1</span>We confirm we have your request.</li>
-              <li class="grid grid-cols-[1.75rem_1fr]"><span class="tnum font-[600] text-signal">2</span>We check each line and ask if anything is unclear.</li>
-              <li class="grid grid-cols-[1.75rem_1fr]"><span class="tnum font-[600] text-signal">3</span>You receive one quote with price, lead time, origin and documents.</li>
-            </ol>
-          </div>
-          <div class="rounded-[var(--radius-card)] border border-line p-7">
-            <h2 class="t-h3 text-ink">Prefer email?</h2>
-            <p class="mt-2 text-steel">Send your list and photos directly.</p>
-            <a href={`mailto:${site.contact.salesEmail}?subject=${encodeURIComponent('Request for quote')}`} class="link mt-4 inline-block break-all">{site.contact.salesEmail}</a>
-            {site.contact.phone && <p class="mt-3 text-ink">{site.contact.phone}</p>}
-          </div>
+      <aside class="lg:col-span-4 lg:pl-4">
+        <div class="border-t-2 border-ink pt-5 lg:sticky lg:top-28">
+          <h2 class="t-h3 text-ink">What happens next</h2>
+          <ol class="mt-3">
+            <li class="grid grid-cols-[1.75rem_1fr] border-t border-line py-3"><span class="tnum font-[600] text-ink">1</span>We check each line against the maker’s data.</li>
+            <li class="grid grid-cols-[1.75rem_1fr] border-t border-line py-3"><span class="tnum font-[600] text-ink">2</span>If something is unclear, we ask you before we quote.</li>
+            <li class="grid grid-cols-[1.75rem_1fr] border-t border-line py-3"><span class="tnum font-[600] text-ink">3</span>You get one quote with the source, price, lead time and documents for each line.</li>
+            <li class="grid grid-cols-[1.75rem_1fr] border-y border-line py-3"><span class="tnum font-[600] text-ink">4</span>You decide. Nothing is ordered until you accept.</li>
+          </ol>
+          <h2 class="t-h3 mt-10 text-ink">Prefer email?</h2>
+          <p class="mt-2 text-graphite">Send your list and photos to</p>
+          <a href={`mailto:${site.contact.salesEmail}?subject=${encodeURIComponent('Request for quote')}`} class="link mt-1 inline-block break-all">{site.contact.salesEmail}</a>
+          {site.contact.phone && <p class="mt-3 text-ink">{site.contact.phone}</p>}
         </div>
       </aside>
     </div>
@@ -316,6 +301,16 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
     const target = template.querySelector<HTMLInputElement>(looksLikeNumber ? '[name="line_part[]"]' : '[name="line_desc[]"]');
     if (target) target.value = part;
   }
+  // Parts ticked on the home page arrive as repeated `line` values.
+  params.getAll('line').slice(0, maxRows).forEach((name, i) => {
+    let row = template;
+    if (i > 0 || part) {
+      row = template.cloneNode(true) as HTMLElement;
+      row.querySelectorAll('input').forEach((inp) => (inp.value = inp.type === 'number' ? '1' : ''));
+      lines.appendChild(row);
+    }
+    row.querySelector<HTMLInputElement>('[name="line_desc[]"]')!.value = name.slice(0, 200);
+  });
   const family = form.querySelector<HTMLSelectElement>('[name="category"]')!;
   const help = form.querySelector<HTMLElement>('#category-help')!;
   const list = help.querySelector('ul')!;

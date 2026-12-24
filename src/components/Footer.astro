@@ -1,5 +1,4 @@
 ---
-import { Icon } from 'astro-icon/components';
 import Logo from './Logo.astro';
 import { nav, site } from '../config/site';
 import { categories } from '../data/products';
@@ -9,38 +8,17 @@ import { services } from '../data/services';
 const year = new Date().getFullYear();
 ---
 
-<footer class="bg-ink text-white/70">
+<footer class="bg-ink text-white/75">
   <div class="wrap grid gap-12 py-16 lg:grid-cols-12">
     <div class="lg:col-span-4">
       <Logo tone="light" />
       <p class="mt-6 max-w-sm text-[0.95rem] leading-relaxed">
-        HVAC and refrigeration spare parts for oil and gas, mining, power, hydrogen, defence, telecoms and industry. Safe-area and Zone 1 hazardous-area parts, sourced worldwide and delivered to site.
+        HVAC and refrigeration spare parts for mines, gas plants and industry, including Ex-certified parts for hazardous areas.
       </p>
-      <dl class="mt-8 grid gap-3 text-[0.95rem]">
-        <div class="flex gap-3">
-          <dt class="sr-only">Sales email</dt>
-          <Icon name="tabler:mail" class="mt-0.5 size-5 shrink-0 text-air" aria-hidden="true" />
-          <dd><a href={`mailto:${site.contact.salesEmail}`} class="text-white hover:underline">{site.contact.salesEmail}</a></dd>
-        </div>
-        {
-          site.contact.phone && (
-            <div class="flex gap-3">
-              <dt class="sr-only">Phone</dt>
-              <Icon name="tabler:phone" class="mt-0.5 size-5 shrink-0 text-air" aria-hidden="true" />
-              <dd>
-                <a href={`tel:${site.contact.phone.replace(/\s/g, '')}`} class="text-white hover:underline">
-                  {site.contact.phone}
-                </a>
-              </dd>
-            </div>
-          )
-        }
-        <div class="flex gap-3">
-          <dt class="sr-only">Address</dt>
-          <Icon name="tabler:map-pin" class="mt-0.5 size-5 shrink-0 text-air" aria-hidden="true" />
-          <dd>{site.contact.addressLines.join(', ')}</dd>
-        </div>
-      </dl>
+      <p class="mt-6 text-[0.95rem]"><a href={`mailto:${site.contact.salesEmail}`} class="text-white underline underline-offset-4 hover:decoration-signal">{site.contact.salesEmail}</a></p>
+      {site.contact.phone && <p class="mt-2 text-[0.95rem]"><a href={`tel:${site.contact.phone.replace(/\s/g, '')}`} class="text-white hover:underline">{site.contact.phone}</a></p>}
+      <p class="mt-2 text-[0.95rem]">{site.contact.addressLines.join(', ')}</p>
+      <p class="mt-2 text-[0.95rem]">{site.contact.hours}</p>
     </div>
 
     <div class="grid grid-cols-2 gap-10 sm:grid-cols-4 lg:col-span-8">
@@ -60,7 +38,7 @@ const year = new Date().getFullYear();
         <p class="text-[0.95rem] font-[600] text-white">Services</p>
         <ul class="mt-4 grid gap-2.5 text-[0.9rem]">
           {services.map((s) => <li><a href={`/services/${s.slug}/`} class="hover:text-white">{s.name}</a></li>)}
-          <li><a href="/quality/" class="hover:text-white">Quality and compliance</a></li>
+          <li><a href="/guides/" class="hover:text-white">Guides</a></li>
         </ul>
       </div>
       <div>
@@ -87,17 +65,14 @@ const year = new Date().getFullYear();
         {
           site.contact.linkedin && (
             <li>
-              <a href={site.contact.linkedin} class="inline-flex items-center gap-1.5 hover:text-white" rel="noopener">
-                <Icon name="tabler:brand-linkedin" class="size-4" aria-hidden="true" />
-                LinkedIn
-              </a>
+              <a href={site.contact.linkedin} class="hover:text-white" rel="noopener">LinkedIn</a>
             </li>
           )
         }
       </ul>
     </div>
-    <p class="wrap pb-8 text-[0.75rem] leading-relaxed text-white/45">
-      Manufacturer names and part numbers are used for identification only. They are trademarks of their owners. Primelink Australia is an independent supplier and is not an authorised agent of any manufacturer unless stated in writing.
+    <p class="wrap pb-8 text-[0.8125rem] leading-relaxed text-white/60">
+      Images are computer models of typical equipment. Manufacturer names and part numbers are used for identification only. They are trademarks of their owners. Primelink Australia is an independent supplier and is not an authorised agent of any manufacturer unless stated in writing.
     </p>
   </div>
 </footer>

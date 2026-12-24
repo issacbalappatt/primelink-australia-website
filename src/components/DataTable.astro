@@ -1,0 +1,38 @@
+---
+/** Table that turns into labelled blocks on a phone, so nobody has to scroll sideways. */
+interface Props {
+  head: string[];
+  rows: string[][];
+  caption?: string;
+}
+const { head, rows, caption } = Astro.props;
+---
+
+<table class="dt">
+  {caption && <caption>{caption}</caption>}
+  <thead><tr>{head.map((h) => <th scope="col">{h || <span class="sr-only">Question</span>}</th>)}</tr></thead>
+  <tbody>
+    {rows.map((r) => (
+      <tr>{r.map((cell, n) => (n === 0 ? <th scope="row">{cell}</th> : <td data-h={head[n]}>{cell}</td>))}</tr>
+    ))}
+  </tbody>
+</table>
+
+<style>
+  .dt { width: 100%; margin-top: 1.25rem; text-align: left; font-size: 0.98rem; }
+  caption { padding-bottom: 0.5rem; text-align: left; font-weight: 600; color: var(--color-ink); }
+  th { font-weight: 600; color: var(--color-ink); }
+  thead tr { border-bottom: 2px solid var(--color-ink); }
+  thead th { padding: 0.6rem 1.25rem 0.6rem 0; vertical-align: bottom; }
+  tbody tr { border-bottom: 1px solid var(--color-line); vertical-align: top; }
+  tbody :is(th, td) { padding: 0.75rem 1.25rem 0.75rem 0; }
+  td { color: var(--color-graphite); }
+  @media (max-width: 47.99rem) {
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tbody { display: block; border-top: 2px solid var(--color-ink); }
+    tbody tr { display: grid; gap: 0.35rem; padding-block: 0.9rem; }
+    tbody :is(th, td) { display: block; padding: 0; }
+    td { display: grid !important; grid-template-columns: minmax(7rem, 34%) 1fr; gap: 0.75rem; }
+    td::before { content: attr(data-h); font-size: 0.9rem; color: var(--color-steel); }
+  }
+</style>

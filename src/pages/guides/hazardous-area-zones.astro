@@ -1,0 +1,129 @@
+---
+import Base from '../../layouts/Base.astro';
+import ShotHero from '../../components/ShotHero.astro';
+import DataTable from '../../components/DataTable.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Faq from '../../components/Faq.astro';
+import ExMarking from '../../components/ExMarking.astro';
+import { site } from '../../config/site';
+
+const gas = [
+  ['Zone 0', 'Always, for long periods or often', 'Ga', 'Inside a fuel tank'],
+  ['Zone 1', 'Now and then in normal operation', 'Gb or Ga', 'Around a vent or a sample point'],
+  ['Zone 2', 'Not likely, and only for a short time', 'Gc, Gb or Ga', 'Near a flange or a valve that could leak'],
+];
+const dust = [
+  ['Zone 20', 'Always, for long periods or often', 'Da', 'Inside a silo or a dust collector'],
+  ['Zone 21', 'Now and then in normal operation', 'Db or Da', 'Next to a filling point'],
+  ['Zone 22', 'Not likely, and only for a short time', 'Dc, Db or Da', 'Near a bag filter outlet'],
+];
+const groups = [
+  ['I', 'Methane underground', 'Coal mines'],
+  ['IIA', 'Propane, natural gas, petrol vapour', 'Fuel depots, gas plants'],
+  ['IIB', 'Ethylene, hydrogen sulphide', 'Refineries, sour gas plants'],
+  ['IIC', 'Hydrogen, acetylene', 'Hydrogen plants, battery charging rooms'],
+  ['IIIA', 'Fibres and flyings', 'Textiles, paper'],
+  ['IIIB', 'Dust that does not conduct', 'Grain, sugar, flour'],
+  ['IIIC', 'Dust that conducts', 'Metal powder, some coal and carbon dust'],
+];
+const temps = [['T1', '450 °C'], ['T2', '300 °C'], ['T3', '200 °C'], ['T4', '135 °C'], ['T5', '100 °C'], ['T6', '85 °C']];
+const dossier = [
+  'Area classification report and drawings',
+  'List of equipment with tag, marking and certificate number',
+  'Certificates, with the special conditions of use',
+  'Maker’s instructions',
+  'Calculations for intrinsically safe circuits',
+  'Initial inspection records and later inspections',
+  'Repair and overhaul records',
+  'Competency records of the people who did the work',
+];
+const faq = [
+  { q: 'Who decides the zone?', a: 'A competent person who knows the process, the substances and the ventilation. The result is an area classification report with drawings. A parts supplier cannot decide the zone.' },
+  { q: 'Which Australian standards apply?', a: 'AS/NZS 60079.10.1 covers classification for gas and AS/NZS 60079.10.2 for dust. AS/NZS 60079.14 covers selection and installation, and AS/NZS 60079.17 covers inspection and maintenance.' },
+  { q: 'Can I use Zone 1 equipment in Zone 2?', a: 'Yes, if the gas group and the temperature class also suit the area. Zone 2 equipment cannot be used in Zone 1.' },
+  { q: 'What is a hazardous area dossier?', a: 'It is the file that proves the installation is right for the area. AS/NZS 60079.14 calls it the verification dossier. Without it, an inspector cannot confirm the installation.' },
+];
+const schema = [{
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: 'Hazardous area zones, gas groups and temperature classes',
+  description: 'How hazardous areas are classified in Australia and how to read the match on an equipment label.',
+  image: new URL('/img/scenes/exbox-2000.webp', site.url).href,
+  datePublished: '2026-12-24',
+  dateModified: '2026-12-24',
+  inLanguage: 'en-AU',
+  author: { '@id': `${site.url}/#organization` },
+  publisher: { '@id': `${site.url}/#organization` },
+  mainEntityOfPage: new URL('/guides/hazardous-area-zones/', site.url).href,
+}];
+const zoneHead = ['Zone', 'When it is present', 'Level on the label', 'Typical place'];
+---
+
+<Base ogImage="/og/guides.jpg" ogType="article" title="Hazardous Area Zones, Gas Groups and T Ratings" description="Hazardous area classification in Australia: Zones 0, 1, 2 and 20, 21, 22, gas groups IIA to IIC, temperature classes T1 to T6 and what goes in the dossier." keywords={['hazardous area zones', 'hazardous area classification', 'gas groups', 'temperature class', 'AS/NZS 60079', 'hazardous area dossier']} schema={schema}>
+  <ShotHero
+    title="Hazardous area zones, gas groups and temperature classes"
+    lead="Three questions decide which equipment you can use: how often is gas or dust present, which gas or dust is it, and how hot can a surface get?"
+    crumbs={[{ label: 'Guides', href: '/guides/' }, { label: 'Hazardous area zones' }]}
+    image="scenes/exbox"
+    alt="Bolted flameproof terminal box on a duct heater, with a warning not to open it in an explosive gas atmosphere"
+  />
+
+  <div class="wrap grid gap-12 py-14 md:py-20 lg:grid-cols-12">
+    <div class="min-w-0 lg:col-span-8">
+      <section>
+        <h2 class="t-h2 text-ink">Zones: how often is it present?</h2>
+        <p class="mt-3 max-w-[44rem] text-graphite">The zone tells you how likely an explosive mixture is. The protection level on the equipment label must match it.</p>
+        <div class="mt-6"><DataTable caption="Gas and vapour" head={zoneHead} rows={gas} /></div>
+        <div class="mt-8"><DataTable caption="Combustible dust" head={zoneHead} rows={dust} /></div>
+        <p class="mt-3 text-[0.95rem] text-steel">The places are examples. Only the area classification for your site is valid.</p>
+      </section>
+
+      <section class="mt-14">
+        <h2 class="t-h2 text-ink">Gas and dust groups: which substance?</h2>
+        <p class="mt-3 max-w-[44rem] text-graphite">Some gases ignite more easily than others. IIC is the strictest gas group, so IIC equipment also covers IIB and IIA. For dust, IIIC also covers IIIB and IIIA.</p>
+        <DataTable head={['Group', 'Examples', 'Where you may find it']} rows={groups} />
+      </section>
+
+      <section class="mt-14">
+        <h2 class="t-h2 text-ink">Temperature classes: how hot can a surface get?</h2>
+        <p class="mt-3 max-w-[44rem] text-graphite">The surface must stay cooler than the temperature at which the gas ignites. A higher number means a cooler surface, so T6 equipment can replace T4 equipment.</p>
+        <ul class="mt-5 grid grid-cols-3 border-t-2 border-ink sm:grid-cols-6">
+          {temps.map(([t, c]) => <li class="border-b border-line py-3"><span class="block text-[1.35rem] font-[600] text-ink">{t}</span><span class="tnum block text-graphite">{c}</span></li>)}
+        </ul>
+      </section>
+
+      <section class="mt-14">
+        <h2 class="t-h2 text-ink">Read it on the label</h2>
+        <p class="mt-3 max-w-[44rem] text-graphite">All three answers are in the Ex marking. This example suits Zone 1 with hydrogen.</p>
+        <div class="mt-8"><ExMarking /></div>
+        <p class="mt-8"><a href="/guides/ex-marking-decoder/" class="link">Decode your own marking</a></p>
+      </section>
+
+      <section class="mt-14">
+        <h2 class="t-h2 text-ink">What goes in the hazardous area dossier</h2>
+        <p class="mt-3 max-w-[44rem] text-graphite">When you replace a part, the dossier changes too. Ask for these documents when you order, not after delivery:</p>
+        <ul class="mt-4 grid max-w-[44rem] list-disc gap-2 pl-5 text-graphite marker:text-steel-2">{dossier.map((d) => <li>{d}</li>)}</ul>
+      </section>
+
+      <section class="mt-14"><Faq items={faq} title="Common questions" /></section>
+    </div>
+    <aside class="lg:col-span-4 lg:pl-4">
+      <div class="border-t-2 border-ink pt-5 lg:sticky lg:top-28">
+        <h2 class="t-h3 text-ink">Parts for hazardous areas</h2>
+        <ul class="linkrows mt-3 border-b border-line">
+          <li><a href="/products/fans-motors/explosion-proof-fans/"><span class="row-name font-[600]">Explosion-proof fans</span></a></li>
+          <li><a href="/products/heaters-electrical/electric-duct-heaters/"><span class="row-name font-[600]">Ex duct heaters</span></a></li>
+          <li><a href="/products/dampers-airflow/damper-actuators/"><span class="row-name font-[600]">Ex damper actuators</span></a></li>
+          <li><a href="/products/compressors/"><span class="row-name font-[600]">Compressors</span></a></li>
+        </ul>
+        <h2 class="t-h3 mt-10 text-ink">Related guides</h2>
+        <ul class="linkrows mt-3 border-b border-line">
+          <li><a href="/guides/iecex-or-atex-australia/"><span class="row-name font-[600]">IECEx or ATEX in Australia</span></a></li>
+          <li><a href="/insights/documentation-pack-checklist/"><span class="row-name font-[600]">Document pack checklist</span></a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <CtaBand title="Need a part for a hazardous area?" text="Send the marking on the old part and your area details. We compare them before we quote." />
+</Base>

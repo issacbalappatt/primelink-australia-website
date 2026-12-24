@@ -3,19 +3,23 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../config/site';
-import { withKeywords } from '../config/keywords';
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 
 interface Props {
   title?: string;
   description?: string;
   ogImage?: string;
   noindex?: boolean;
+  /** Terms for this page only. The same list on every page helps nobody. */
   keywords?: string[];
   ogType?: 'website' | 'article';
+  /** Extra JSON-LD blocks for this page. */
+  schema?: object[];
 }
 
-const { title, description = site.description, ogImage = '/og-image.png', noindex = false, keywords = [], ogType = 'website' } = Astro.props;
-const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`;
+const { title, description = site.description, ogImage = '/og/home.jpg', noindex = false, keywords = [], ogType = 'website', schema = [] } = Astro.props;
+// Long titles get the short brand so that search results show the useful words.
+const fullTitle = title ? `${title} | ${title.length > 42 ? site.shortName : site.name}` : `${site.name} | ${site.tagline}`;
 const canonicalPath = Astro.url.pathname === '/' ? '/' : `${Astro.url.pathname.replace(/\/+$/, '')}/`;
 const canonical = new URL(canonicalPath, Astro.site ?? site.url).href;
 const ogUrl = new URL(ogImage, Astro.site ?? site.url).href;
@@ -25,17 +29,29 @@ const orgLd = {
   '@type': 'Organization',
   '@id': `${site.url}/#organization`,
   name: site.name,
-
+  alternateName: site.shortName,
+  legalName: site.legalName,
   url: site.url,
-  logo: new URL('/favicon.svg', site.url).href,
+  logo: { '@type': 'ImageObject', url: new URL('/logo-512.png', site.url).href, width: 512, height: 512 },
+  image: new URL('/og/home.jpg', site.url).href,
   description: site.description,
   email: site.contact.salesEmail,
+  ...(site.abn ? { taxID: site.abn, identifier: { '@type': 'PropertyValue', propertyID: 'ABN', value: site.abn } } : {}),
   ...(site.contact.phone ? { telephone: site.contact.phone } : {}),
   address: { '@type': 'PostalAddress', addressCountry: 'AU' },
-  areaServed: 'Worldwide',
-  contactPoint: { '@type': 'ContactPoint', email: site.contact.generalEmail, contactType: 'customer service', availableLanguage: 'English' },
-  knowsAbout: ['HVAC spare parts', 'Hazardous area HVAC', 'ATEX and IECEx equipment', 'Refrigeration spare parts', 'Industrial ventilation'],
+  areaServed: [{ '@type': 'Country', name: 'Australia' }, 'Worldwide'],
+  contactPoint: { '@type': 'ContactPoint', email: site.contact.salesEmail, ...(site.contact.phone ? { telephone: site.contact.phone } : {}), contactType: 'sales', areaServed: 'AU', availableLanguage: 'English' },
+  knowsAbout: ['HVAC spare parts', 'Refrigeration compressors', 'Hazardous area equipment', 'IECEx certification', 'AS/NZS 60079', 'Mine switchroom cooling'],
   ...(site.contact.linkedin ? { sameAs: [site.contact.linkedin] } : {}),
+};
+const siteLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${site.url}/#website`,
+  url: site.url,
+  name: site.name,
+  inLanguage: 'en-AU',
+  publisher: { '@id': `${site.url}/#organization` },
 };
 ---
 
@@ -46,12 +62,16 @@ const orgLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="keywords" content={withKeywords(keywords)} />
+    {keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
     <link rel="canonical" href={canonical} />
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+    {site.verification.google && <meta name="google-site-verification" content={site.verification.google} />}
+    {site.verification.bing && <meta name="msvalidate.01" content={site.verification.bing} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#0c1e2b" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#ffffff" />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site.name} />
@@ -59,19 +79,16 @@ const orgLd = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogUrl} />
-    <meta property="og:image:alt" content="Primelink Australia HVAC and refrigeration spare parts" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title ?? site.tagline} />
     <meta property="og:locale" content="en_AU" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogUrl} />
 
-    <script type="application/ld+json" set:html={JSON.stringify(orgLd)} />
-    <script type="application/ld+json" set:html={JSON.stringify({
-      '@context': 'https://schema.org', '@type': 'WebSite',
-      '@id': `${site.url}/#website`, url: site.url, name: site.name,
-      inLanguage: 'en-AU', publisher: { '@id': `${site.url}/#organization` },
-    })} />
+    {[orgLd, siteLd, ...schema].map((block) => <script is:inline type="application/ld+json" set:html={JSON.stringify(block)} />)}
     <slot name="head" />
   </head>
   <body class="min-h-screen bg-white">

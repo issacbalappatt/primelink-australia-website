@@ -1,6 +1,7 @@
 ---
 import { Icon } from 'astro-icon/components';
 import Logo from './Logo.astro';
+import PartImage from './PartImage.astro';
 import { nav, site } from '../config/site';
 import { categories } from '../data/products';
 import { industries } from '../data/industries';
@@ -11,28 +12,9 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 const activeCompany = nav.company.some((c) => path.startsWith(c.href));
 ---
 
-<div class="bg-ink text-white/75">
-  <div class="wrap flex h-9 items-center justify-between gap-6 text-[0.8125rem]">
-    <p class="hidden truncate sm:block">HVAC and refrigeration spare parts for industrial and hazardous-area sites, shipped from Australia worldwide</p>
-    <div class="flex items-center gap-5">
-      <a href={`mailto:${site.contact.salesEmail}`} class="inline-flex items-center gap-1.5 hover:text-white">
-        <Icon name="tabler:mail" class="size-4" aria-hidden="true" />{site.contact.salesEmail}
-      </a>
-      {
-        site.contact.phone && (
-          <a href={`tel:${site.contact.phone.replace(/\s/g, '')}`} class="hidden items-center gap-1.5 hover:text-white md:inline-flex">
-            <Icon name="tabler:phone" class="size-4" aria-hidden="true" />
-            {site.contact.phone}
-          </a>
-        )
-      }
-    </div>
-  </div>
-</div>
-
-<header id="site-header" class="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+<header id="site-header" class="sticky top-0 z-50 border-b border-line bg-white">
   <div class="wrap flex h-[4.5rem] items-center justify-between gap-6">
-    <a href="/" aria-label="Primelink Australia home" class="shrink-0"><Logo /></a>
+    <a href="/" class="shrink-0"><Logo home /></a>
 
     <nav aria-label="Main" class="hidden h-full lg:block">
       <ul class="flex h-full items-center gap-1">
@@ -56,34 +38,27 @@ const activeCompany = nav.company.some((c) => path.startsWith(c.href));
                 </a>
 
                 {item.menu && (
-                  <div class="mega invisible absolute inset-x-0 top-full -mt-px border-y border-line bg-white opacity-0 shadow-[0_24px_48px_-24px_rgb(12_30_43/0.25)] transition-[opacity,visibility] duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                  <div class="mega invisible absolute inset-x-0 top-full -mt-px border-y border-line bg-white opacity-0 shadow-[0_18px_30px_-22px_rgb(12_30_43/0.35)] transition-[opacity,visibility] duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
                     {item.menu === 'products' && (
-                      <div class="wrap grid grid-cols-12 gap-10 py-10">
+                      <div class="wrap grid grid-cols-12 gap-10 py-9">
                         <div class="col-span-3 border-r border-line pr-8">
                           <p class="t-h3 text-ink">Products</p>
-                          <p class="t-small mt-2 text-steel">Eight product families, sourced from original makers and qualified alternatives.</p>
-                          <a href="/products/" class="link mt-5 inline-block text-[0.95rem]">See the full catalogue</a>
-                          <form action="/request-a-quote/" method="get" class="mt-8">
-                            <label for="mega-part" class="t-label">Have a part number?</label>
+                          <p class="t-small mt-2 text-graphite">Search by part number, maker or part type.</p>
+                          <a href="/products/" class="link mt-4 inline-block text-[0.95rem]">Open the catalogue</a>
+                          <form action="/request-a-quote/" method="get" class="mt-7">
+                            <label for="mega-part" class="text-[0.875rem] font-[600] text-ink">Have a part number?</label>
                             <div class="mt-2 flex">
-                              <input id="mega-part" name="part" class="input rounded-r-none" placeholder="OEM part number" autocomplete="off" />
-                              <button class="btn btn-dark rounded-l-none px-3.5" aria-label="Request a quote for this part">
-                                <Icon name="tabler:arrow-right" class="size-5" aria-hidden="true" />
-                              </button>
+                              <input id="mega-part" name="part" class="input rounded-r-none" autocomplete="off" />
+                              <button class="btn btn-dark rounded-l-none px-4">Quote</button>
                             </div>
                           </form>
                         </div>
-                        <ul class="col-span-9 grid grid-cols-2 gap-x-8 gap-y-1 xl:grid-cols-4 xl:gap-y-6">
+                        <ul class="col-span-9 grid grid-cols-2 gap-x-8 gap-y-2 xl:grid-cols-4 xl:gap-y-6">
                           {categories.map((c) => (
                             <li>
-                              <a href={`/products/${c.slug}/`} class="group/item -m-3 flex gap-3 rounded-[var(--radius-card)] p-3 hover:bg-fog xl:flex-col">
-                                <span class="grid size-10 shrink-0 place-items-center rounded-[var(--radius-plate)] bg-fog text-ink group-hover/item:bg-white">
-                                  <Icon name={c.icon} class="size-5" aria-hidden="true" />
-                                </span>
-                                <span>
-                                  <span class="block text-[0.95rem] font-[600] leading-snug text-ink">{c.name}</span>
-                                  <span class="t-small mt-1 line-clamp-2 block text-steel">{c.short}</span>
-                                </span>
+                              <a href={`/products/${c.slug}/`} class="group/item grid grid-cols-[5.5rem_1fr] items-center gap-4 xl:block">
+                                <PartImage slug={c.slug} sizes="14rem" class="aspect-[4/3] w-full bg-studio object-cover xl:aspect-[16/10]" />
+                                <span class="block text-[0.95rem] font-[600] leading-snug text-ink group-hover/item:underline group-hover/item:decoration-signal group-hover/item:decoration-2 group-hover/item:underline-offset-4 xl:mt-2.5">{c.name}</span>
                               </a>
                             </li>
                           ))}
@@ -95,7 +70,7 @@ const activeCompany = nav.company.some((c) => path.startsWith(c.href));
                       <div class="wrap grid grid-cols-12 gap-10 py-10">
                         <div class="col-span-3 border-r border-line pr-8">
                           <p class="t-h3 text-ink">Industries</p>
-                          <p class="t-small mt-2 text-steel">Parts for sites where HVAC protects people, equipment and processes, from Zone 1 plants to data centres.</p>
+                          <p class="t-small mt-2 text-graphite">Site conditions, typical parts and what to include in a request.</p>
                           <a href="/industries/" class="link mt-5 inline-block text-[0.95rem]">All industries</a>
                         </div>
                         <div class="col-span-9 grid grid-cols-2 gap-x-10">
@@ -121,18 +96,15 @@ const activeCompany = nav.company.some((c) => path.startsWith(c.href));
                       <div class="wrap grid grid-cols-12 gap-10 py-10">
                         <div class="col-span-3 border-r border-line pr-8">
                           <p class="t-h3 text-ink">Services</p>
-                          <p class="t-small mt-2 text-steel">From one urgent part to a full shutdown spares package.</p>
+                          <p class="t-small mt-2 text-graphite">Shutdown lists, discontinued parts, Ex supply and testing.</p>
                           <a href="/services/" class="link mt-5 inline-block text-[0.95rem]">All services</a>
                         </div>
                         <ul class="col-span-9 grid grid-cols-3 gap-x-8 gap-y-6">
                           {services.map((s) => (
                             <li>
-                              <a href={`/services/${s.slug}/`} class="-m-3 flex gap-3 rounded-[var(--radius-card)] p-3 hover:bg-fog">
-                                <Icon name={s.icon} class="mt-0.5 size-5 shrink-0 text-ink" aria-hidden="true" />
-                                <span>
-                                  <span class="block text-[0.95rem] font-[600] text-ink">{s.name}</span>
-                                  <span class="t-small mt-1 block text-steel">{s.short}</span>
-                                </span>
+                              <a href={`/services/${s.slug}/`} class="-m-3 block rounded-[var(--radius-card)] p-3 hover:bg-fog">
+                                <span class="block text-[0.95rem] font-[600] text-ink">{s.name}</span>
+                                <span class="t-small mt-1 line-clamp-2 block text-steel">{s.short}</span>
                               </a>
                             </li>
                           ))}
@@ -144,7 +116,7 @@ const activeCompany = nav.company.some((c) => path.startsWith(c.href));
                       <div class="wrap grid grid-cols-12 gap-10 py-10">
                         <div class="col-span-3 border-r border-line pr-8">
                           <p class="t-h3 text-ink">Company</p>
-                          <p class="t-small mt-2 text-steel">An Australian supplier with a global reach.</p>
+                          <p class="t-small mt-2 text-graphite">An independent Australian supplier.</p>
                         </div>
                         <ul class="col-span-9 grid grid-cols-3 gap-x-8 gap-y-6">
                           {nav.company.map((c) => (
@@ -168,7 +140,13 @@ const activeCompany = nav.company.some((c) => path.startsWith(c.href));
     </nav>
 
     <div class="flex items-center gap-2">
-      <a href="/contact/" class="hidden px-3 text-[0.95rem] font-[560] text-ink hover:text-steel xl:inline">Contact</a>
+      {
+        site.contact.phone ? (
+          <a href={`tel:${site.contact.phone.replace(/\s/g, '')}`} class="hidden px-3 text-[0.95rem] font-[600] text-ink hover:underline md:inline">{site.contact.phone}</a>
+        ) : (
+          <a href={`mailto:${site.contact.salesEmail}`} class="hidden px-3 text-[0.95rem] text-graphite hover:text-ink hover:underline xl:inline">{site.contact.salesEmail}</a>
+        )
+      }
       <a href="/request-a-quote/" class="btn btn-primary hidden sm:inline-flex">Request a quote</a>
       <button
         id="menu-open"
@@ -187,7 +165,7 @@ const activeCompany = nav.company.some((c) => path.startsWith(c.href));
 <!-- Mobile menu -->
 <div id="mobile-menu" class="fixed inset-0 z-[60] hidden overflow-y-auto bg-white lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
   <div class="wrap flex h-[4.5rem] items-center justify-between border-b border-line">
-    <a href="/" aria-label="Primelink Australia home"><Logo /></a>
+    <a href="/"><Logo home /></a>
     <button id="menu-close" type="button" class="grid size-11 place-items-center rounded-[var(--radius-btn)] text-ink hover:bg-fog" aria-label="Close menu">
       <Icon name="tabler:x" class="size-6" aria-hidden="true" />
     </button>
@@ -220,9 +198,10 @@ const activeCompany = nav.company.some((c) => path.startsWith(c.href));
         {services.map((s) => <li><a href={`/services/${s.slug}/`} class="block py-2 text-steel">{s.name}</a></li>)}
       </ul>
     </details>
-    <a href="/quality/" class="block border-b border-line py-4 text-lg font-[600] text-ink">Quality</a>
+    <a href="/guides/" class="block border-b border-line py-4 text-lg font-[600] text-ink">Guides</a>
     {nav.company.map((c) => <a href={c.href} class="block border-b border-line py-4 text-lg font-[600] text-ink">{c.label}</a>)}
     <a href="/request-a-quote/" class="btn btn-primary mt-8 w-full justify-center">Request a quote</a>
+    <a href={`mailto:${site.contact.salesEmail}`} class="link mt-6 inline-block">{site.contact.salesEmail}</a>
   </nav>
 </div>
 

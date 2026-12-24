@@ -1,41 +1,37 @@
 ---
-import { Icon } from 'astro-icon/components';
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
-import CategoryCard from '../../components/CategoryCard.astro';
+import PartImage from '../../components/PartImage.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { categories } from '../../data/products';
 import { equipment } from '../../data/equipment';
+import { topics } from '../../data/topics';
 
 const index = categories.map(({ slug, name, makes, parts, pageTitle, short }) => ({ slug, name, makes, parts, pageTitle, short }));
 const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort();
 ---
 
-<Base title="HVAC spare parts by manufacturer and part number" description="Search industrial HVAC and refrigeration spares by manufacturer or part type. Request a quote using the part number from your equipment label." keywords={['HVAC spare parts', 'chiller spare parts', 'packaged HVAC unit spares', 'cabinet cooler spares', 'Ex-rated fan motors']}>
+<Base title="HVAC Spare Parts Catalogue by Maker and Part Number" description="Search industrial HVAC and refrigeration spares by manufacturer or part type. Request a quote using the part number from your equipment label." keywords={['HVAC spare parts', 'chiller spare parts', 'packaged HVAC unit spares', 'cabinet cooler spares', 'Ex-rated fan motors']}>
   <PageHero
     title="HVAC spare parts catalogue"
-    lead="Search by application, part type or manufacturer. If you know the part number, enter it after the manufacturer’s name to start a quote."
+    lead="Search by part, maker or application. If you know the part number, type it after the maker’s name to start a quote."
     crumbs={[{ label: 'Products' }]}
   >
-    <div class="mt-10 max-w-2xl">
-      <label for="cat-search" class="t-label">Search applications, manufacturers and parts</label>
-      <div class="relative mt-2">
-        <Icon name="tabler:search" class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-steel" aria-hidden="true" />
-        <input id="cat-search" type="search" class="input scroll-mt-36 h-13 pl-12 text-[1.05rem]" placeholder="Try switchroom filter, Bitzer or a part number" autocomplete="off" />
-      </div>
-      <p class="mt-3 text-sm">Manufacturer names identify product families. Exact model, availability and suitability are checked on enquiry.</p>
-      <div class="mt-4 flex flex-wrap gap-3">
-        <a class="link inline-flex min-h-11 items-center" href="/request-a-quote/?category=mixed">Upload a shutdown list</a>
-        <a class="link inline-flex min-h-11 items-center" href="#manufacturers">Browse manufacturers</a>
+    <div class="mt-8 max-w-2xl">
+      <label for="cat-search" class="block text-[0.95rem] font-[600] text-ink">Search the catalogue</label>
+      <input id="cat-search" type="search" class="input mt-2 h-14 scroll-mt-28 text-[1.05rem]" placeholder="For example switchroom filter or Bitzer" autocomplete="off" />
+      <div class="mt-3 flex flex-wrap gap-x-6 gap-y-1">
+        <a class="link inline-flex min-h-11 items-center" href="/request-a-quote/?category=mixed">Send a shutdown list</a>
+        <a class="link inline-flex min-h-11 items-center" href="#manufacturers">Browse makers</a>
         <a class="link inline-flex min-h-11 items-center" href="/PrimeLink-Capability.pdf" download>Capability statement (PDF)</a>
       </div>
     </div>
   </PageHero>
 
-  <nav id="application-guides" aria-label="HVAC spare parts by application" class="border-b border-line bg-fog-2 py-6">
+  <nav id="application-guides" aria-label="HVAC spare parts by application" class="border-b border-line py-7">
     <div class="wrap">
-      <p class="t-label">Parts checklists by application</p>
-      <ul class="mt-3 grid gap-4 md:grid-cols-3">
+      <p class="font-[600] text-ink">Parts checklists by application</p>
+      <ul class="mt-2 grid gap-x-8 gap-y-3 md:grid-cols-3">
         <li data-guide="switchroom">
           <a class="link inline-flex min-h-11 items-center" href="/industries/mining-minerals/#parts-guide">Mine switchroom cooling</a>
           <p class="text-sm text-steel">Pressurisation filters, fan motors and condenser coils for switchrooms and E-houses.</p>
@@ -67,71 +63,71 @@ const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort
     </div>
   </section>
 
-  <section class="py-16 md:py-24">
-    <div class="wrap grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-      {categories.map((c) => <CategoryCard category={c} examples={4} />)}
-    </div>
-  </section>
-
-  <section id="manufacturers" class="scroll-mt-28 border-t border-line bg-fog-2 py-16">
+  <section class="py-12 md:py-16">
     <div class="wrap">
-      <h2 class="t-h2 text-ink">Find parts by manufacturer</h2>
-      <p class="mt-4 max-w-2xl text-steel">Choose the name on the equipment label to see relevant product families. PrimeLink is an independent supplier.</p>
-      <ul class="mt-7 grid grid-cols-2 gap-3 md:grid-cols-4">
-        {manufacturers.map(make =>
-          <li class="min-w-0">
-            <a class="block h-full rounded-lg border border-line bg-white p-4 text-ink hover:border-ink" href={`?make=${encodeURIComponent(make)}#cat-search`}>
-              <span class="font-semibold break-words">{make}</span>
-              <span class="mt-2 block text-sm text-steel">{categories.filter(c => c.makes.includes(make)).map(c => c.name).join(' · ')}</span>
-            </a>
+      <h2 class="t-h2 text-ink">Part families</h2>
+      <ul class="mt-6 border-b border-line">
+        {categories.map((c) => (
+          <li class="grid gap-x-10 gap-y-4 border-t border-line py-6 md:grid-cols-[17rem_1fr] lg:grid-cols-[21rem_1fr_1.1fr]">
+            <a href={`/products/${c.slug}/`} class="block" tabindex="-1" aria-hidden="true"><PartImage slug={c.slug} sizes="(min-width: 48rem) 21rem, 100vw" class="aspect-[4/3] w-full bg-studio object-cover" /></a>
+            <div>
+              <h3 class="t-h3"><a href={`/products/${c.slug}/`} class="text-ink hover:underline hover:decoration-signal hover:decoration-2 hover:underline-offset-4">{c.name}</a></h3>
+              <p class="mt-2 text-graphite">{c.short}</p>
+              {topics.filter((t) => t.parent === c.slug).map((t) => <p class="mt-3"><a class="link" href={`/products/${c.slug}/${t.slug}/`}>{t.name}</a></p>)}
+            </div>
+            <ul class="grid content-start gap-1.5 text-[0.95rem] text-graphite md:col-start-2 lg:col-start-3">
+              {c.parts.slice(0, 6).map((p) => <li>{p.name}</li>)}
+            </ul>
           </li>
-        )}
+        ))}
       </ul>
     </div>
   </section>
 
-  <section id="equipment" class="scroll-mt-28 border-t border-line py-16 md:py-24">
+  <section id="manufacturers" class="scroll-mt-20 border-t border-line bg-fog-2 py-14 md:py-16">
     <div class="wrap">
-      <div class="max-w-2xl">
-        <h2 class="t-h2 text-ink">Equipment we support</h2>
-        <p class="t-lead mt-4 text-steel">We supply spare parts for these types of HVAC and refrigeration equipment, for safe areas and Zone 1 and Zone 2 hazardous areas.</p>
-      </div>
-      <ul class="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-        {
-          equipment.map((e) => (
-            <li class="grid grid-cols-[auto_1fr] gap-4">
-              <span class="grid size-11 place-items-center rounded-[var(--radius-plate)] bg-fog text-ink">
-                <Icon name={e.icon} class="size-5" aria-hidden="true" />
-              </span>
-              <span>
-                <span class="block font-[620] text-ink">{e.name}</span>
-                <span class="t-small mt-1 block text-steel">{e.text}</span>
-              </span>
-            </li>
-          ))
-        }
+      <h2 class="t-h2 text-ink">Find parts by maker</h2>
+      <p class="mt-3 max-w-2xl text-graphite">Choose the name on the label to see the part families we quote for it. We are an independent supplier.</p>
+      <ul class="mt-6 columns-2 gap-x-10 md:columns-3 lg:columns-4">
+        {manufacturers.map((make) => (
+          <li class="break-inside-avoid border-t border-line">
+            <a class="flex min-h-12 items-center font-[600] text-ink hover:underline hover:decoration-signal hover:decoration-2 hover:underline-offset-4" href={`?make=${encodeURIComponent(make)}#cat-search`}>{make}</a>
+          </li>
+        ))}
       </ul>
     </div>
   </section>
 
-  <section class="border-t border-line bg-fog-2 py-16 md:py-20">
+  <section id="equipment" class="scroll-mt-20 border-t border-line py-14 md:py-20">
     <div class="wrap grid gap-10 lg:grid-cols-12">
-      <h2 class="t-h2 text-ink lg:col-span-5">Other ways to request a quote</h2>
-      <div class="grid gap-8 sm:grid-cols-3 lg:col-span-7">
+      <div class="lg:col-span-4">
+        <h2 class="t-h2 text-ink">Equipment we quote parts for</h2>
+        <p class="mt-4 text-graphite">For safe areas and for Zone 1 and Zone 2 hazardous areas.</p>
+        <p class="mt-5 grid justify-items-start gap-3">
+          {topics.filter((t) => t.parent === 'equipment').map((t) => <a class="link" href={`/equipment/${t.slug}/`}>{t.name}</a>)}
+        </p>
+      </div>
+      <dl class="rows lg:col-span-7 lg:col-start-6">
+        {equipment.map((e) => <div><dt>{e.name}</dt><dd>{e.text}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="border-t border-line bg-fog-2 py-14 md:py-16">
+    <div class="wrap grid gap-8 lg:grid-cols-12">
+      <h2 class="t-h2 text-ink lg:col-span-4">No part number?</h2>
+      <div class="grid gap-8 sm:grid-cols-3 lg:col-span-8">
         <div>
-          <Icon name="tabler:camera" class="size-7 text-ink" stroke-width="1.5" aria-hidden="true" />
-          <a id="photo-rfq" class="link mt-3 inline-flex min-h-11 items-center" href="/request-a-quote/#quote-attachments">Attach a nameplate photo</a>
-          <p class="t-small mt-1 text-steel">Include the full model code and suffix. Add the equipment tag in Notes.</p>
+          <a id="photo-rfq" class="link inline-flex min-h-11 items-center" href="/request-a-quote/#quote-attachments">Attach a nameplate photo</a>
+          <p class="text-[0.95rem] text-graphite">Include the full model code. Add the equipment tag in the notes.</p>
         </div>
         <div>
-          <Icon name="tabler:arrows-exchange" class="size-7 text-ink" stroke-width="1.5" aria-hidden="true" />
-          <a data-obsolete class="link mt-3 inline-flex min-h-11 items-center" href="/request-a-quote/?request=obsolete">Request an obsolete part</a>
-          <p class="t-small mt-1 text-steel">State whether you need an exact match or can review alternatives.</p>
+          <a data-obsolete class="link inline-flex min-h-11 items-center" href="/request-a-quote/?request=obsolete">Ask for a discontinued part</a>
+          <p class="text-[0.95rem] text-graphite">Tell us if you need an exact match or can review alternatives.</p>
         </div>
         <div>
-          <Icon name="tabler:list-details" class="size-7 text-ink" stroke-width="1.5" aria-hidden="true" />
-          <a class="link mt-3 inline-flex min-h-11 items-center" href="/request-a-quote/?category=mixed">Send a full list</a>
-          <p class="t-small mt-1 text-steel">Upload a spreadsheet or PDF with quantities and the required date for each item.</p>
+          <a class="link inline-flex min-h-11 items-center" href="/request-a-quote/?category=mixed">Send a full list</a>
+          <p class="text-[0.95rem] text-graphite">A spreadsheet or PDF, with quantities and the date you need each item.</p>
         </div>
       </div>
     </div>
@@ -214,7 +210,7 @@ const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort
       return row.parts.filter(p => {
         const fields = [p.name, p.note, row.name, ...row.makes].map(normalise);
         return terms.length && terms.every(t => fields.some(f => f.includes(t)));
-      }).map(p => ({ row, title: p.name, detail: row.name + ' · ' + p.note, value: p.name }));
+      }).map(p => ({ row, title: p.name, detail: row.name + ', ' + p.note, value: p.name }));
     });
     // A family description can match even when no specific part does.
     // Show the family once rather than implying that every item matches.
@@ -227,7 +223,7 @@ const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort
     }
     section.classList.remove('hidden');
     count.textContent = hits.length
-      ? (maker ? maker + ' · ' : '') + hits.length + (familyResults ? (hits.length === 1 ? ' product family' : ' product families') : (hits.length === 1 ? ' matching part type' : ' matching part types'))
+      ? (maker ? maker + ': ' : '') + hits.length + (familyResults ? (hits.length === 1 ? ' product family' : ' product families') : (hits.length === 1 ? ' matching part type' : ' matching part types'))
       : hasGuide ? 'Use the checklist above or request a quote below' : '';
     empty.classList.toggle('hidden', hits.length > 0 || hasGuide);
     rfq.href = quote('', part);

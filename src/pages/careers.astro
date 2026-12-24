@@ -1,5 +1,4 @@
 ---
-import { Icon } from 'astro-icon/components';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import { site } from '../config/site';
@@ -11,10 +10,10 @@ const roles = [
 ];
 ---
 
-<Base title="Careers" description="Careers at Primelink Australia: technical sales, procurement and logistics roles supplying HVAC parts to industry worldwide.">
+<Base title="Careers in HVAC Parts Supply" description="Careers at Primelink Australia: technical sales, procurement and logistics roles supplying HVAC parts to industry worldwide.">
   <PageHero
     title="Careers"
-    lead="We are a small team that supplies some of the most demanding sites in the world. If you like solving supply problems, we would like to hear from you."
+    lead="We are a small team. The work is reading nameplates, finding parts and getting them to places that are hard to reach."
     crumbs={[{ label: 'Careers' }]}
   />
 
@@ -22,20 +21,20 @@ const roles = [
     <div class="wrap grid gap-12 lg:grid-cols-12">
       <div class="lg:col-span-5">
         <h2 class="t-h2 text-ink">No open roles at the moment</h2>
-        <p class="mt-4 text-steel">We still welcome general applications. We keep them on file and contact you when a suitable role opens.</p>
+        <p class="mt-4 text-graphite">We still welcome general applications. We keep them on file and contact you when a suitable role opens.</p>
         <a href={`mailto:${site.contact.careersEmail}?subject=${encodeURIComponent('General application')}`} class="btn btn-primary mt-7">
-          <Icon name="tabler:mail" class="size-5" aria-hidden="true" />Send your CV
+          Send your CV
         </a>
-        <p class="t-small mt-3 text-steel">{site.contact.careersEmail}</p>
+        <p class="t-small mt-3 text-graphite">{site.contact.careersEmail}</p>
       </div>
       <div class="lg:col-span-6 lg:col-start-7">
-        <h2 class="t-label">Skills we look for</h2>
+        <h2 class="t-h3 text-ink">Skills we look for</h2>
         <ul class="mt-4 divide-y divide-line border-y border-line">
           {
             roles.map((r) => (
               <li class="py-5">
                 <h3 class="t-h3 text-ink">{r.title}</h3>
-                <p class="mt-1.5 text-steel">{r.text}</p>
+                <p class="mt-1.5 text-graphite">{r.text}</p>
               </li>
             ))
           }

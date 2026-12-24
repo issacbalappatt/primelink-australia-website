@@ -1,294 +1,178 @@
 ---
-import { Icon } from 'astro-icon/components';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import RfqTicket from '../components/RfqTicket.astro';
-import WorldMap from '../components/WorldMap.astro';
-import CategoryCard from '../components/CategoryCard.astro';
-import InsightCard from '../components/InsightCard.astro';
+import UnitStage from '../components/UnitStage.astro';
+import NameplateGuide from '../components/NameplateGuide.astro';
+import ExMarking from '../components/ExMarking.astro';
+import AustraliaMap from '../components/AustraliaMap.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { site, platforms } from '../config/site';
-import { categories } from '../data/products';
 import { industries } from '../data/industries';
 import { services } from '../data/services';
-import { destinations } from '../data/regions';
-import { equipment } from '../data/equipment';
 
-const posts = (await getCollection('insights')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
+const posts = (await getCollection('insights')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 4);
 
-const process = [
-  { title: 'Send the part details', text: 'A part number, a nameplate photo or a full spares list. Any format is fine.' },
-  { title: 'We identify and source', text: 'We check each line against maker data and find the best source.' },
-  { title: 'You approve one quote', text: `Price, lead time, origin and documents for every line, usually within ${site.quoteResponse}.` },
-  { title: 'We inspect and deliver', text: 'Parts are checked, documented, packed and shipped to your site or supply base.' },
+const quote = [
+  ['Part and maker', 'The full part number, checked against your nameplate.'],
+  ['Source', 'The original maker, an authorised distributor or an equivalent. You know which one before you order.'],
+  ['Price', 'For each item, with freight to your site shown on its own line.'],
+  ['Lead time', 'Dispatch date and delivery date. If a date moves, we tell you as soon as we know.'],
+  ['Documents', 'Each certificate and report that comes with the part, listed by name.'],
+  ['Options', 'If more than one part fits, you see them side by side: original, equivalent or fastest delivery.'],
 ];
 
-const docs = [
-  'Certificate of conformity',
-  'IECEx or ATEX certificate',
-  'Routine test report',
-  'Material certificate, EN 10204 3.1',
-  'Certificate of origin',
-  'Packing list and labels',
+const checks = [
+  ...(site.abn ? [['Check our company', `${site.legalName}, ABN ${site.abn}. Look us up on the Australian Business Register.`]] : []),
+  ['Check the certificate', 'For Ex parts, we give you the certificate number with the quote. You can look up any IECEx certificate on the public IECEx website.'],
+  ['Check who we work for', 'We are independent. We are not an agent for any maker unless we say so in writing, so we can compare sources for you.'],
+  ['Check what happens if we cannot help', 'If we cannot find the part or confirm the certificate, we tell you. We do not send a part we are not sure about.'],
 ];
 ---
 
-<Base title="Oil & Gas and Mining HVAC Spare Parts" description="Source HVAC and refrigeration spare parts for Australian mines, offshore platforms and LNG plants. Request a quote for compressors, coils, fans or controls." keywords={['HVAC spare parts', 'hazardous area HVAC parts', 'ATEX and IECEx certified parts', 'industrial HVAC parts']}>
-  <!-- Hero -->
-  <section class="blueprint-dark relative overflow-hidden text-white">
-    <WorldMap variant="faint" class="pointer-events-none absolute top-1/2 -right-[18%] hidden w-[78%] -translate-y-1/2 lg:block" />
-    <div class="wrap relative grid gap-12 pt-14 pb-16 md:pt-20 lg:grid-cols-12 lg:gap-10 lg:pt-24 lg:pb-24">
-      <div class="lg:col-span-7">
-        <h1 class="t-display max-w-[14ch]">HVAC spare parts for oil and gas, mining and industry.</h1>
-        <p class="t-lead mt-6 max-w-xl text-white/75">
-          We source compressors, coils, fans and refrigeration controls for Australian and international sites. For hazardous areas, include your IECEx or ATEX requirements with your enquiry.
-        </p>
+<Base
+  title="HVAC Spare Parts Australia: Mining, Gas and Industry"
+  description="HVAC and refrigeration spare parts for Australian mines, gas plants and industry. Compressors, coils, fans, valves and Ex parts. Send a part number or a photo."
+  keywords={['HVAC spare parts Australia', 'mining HVAC parts', 'hazardous area HVAC parts', 'refrigeration spare parts']}
+>
+  <Fragment slot="head">
+    <link rel="preload" as="image" type="image/avif" imagesrcset="/img/unit/closed-1600.avif 1600w, /img/unit/closed-2880.avif 2880w" imagesizes="(max-width: 899px) 180vw, 101vw" fetchpriority="high" />
+  </Fragment>
 
-        <form action="/request-a-quote/" method="get" class="mt-10 max-w-xl" role="search" aria-label="Request a quote by part number">
-          <label for="hero-part" class="text-[0.9rem] font-[560] text-white/85">Start with a part number or a description</label>
-          <div class="mt-2.5 flex flex-col gap-2 sm:flex-row sm:gap-0">
-            <div class="relative flex-1">
-              <Icon name="tabler:search" class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-steel" aria-hidden="true" />
-              <input
-                id="hero-part"
-                name="part"
-                class="h-14 w-full rounded-[var(--radius-btn)] border-0 bg-white pr-4 pl-12 text-[1.05rem] text-ink placeholder:text-steel-2 focus:shadow-[0_0_0_3px_rgb(255_90_31/0.5)] focus:outline-none sm:rounded-r-none"
-                placeholder="OEM part number or a short description"
-                autocomplete="off"
-              />
-            </div>
-            <button class="btn btn-primary h-14 justify-center px-6 text-[1rem] sm:rounded-l-none">Get a quote</button>
-          </div>
-          <p class="t-small mt-3 text-white/55">
-            Have a full spares list? <a href="/request-a-quote/?category=mixed" class="text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">Send the whole list</a>.
-          </p>
-        </form>
-        <nav aria-label="Spare parts by site type" class="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-sm text-white/90">
-          <a class="underline underline-offset-4" href="/industries/mining-minerals/">Mining HVAC spares</a>
-          <a class="underline underline-offset-4" href="/industries/offshore-platforms/">Offshore oil and gas spares</a>
-          <a class="underline underline-offset-4" href="/industries/lng-gas-processing/">LNG plant spares</a>
-        </nav>
-      </div>
+  <UnitStage />
 
-      <div class="lg:col-span-5 lg:pl-6">
-        <RfqTicket />
-      </div>
-    </div>
-
-    <div class="relative border-t border-line-dark">
-      <ul class="wrap grid gap-5 py-6 text-[0.925rem] text-white/75 md:grid-cols-3">
-        <li class="flex gap-3"><Icon name="tabler:shield-check" class="mt-0.5 size-5 shrink-0 text-air" aria-hidden="true" />Ex parts checked against your area classification</li>
-        <li class="flex gap-3"><Icon name="tabler:file-certificate" class="mt-0.5 size-5 shrink-0 text-air" aria-hidden="true" />A complete document pack with every order</li>
-        <li class="flex gap-3"><Icon name="tabler:ship" class="mt-0.5 size-5 shrink-0 text-air" aria-hidden="true" />Delivery to plants, supply bases and vessel agents</li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- Makes -->
+  <!-- Makers and independence -->
   <section class="border-b border-line">
-    <div class="wrap flex flex-col gap-5 py-8 lg:flex-row lg:items-center lg:gap-12">
-      <p class="t-small shrink-0 font-[560] text-steel lg:w-48">We source parts for equipment from</p>
-      <ul class="flex flex-wrap gap-x-7 gap-y-2 text-[1.05rem] font-[620] text-ink/55" style="font-stretch:110%">
+    <div class="wrap grid gap-4 py-9 lg:grid-cols-12 lg:gap-10">
+      <p class="text-graphite lg:col-span-4">We source parts for equipment from these makers and others. We are an independent supplier.</p>
+      <ul class="flex flex-wrap gap-x-6 gap-y-1.5 font-[600] text-ink lg:col-span-8">
         {platforms.map((p) => <li>{p}</li>)}
-        <li class="font-[500] text-steel" style="font-stretch:100%">and many more</li>
       </ul>
     </div>
   </section>
 
-  <!-- Products -->
-  <section class="py-20 md:py-28">
-    <div class="wrap">
-      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-        <div class="max-w-2xl">
-          <h2 class="t-h2 text-ink">Parts for every part of the HVAC system</h2>
-          <p class="t-lead mt-4 text-steel">From the compressor to the last damper actuator. If it is in your HVAC system, we can source it.</p>
-        </div>
-        <a href="/products/" class="btn btn-outline self-start md:self-auto">Search parts and manufacturers</a>
-      </div>
-      <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {categories.map((c) => <CategoryCard category={c} />)}
-      </div>
-    </div>
-  </section>
-
-  <!-- Equipment -->
-  <section class="bg-fog py-20 md:py-28">
-    <div class="wrap grid gap-12 lg:grid-cols-12">
+  <!-- The quote -->
+  <section class="py-16 md:py-24">
+    <div class="wrap grid gap-10 lg:grid-cols-12">
       <div class="lg:col-span-4">
-        <h2 class="t-h2 text-ink">Spares for every type of HVAC equipment</h2>
-        <p class="t-lead mt-4 text-steel">From packaged units on analyser houses to cold rooms in a remote camp. Send us the nameplate and we find the part.</p>
-        <a href="/products/#equipment" class="link mt-6 inline-block">Equipment we support</a>
-          <a href="/PrimeLink-Capability.pdf" download class="link mt-4 block">Download capability statement (PDF)</a>
+        <h2 class="t-h2 text-ink">What your quote tells you</h2>
+        <p class="mt-4 text-graphite">Every line answers the same questions, so your engineer and your buyer can both approve it. We aim to reply within {site.quoteResponse}.</p>
+        <p class="mt-4 text-graphite">Nothing is ordered until you accept.</p>
+        <a href="/request-a-quote/" class="btn btn-primary mt-7">Request a quote</a>
       </div>
-      <ul class="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-2 lg:col-span-8 lg:grid-cols-3">
-        {
-          equipment.map((e) => (
-            <li class="bg-white p-6">
-              <Icon name={e.icon} class="size-6 text-ink" stroke-width="1.5" aria-hidden="true" />
-              <h3 class="mt-4 font-[620] leading-snug text-ink">{e.name}</h3>
-              <p class="t-small mt-1.5 text-steel">{e.text}</p>
-            </li>
-          ))
-        }
-      </ul>
+      <dl class="rows lg:col-span-7 lg:col-start-6">
+        {quote.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
     </div>
   </section>
 
-  <!-- Industries -->
-  <section class="py-20 md:py-28">
-    <div class="wrap grid gap-12 lg:grid-cols-12">
+  <NameplateGuide />
+
+  <!-- Hazardous areas -->
+  <section class="py-16 md:py-24">
+    <div class="wrap">
+      <div class="grid gap-6 lg:grid-cols-12">
+        <h2 class="t-h2 text-ink lg:col-span-5">In a hazardous area, the certificate must match the part</h2>
+        <div class="lg:col-span-6 lg:col-start-7">
+          <p class="text-graphite">Every part of the marking has to suit the area where the equipment sits. We compare it with your area classification before we quote. This is how to read one:</p>
+        </div>
+      </div>
+      <div class="mt-10"><ExMarking /></div>
+      <p class="mt-10 flex flex-wrap gap-x-8 gap-y-3">
+        <a href="/guides/ex-marking-decoder/" class="link">Decode the marking on your equipment</a>
+        <a href="/guides/hazardous-area-zones/" class="link">Zones, gas groups and temperature classes</a>
+        <a href="/services/hazardous-area-supply/" class="link">How we supply Ex parts</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- Australia -->
+  <section class="border-y border-line bg-fog-2 py-16 md:py-24">
+    <div class="wrap grid gap-10 lg:grid-cols-12">
       <div class="lg:col-span-4">
-        <div class="lg:sticky lg:top-32">
-          <h2 class="t-h2 text-ink">For sites where HVAC cannot fail</h2>
-          <p class="t-lead mt-4 text-steel">HVAC keeps gas out of control rooms, keeps batteries and servers cool, and keeps dangerous goods within their limits. We supply the parts for all of these sites, in safe areas and hazardous areas.</p>
-          <a href="/industries/" class="link mt-6 inline-block">All industries</a>
-        </div>
-      </div>
-      <div class="grid gap-x-10 gap-y-10 md:grid-cols-2 lg:col-span-8">
-        {
-          (['Energy and resources', 'Infrastructure and industry'] as const).map((g) => (
-            <div>
-              <h3 class="t-label border-b-2 border-ink pb-3">{g}</h3>
-              <ul>
-                {industries
-                  .filter((i) => i.group === g)
-                  .map((i) => (
-                    <li class="border-b border-ink/15">
-                      <a href={`/industries/${i.slug}/`} class="group flex items-center justify-between gap-4 py-4">
-                        <span>
-                          <span class="block text-[1.1rem] font-[600] text-ink" style="font-stretch:106%">{i.name}</span>
-                          <span class="t-small mt-0.5 block text-steel">{i.short}</span>
-                        </span>
-                        <span class="grid size-9 shrink-0 place-items-center rounded-full border border-ink/20 text-ink transition-colors group-hover:border-signal group-hover:bg-signal">
-                          <Icon name="tabler:arrow-right" class="size-4" aria-hidden="true" />
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-              </ul>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <!-- Process: a real sequence, so numbered -->
-  <section class="border-t border-line py-20 md:py-28">
-    <div class="wrap">
-      <div class="max-w-2xl">
-        <h2 class="t-h2 text-ink">How a request works</h2>
-        <p class="t-lead mt-4 text-steel">One contact person from first email to delivery. You always know the status of every line.</p>
-      </div>
-      <ol class="mt-14 grid gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-        {
-          process.map((p, i) => (
-            <li class="relative border-t-2 border-line pt-6">
-              <span class="absolute -top-[2px] left-0 h-[2px] w-12 bg-signal" aria-hidden="true" />
-              <span class="tnum text-[2.5rem] leading-none font-[300] text-ink/30" style="font-stretch:118%">{i + 1}</span>
-              <h3 class="t-h3 mt-4 text-ink">{p.title}</h3>
-              <p class="mt-2 text-steel">{p.text}</p>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
-
-  <!-- Documentation and Ex -->
-  <section class="border-y border-line bg-fog-2 py-20 md:py-28">
-    <div class="wrap grid gap-14 lg:grid-cols-12 lg:items-center">
-      <div class="lg:col-span-6">
-        <h2 class="t-h2 text-ink">An Ex part is only safe when the certificate matches the part</h2>
-        <p class="t-lead mt-5 text-steel">
-          We check the zone, gas group, temperature class and protection level on every hazardous-area line before we quote. Each order ships with a document pack built to your requirements.
-        </p>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a href="/services/hazardous-area-supply/" class="btn btn-dark">Hazardous-area supply</a>
-          <a href="/quality/" class="btn btn-outline">Quality and compliance</a>
-        </div>
-      </div>
-      <div class="lg:col-span-5 lg:col-start-8">
-        <div class="rounded-[var(--radius-card)] border border-line bg-white">
-          <div class="flex items-center justify-between border-b border-line px-6 py-4">
-            <p class="font-[600] text-ink">Document pack</p>
-            <p class="t-small text-steel">Order PO-55018</p>
-          </div>
-          <ul class="divide-y divide-line">
-            {
-              docs.map((d) => (
-                <li class="flex items-center gap-3 px-6 py-3.5 text-[0.95rem] text-ink">
-                  <Icon name="tabler:file-text" class="size-5 shrink-0 text-steel" aria-hidden="true" />
-                  <span class="flex-1">{d}</span>
-                  <Icon name="tabler:circle-check-filled" class="size-5 text-ink" aria-label="Included" />
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Global reach -->
-  <section class="bg-ink py-20 text-white md:py-28">
-    <div class="wrap">
-      <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
-        <h2 class="t-h2 lg:col-span-6">From Australia to industrial sites worldwide</h2>
-        <p class="t-lead text-white/70 lg:col-span-5 lg:col-start-8">
-          Australia sits close to the energy, mining and industrial centres of Asia, the Middle East and the Pacific. We ship by air, sea and road to {destinations.length} key regions and beyond.
+        <h2 class="t-h2 text-ink">We deliver to site in every state and territory</h2>
+        <p class="mt-4 text-graphite">Most mines and gas plants are far from a city parts counter. Tell us the site, camp, depot or supply base, and the quote includes freight to that point.</p>
+        <p class="mt-4 text-graphite">Heat, dust and salt are hard on filters, coils and fan motors. Order those before the summer.</p>
+        <p class="mt-6 grid justify-items-start gap-3">
+          <a href="/australia/" class="link">Delivery by state</a>
+          <a href="/global-reach/" class="link">Delivery outside Australia</a>
         </p>
       </div>
-      <WorldMap class="mt-14" />
-      <div class="mt-10 flex flex-wrap gap-3">
-        <a href="/global-reach/" class="btn btn-primary">Where we ship</a>
-        <a href="/services/logistics-export/" class="btn btn-ghost-light">Logistics and export</a>
+      <div class="lg:col-span-7 lg:col-start-6"><AustraliaMap /></div>
+    </div>
+  </section>
+
+  <!-- Sites and services -->
+  <section class="py-16 md:py-24">
+    <div class="wrap grid gap-14 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <h2 class="t-h2 text-ink">Parts for these sites</h2>
+        <ul class="linkrows mt-6 grid gap-x-10 border-b border-line sm:grid-cols-2">
+          {industries.map((i) => <li><a href={`/industries/${i.slug}/`}><span class="row-name font-[600]">{i.name}</span></a></li>)}
+        </ul>
+      </div>
+      <div class="lg:col-span-4 lg:col-start-9">
+        <h2 class="t-h2 text-ink">More than one part?</h2>
+        <ul class="linkrows mt-6 border-b border-line">
+          {services.map((s) => <li><a href={`/services/${s.slug}/`}><span class="row-name font-[600]">{s.name}</span></a></li>)}
+        </ul>
       </div>
     </div>
   </section>
 
-  <!-- Services -->
-  <section class="py-20 md:py-28">
-    <div class="wrap">
-      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-        <div class="max-w-2xl">
-          <h2 class="t-h2 text-ink">More than a parts list</h2>
-          <p class="t-lead mt-4 text-steel">Support for the work around the part: finding equivalents, planning outages and keeping critical spares ready.</p>
-        </div>
-        <a href="/services/" class="btn btn-outline self-start md:self-auto">All services</a>
+  <!-- Reasons to trust, each one something the buyer can test -->
+  <section class="trust border-t border-line">
+    <div class="wrap grid lg:grid-cols-12">
+      <div class="py-16 md:py-24 lg:col-span-6 lg:pr-14">
+        <h2 class="t-h2 text-ink">Check us before you buy</h2>
+        <p class="mt-4 max-w-[36rem] text-graphite">People depend on the plant that this part goes into. You should not have to take our word for it.</p>
+        <dl class="mt-8 border-b border-line">
+          {checks.map(([k, v]) => <div class="border-t border-line py-4"><dt class="font-[600] text-ink">{k}</dt><dd class="mt-1 text-graphite">{v}</dd></div>)}
+        </dl>
+        <p class="mt-6 flex flex-wrap gap-x-8 gap-y-3">
+          <a href="/quality/" class="link">What we check on every order</a>
+          <a href="/about/" class="link">Who we are</a>
+        </p>
       </div>
-      <ul class="mt-12 grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-        {
-          services.map((s) => (
-            <li class="bg-white">
-              <a href={`/services/${s.slug}/`} class="group flex h-full flex-col p-7 hover:bg-fog-2">
-                <Icon name={s.icon} class="size-7 text-ink" stroke-width="1.5" aria-hidden="true" />
-                <h3 class="t-h3 mt-5 text-ink">{s.name}</h3>
-                <p class="mt-2 text-steel">{s.short}</p>
-                <span class="mt-auto flex items-center gap-1.5 pt-6 text-[0.9rem] font-[600] text-ink">
-                  Learn more
-                  <Icon name="tabler:arrow-right" class="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                </span>
-              </a>
-            </li>
-          ))
-        }
+      <div class="trust-shot">
+        <picture>
+          <source type="image/avif" srcset="/img/scenes/exbox-1000.avif 1000w, /img/scenes/exbox-2000.avif 2000w" sizes="(min-width: 64rem) 52vw, 100vw" />
+          <img src="/img/scenes/exbox-1000.webp" srcset="/img/scenes/exbox-1000.webp 1000w, /img/scenes/exbox-2000.webp 2000w" sizes="(min-width: 64rem) 52vw, 100vw" width="2000" height="1250" loading="lazy" decoding="async" alt="Bolted Ex terminal box on a duct heater, with a rating plate and a warning label" />
+        </picture>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guides -->
+  <section class="border-t border-line bg-fog-2 py-16 md:py-20">
+    <div class="wrap grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <h2 class="t-h2 text-ink">Guides you can use today</h2>
+        <p class="mt-4 text-graphite">Free to use, whether you buy from us or not.</p>
+        <a href="/guides/" class="link mt-5 inline-block">All guides</a>
+      </div>
+      <ul class="linkrows border-b border-line lg:col-span-7 lg:col-start-6">
+        {posts.map((p) => (
+          <li>
+            <a href={`/insights/${p.id}/`}>
+              <span class="row-name font-[600]">{p.data.title}</span>
+              <span class="mt-1 block text-[0.95rem] text-graphite">{p.data.description}</span>
+            </a>
+          </li>
+        ))}
       </ul>
-    </div>
-  </section>
-
-  <!-- Insights -->
-  <section class="border-t border-line bg-fog-2 py-20 md:py-28">
-    <div class="wrap">
-      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-        <h2 class="t-h2 text-ink">Insights for buyers and engineers</h2>
-        <a href="/insights/" class="link">All insights</a>
-      </div>
-      <div class="mt-12 grid gap-10 md:grid-cols-3">
-        {posts.map((p) => <InsightCard post={p} />)}
-      </div>
     </div>
   </section>
 
   <CtaBand />
 </Base>
+
+<style>
+  .trust { position: relative; overflow: hidden; }
+  .trust-shot { margin-inline: calc(-1 * clamp(1.25rem, 4vw, 2.5rem)); }
+  .trust-shot img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  @media (min-width: 64rem) {
+    .trust-shot { position: absolute; inset: 0 0 0 50%; margin: 0; }
+    .trust-shot :is(picture, img) { display: block; width: 100%; height: 100%; aspect-ratio: auto; }
+    .trust-shot img { object-position: 38% 50%; }
+  }
+</style>

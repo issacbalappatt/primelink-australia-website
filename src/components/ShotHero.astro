@@ -1,0 +1,80 @@
+---
+/**
+ * Page header with a large rendered image on the right.
+ * The page background continues the studio backdrop of the image, so there is no visible edge.
+ * The edge colours are in src/data/backdrops.json (made by tools/render/backdrops.py).
+ */
+import Breadcrumbs from './Breadcrumbs.astro';
+import backdrops from '../data/backdrops.json';
+
+interface Props {
+  title: string;
+  lead?: string;
+  crumbs?: { label: string; href?: string }[];
+  /** Image key: 'parts/<slug>' or 'scenes/<name>'. */
+  image: string;
+  alt: string;
+  /** Numbered points on the image, as shares of its width and height. */
+  dots?: number[][];
+}
+const { title, lead, crumbs = [], image, alt, dots = [] } = Astro.props;
+const part = image.startsWith('parts/');
+const widths = part ? [480, 960, 1800] : [1000, 2000];
+const [w, h] = part ? [1800, 1350] : [2000, 1250];
+const set = (ext: string) => widths.map((x) => `/img/${image}-${x}.${ext} ${x}w`).join(', ');
+const sizes = '(min-width: 64rem) 60vw, 100vw';
+const back = (backdrops as Record<string, { left: string[]; top: string }>)[image] ?? { left: ['#cdd0d2', '#cdd0d2'], top: '#cdd0d2' };
+// A word with a hyphen stays on one line.
+const words = title.split(' ');
+const pc = (v: number) => `${(v * 100).toFixed(2)}%`;
+---
+
+<section class="shot" style={`--shot-top:${back.top};--shot-left:${back.left.join(',')}`}>
+  <div class="wrap shot-grid">
+    <div class="shot-copy">
+      {crumbs.length > 0 && <Breadcrumbs items={crumbs} />}
+      <div class="shot-text">
+        <h1 class="t-h1 text-ink">{words.map((w, i) => <Fragment>{i > 0 && ' '}{w.includes('-') ? <span class="whitespace-nowrap">{w}</span> : w}</Fragment>)}</h1>
+        {lead && <p class="t-lead mt-5 text-ink-2">{lead}</p>}
+        <slot />
+      </div>
+    </div>
+    <figure class="shot-fig">
+      <picture>
+        <source type="image/avif" srcset={set('avif')} sizes={sizes} />
+        <img src={`/img/${image}-${widths[1] ?? widths[0]}.webp`} srcset={set('webp')} sizes={sizes} width={w} height={h} alt={alt} fetchpriority="high" decoding="async" />
+      </picture>
+      {dots.map(([x, y], i) => <span class="spot" style={`left:${pc(x)};top:${pc(y)}`} aria-hidden="true">{i + 1}</span>)}
+    </figure>
+  </div>
+</section>
+
+<style>
+  .shot { position: relative; overflow: hidden; background: var(--shot-top); }
+  .shot-copy { position: relative; z-index: 1; padding-block: 2rem 0.5rem; }
+  .shot-copy :global(nav) { color: var(--color-ink-2); }
+  .shot-text { padding-top: 1.75rem; }
+  .shot-fig { position: relative; margin-inline: calc(-1 * clamp(1.25rem, 4vw, 2.5rem)); }
+  .shot-fig img { display: block; width: 100%; height: auto; mask-image: linear-gradient(to bottom, transparent, #000 14%); }
+
+  @media (min-width: 64rem) {
+    .shot { background: linear-gradient(to bottom, var(--shot-left)); }
+    .shot-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 2.5rem; }
+    .shot-copy { grid-column: span 5; display: flex; flex-direction: column; padding-bottom: 3.5rem; }
+    .shot-copy :global(nav ol) { flex-wrap: nowrap; white-space: nowrap; }
+    .shot-text { margin-block: auto; }
+    .shot-fig {
+      grid-column: span 7;
+      align-self: end;
+      margin-left: -3.5rem;
+      margin-right: calc(-1 * clamp(0rem, (100vw - 82rem) / 2 + 2.5rem, 12rem));
+    }
+    .shot-fig img {
+      mask-image: linear-gradient(to right, transparent, #000 8%), linear-gradient(to bottom, transparent, #000 8%);
+      mask-composite: intersect;
+    }
+  }
+  @media (min-width: 106rem) {
+    .shot-fig img { mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), linear-gradient(to bottom, transparent, #000 8%); }
+  }
+</style>

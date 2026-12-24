@@ -1,0 +1,35 @@
+---
+/** One Ex marking, taken apart. Each part of the code sits above its meaning. */
+const parts = [
+  { code: 'Ex', name: 'Explosion protected', text: 'Built and tested to the IEC 60079 standards.' },
+  { code: 'db eb', name: 'Type of protection', text: 'db is a flameproof enclosure. eb is increased safety, with no sparks in normal use.' },
+  { code: 'IIC', name: 'Gas group', text: 'Covers hydrogen and acetylene, and all IIA and IIB gases.' },
+  { code: 'T4', name: 'Temperature class', text: 'No surface gets hotter than 135 °C.' },
+  { code: 'Gb', name: 'Protection level', text: 'Suitable for Zone 1 and Zone 2.' },
+];
+---
+
+<dl class="exm">
+  {parts.map((p) => (
+    <div>
+      <dt><span class="code">{p.code}</span><span class="name">{p.name}</span></dt>
+      <dd>{p.text}</dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  .exm > div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0 1rem; border-top: 1px solid rgb(12 30 43 / 0.25); padding-block: 0.9rem; }
+  dt { display: contents; }
+  .code { grid-row: span 2; font-size: 1.65rem; font-weight: 620; font-stretch: 108%; line-height: 1.15; color: var(--color-ink); }
+  .name { font-weight: 600; color: var(--color-ink); }
+  dd { grid-column: 2; color: var(--color-graphite); font-size: 0.95rem; }
+  @media (min-width: 64rem) {
+    .exm { display: grid; grid-template-columns: 0.8fr 1.35fr 1.1fr 1fr 1fr; }
+    .exm > div { display: block; border-top: 0; padding: 0 1.5rem 0 0; }
+    .code { display: block; border-bottom: 2px solid var(--color-ink); padding-bottom: 0.35rem; font-size: clamp(2.2rem, 3.6vw, 3.2rem); letter-spacing: -0.01em; margin-right: -1.5rem; }
+    .exm > div:last-child .code { margin-right: 0; }
+    .name { display: block; margin-top: 1rem; }
+    dd { margin-top: 0.25rem; padding-right: 0.5rem; }
+  }
+</style>

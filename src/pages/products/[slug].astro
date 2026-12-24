@@ -1,9 +1,12 @@
 ---
-import { Icon } from 'astro-icon/components';
 import Base from '../../layouts/Base.astro';
-import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import CtaBand from '../../components/CtaBand.astro';
+import Faq from '../../components/Faq.astro';
+import ShotHero from '../../components/ShotHero.astro';
 import { categories, type ProductCategory } from '../../data/products';
+import { extra } from '../../data/product-extra';
+import { topics } from '../../data/topics';
+import points from '../../data/product-points.json';
 import { guides } from '../../data/parts-guides';
 import { industries } from '../../data/industries';
 import { site } from '../../config/site';
@@ -17,163 +20,162 @@ interface Props {
   category: ProductCategory;
 }
 const { category: c } = Astro.props;
+const more = extra[c.slug];
+const dots = (points as Record<string, number[][]>)[c.slug] ?? [];
+const pages = topics.filter((t) => t.parent === c.slug);
 const usedIn = industries.filter((i) => i.supply.includes(c.slug));
-const checklists = Object.entries(guides).filter(([, guide]) =>
-  guide.lines.some((line) => line.category === c.slug)
-);
+const checklists = Object.entries(guides).filter(([, guide]) => guide.lines.some((line) => line.category === c.slug));
 const others = categories.filter((o) => o.slug !== c.slug);
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: c.pageTitle,
+    serviceType: `Supply of ${midSentence(c.name)}`,
+    description: c.description,
+    url: new URL(`/products/${c.slug}/`, site.url).href,
+    image: new URL(`/img/parts/${c.slug}-1800.webp`, site.url).href,
+    provider: { '@id': `${site.url}/#organization` },
+    areaServed: { '@type': 'Country', name: 'Australia' },
+    hasOfferCatalog: { '@type': 'OfferCatalog', name: c.name, itemListElement: c.parts.map((p) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: p.name, description: p.note } })) },
+  },
+];
 ---
 
-<Base title={c.pageTitle} description={c.description} keywords={[c.name, ...c.parts.slice(0, 5).map((p) => p.name)]}>
-  <section class="border-b border-line bg-fog-2">
-    <div class="wrap pt-10 pb-14 md:pb-20">
-      <Breadcrumbs items={[{ label: 'Products', href: '/products/' }, { label: c.name }]} />
-      <div class="mt-10 grid gap-10 lg:grid-cols-12 lg:items-center">
-        <div class="lg:col-span-7">
-          <h1 class="t-h1 text-ink">{c.pageTitle}</h1>
-          <p class="t-lead mt-6 max-w-2xl text-steel">{c.intro}</p>
-          <div class="mt-8 flex flex-wrap gap-3">
-            <a href={`/request-a-quote/?category=${c.slug}`} class="btn btn-primary">Request a quote</a>
-            <a href="#parts" class="btn btn-outline">See typical parts</a>
-          </div>
-        </div>
-        <div class="lg:col-span-4 lg:col-start-9">
-          <div class="blueprint relative grid aspect-[4/3] place-items-center rounded-[var(--radius-card)] border border-line">
-            <Icon name={c.icon} class="size-28 text-ink" stroke-width="1" aria-hidden="true" />
-            <span class="absolute bottom-4 left-4 t-label">{c.parts.length} typical part types</span>
-          </div>
-        </div>
-      </div>
+<Base title={c.pageTitle} description={c.description} keywords={[c.name, ...c.parts.slice(0, 5).map((p) => p.name)]} ogImage={`/og/${c.slug}.jpg`} schema={schema}>
+  <ShotHero title={c.pageTitle} lead={c.intro} crumbs={[{ label: 'Products', href: '/products/' }, { label: c.name }]} image={`parts/${c.slug}`} alt={`${c.name}: computer model of a typical part`} dots={dots}>
+    <div class="mt-7 flex flex-wrap gap-3">
+      <a href={`/request-a-quote/?category=${c.slug}`} class="btn btn-primary">Request a quote</a>
+      <a href="#parts" class="btn btn-outline">See the parts list</a>
+    </div>
+  </ShotHero>
+
+  <section class="border-b border-line">
+    <div class="wrap py-10 md:py-12">
+      <h2 class="t-h3 text-ink">Where to find the details we need</h2>
+      <ol class:list={['mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2', more.look.length === 5 ? 'lg:grid-cols-5' : more.look.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4']}>
+        {more.look.map((l, i) => (
+          <li class="grid grid-cols-[1.9rem_1fr] gap-x-2.5">
+            <span class="spot-key" aria-hidden="true">{i + 1}</span>
+            <span><span class="block font-[600] text-ink">{l.name}</span><span class="block text-[0.95rem] text-graphite">{l.text}</span></span>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
-  <section id="parts" class="scroll-mt-8 py-16 md:py-24">
+  <section id="parts" class="scroll-mt-20 py-14 md:py-20">
     <div class="wrap grid gap-12 lg:grid-cols-12">
       <div class="lg:col-span-8">
-        <h2 class="t-h2 text-ink">Typical parts for quotation</h2>
-        <p class="mt-3 text-steel">Choose a part below or attach a spreadsheet for several items. You can use your own list or download the CSV template on the quote form.</p>
-        <a class="link mt-3 inline-flex min-h-11 items-center" href="/request-a-quote/?category=mixed#quote-attachments">Upload a shutdown parts list</a>
-        <table class="mt-4 w-full text-left">
+        <h2 class="t-h2 text-ink">Parts we quote</h2>
+        <p class="mt-3 max-w-[40rem] text-graphite">Choose a part to start a request with the description filled in. For several parts, <a class="link" href="/request-a-quote/?category=mixed#quote-attachments">send your list</a>.</p>
+        <table class="mt-6 w-full text-left">
           <thead class="sr-only md:not-sr-only">
             <tr class="border-b-2 border-ink text-[0.875rem] text-steel">
-              <th class="py-3 pr-6 font-[560]">Part</th>
-              <th class="py-3 pr-6 font-[560]">Notes</th>
-              <th class="py-3 font-[560]"><span class="sr-only">Action</span></th>
+              <th scope="col" class="py-3 pr-6 font-[560]">Part</th>
+              <th scope="col" class="py-3 pr-6 font-[560]">Notes</th>
+              <th scope="col" class="py-3 font-[560]"><span class="sr-only">Request</span></th>
             </tr>
           </thead>
           <tbody>
-            {
-              c.parts.map((p) => (
-                <tr class="grid border-b border-line py-4 md:table-row md:py-0">
-                  <td class="font-[600] text-ink md:py-4 md:pr-6">{p.name}</td>
-                  <td class="text-[0.95rem] text-steel md:py-4 md:pr-6">{p.note}</td>
-                  <td class="pt-2 md:py-4 md:text-right">
-                    <a aria-label={`Request a quote for ${p.name}`} href={`/request-a-quote/?part=${encodeURIComponent(p.name)}&category=${c.slug}`} class="inline-flex min-h-11 items-center gap-1 text-[0.9rem] font-[600] whitespace-nowrap text-ink hover:underline">
-                      Quote <Icon name="tabler:arrow-right" class="size-4" aria-hidden="true" />
-                    </a>
-                  </td>
-                </tr>
-              ))
-            }
+            {c.parts.map((p) => (
+              <tr class="grid border-b border-line py-4 md:table-row md:py-0">
+                <th scope="row" class="font-[600] text-ink md:py-4 md:pr-6">{p.name}</th>
+                <td class="text-[0.95rem] text-graphite md:py-4 md:pr-6">{p.note}</td>
+                <td class="pt-2 md:py-2 md:text-right">
+                  <a aria-label={`Request a quote for ${p.name}`} href={`/request-a-quote/?part=${encodeURIComponent(p.name)}&category=${c.slug}`} class="link inline-flex min-h-11 items-center text-[0.95rem] whitespace-nowrap">Quote</a>
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
-        {checklists.length > 0 && (
-          <nav class="mt-8" aria-label="Parts checklists by application">
-            <h3 class="t-label">Parts checklists by application</h3>
-            <ul class="mt-3 flex flex-wrap gap-x-6">
-              {checklists.map(([slug, guide]) => (
-                <li>
-                  <a class="link inline-flex min-h-11 items-center" href={`/industries/${slug}/#parts-guide`}>{guide.context} checklist</a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
       </div>
 
-      <aside class="grid content-start gap-6 lg:col-span-4">
-        <div class="rounded-[var(--radius-card)] bg-ink p-7 text-white">
-          <h2 class="t-h3">What to send us</h2>
-          <ul class="mt-5 grid gap-3 text-[0.95rem] text-white/80">
-            {
-              c.sendUs.map((s) => (
-                <li class="flex gap-3">
-                  <Icon name="tabler:check" class="mt-0.5 size-5 shrink-0 text-signal" aria-hidden="true" />
-                  {s}
-                </li>
-              ))
-            }
+      <aside class="grid content-start gap-10 lg:col-span-4">
+        {pages.length > 0 && (
+          <div>
+            <h2 class="t-h3 text-ink">More detail on</h2>
+            <ul class="linkrows mt-3 border-b border-line">
+              {pages.map((t) => <li><a href={`/products/${c.slug}/${t.slug}/`}><span class="row-name font-[600]">{t.name}</span><span class="t-small mt-0.5 block text-steel">{t.short}</span></a></li>)}
+            </ul>
+          </div>
+        )}
+        <div>
+          <h2 class="t-h3 text-ink">Send us</h2>
+          <ul class="mt-3 grid list-disc gap-2 pl-5 text-graphite marker:text-steel-2">
+            {c.sendUs.map((s) => <li>{s}</li>)}
           </ul>
-          <a href={`/request-a-quote/?category=${c.slug}`} class="btn btn-primary mt-7 w-full justify-center">Start a request</a>
-          <a href={`/request-a-quote/?request=obsolete&category=${c.slug}`} class="mt-4 block py-2 text-center text-sm text-white underline underline-offset-4">Need a discontinued part?</a>
-          <p class="t-small mt-3 text-center text-white/55">We aim to reply within {site.quoteResponse}.</p>
+          <a href={`/request-a-quote/?category=${c.slug}`} class="btn btn-primary mt-6">Start a request</a>
+          <p class="mt-4 text-[0.95rem]"><a href={`/request-a-quote/?request=obsolete&category=${c.slug}`} class="link">Need a discontinued part?</a></p>
         </div>
-        <div class="rounded-[var(--radius-card)] border border-line p-7">
-          <h2 class="t-h3 text-ink">Standards to check</h2>
-          <ul class="mt-4 grid gap-2 text-[0.95rem] text-graphite">
+        <div>
+          <h2 class="t-h3 text-ink">Standards that often apply</h2>
+          <ul class="mt-3 grid list-disc gap-1.5 pl-5 text-graphite marker:text-steel-2">
             {c.standards.map((s) => <li>{s}</li>)}
           </ul>
-          <p class="t-small mt-4 text-steel">List the standards and documents your site requires. Confirm availability for the specific item when reviewing the quote.</p>
+          <p class="t-small mt-3 text-steel">List the standards your site requires. We confirm what is available for the exact part in the quote.</p>
         </div>
       </aside>
     </div>
   </section>
 
-  <section class="border-y border-line bg-fog py-14">
-    <div class="wrap grid gap-8 lg:grid-cols-12 lg:items-center">
-      <h2 class="t-h3 text-ink lg:col-span-3">Quote by manufacturer</h2>
-      <div class="lg:col-span-9">
-        <ul class="flex flex-wrap gap-x-7 gap-y-2 text-[1.1rem] font-[620] text-ink/60" style="font-stretch:110%">
-          {c.makes.map((m) => (
-            <li><a class="link inline-flex min-h-11 items-center" href={`/request-a-quote/?make=${encodeURIComponent(m)}&category=${c.slug}`} aria-label={`Request a quote for ${m} ${c.name}`}>{m}</a></li>
-          ))}
-          <li><a class="link inline-flex min-h-11 items-center" href={`/request-a-quote/?category=${c.slug}`}>Other manufacturer</a></li>
-        </ul>
-        <p class="mt-3 text-sm text-steel">Choose the maker on the label, then add the full part number or a photo. PrimeLink sources independently. Availability and compatibility depend on the exact model.</p>
+  <section class="border-y border-line bg-fog-2 py-12 md:py-14">
+    <div class="wrap grid gap-6 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <h2 class="t-h3 text-ink">Start with the maker</h2>
+        <p class="mt-2 text-[0.95rem] text-graphite">Choose the name on the label, then add the part number. We source independently of the makers.</p>
+      </div>
+      <ul class="flex flex-wrap content-start gap-x-7 gap-y-1 lg:col-span-8">
+        {c.makes.map((m) => (
+          <li><a class="link inline-flex min-h-11 items-center" href={`/request-a-quote/?make=${encodeURIComponent(m)}&category=${c.slug}`} aria-label={`Request a quote for ${m} ${c.name}`}>{m}</a></li>
+        ))}
+        <li><a class="link inline-flex min-h-11 items-center" href={`/request-a-quote/?category=${c.slug}`}>Other maker</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="py-14 md:py-20">
+    <div class="wrap grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <Faq items={more.faq} title={`Questions about ${midSentence(c.name)}`} />
+      </div>
+      <div class="lg:col-span-4 lg:col-start-9">
+        {checklists.length > 0 && (
+          <nav aria-label="Parts checklists by application">
+            <h2 class="t-h3 text-ink">Checklists by site</h2>
+            <ul class="linkrows mt-3 border-b border-line">
+              {checklists.map(([slug, guide]) => <li><a href={`/industries/${slug}/#parts-guide`}><span class="row-name font-[600]">{guide.context} checklist</span></a></li>)}
+            </ul>
+          </nav>
+        )}
       </div>
     </div>
   </section>
 
-  {
-    usedIn.length > 0 && (
-      <section class="py-16 md:py-20">
-        <div class="wrap">
-          <h2 class="t-h2 text-ink">Where these parts are used</h2>
-          <ul class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {usedIn.map((i) => (
-              <li>
-                <a href={`/industries/${i.slug}/`} class="group flex h-full flex-col rounded-[var(--radius-card)] border border-line p-6 hover:border-ink">
-                  <span class="t-h3 text-ink">{i.name}</span>
-                  <span class="mt-2 text-[0.95rem] text-steel">{i.short}</span>
-                  <span class="mt-auto flex items-center gap-1.5 pt-5 text-[0.9rem] font-[600] text-ink">
-                    Industry details <Icon name="tabler:arrow-right" class="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                  </span>
-                </a>
-              </li>
-            ))}
+  <section class="border-t border-line py-10 md:py-12">
+    <div class="wrap grid gap-x-16 gap-y-10 lg:grid-cols-2">
+      {usedIn.length > 0 && (
+        <div>
+          <h2 class="t-h3 text-ink">Where these parts are used</h2>
+          <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-0.5">
+            {usedIn.map((i) => <li><a href={`/industries/${i.slug}/`} class="link inline-flex min-h-11 items-center text-[0.98rem]">{i.name}</a></li>)}
           </ul>
         </div>
-      </section>
-    )
-  }
-
-  <section class="border-t border-line py-14">
-    <div class="wrap">
-      <h2 class="t-label">Other product families</h2>
-      <ul class="mt-4 flex flex-wrap gap-2">
-        {
-          others.map((o) => (
-            <li>
-              <a href={`/products/${o.slug}/`} class="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-[0.9rem] font-[560] text-ink hover:border-ink">
-                <Icon name={o.icon} class="size-4" aria-hidden="true" />
-                {o.name}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+      )}
+      <div>
+        <h2 class="t-h3 text-ink">Other part families</h2>
+        <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-0.5">
+          {others.map((o) => <li><a href={`/products/${o.slug}/`} class="link inline-flex min-h-11 items-center text-[0.98rem]">{o.name}</a></li>)}
+        </ul>
+      </div>
     </div>
   </section>
 
   <CtaBand title={`Need ${midSentence(c.name)}?`} />
 </Base>
+
+<style is:global>
+  .spot, .spot-key { display: grid; width: 1.65rem; height: 1.65rem; place-items: center; border-radius: 50%; background: var(--color-ink); color: #fff; font-size: 0.85rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .spot { position: absolute; margin: -0.825rem 0 0 -0.825rem; box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85); }
+</style>

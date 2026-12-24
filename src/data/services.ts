@@ -104,7 +104,7 @@ export const services: Service[] = [
     ],
     points: [
       { title: 'Order tracking', text: 'Agree on progress updates for critical items and flag changes to expected dispatch dates.' },
-      { title: 'Kits by work order', text: 'Less time searching, more time working.' },
+      { title: 'Kits by work order', text: 'Each bag or crate has the work order and the equipment tag on its label.' },
       { title: 'Contingency spares', text: 'Advice on extra items to hold in case of findings during inspection.' },
     ],
   },
@@ -128,7 +128,7 @@ export const services: Service[] = [
     short: 'Critical spares lists, stock holding and repeat-order agreements.',
     icon: 'tabler:list-check',
     intro:
-      'For parts you cannot afford to wait for, we help you build and keep a critical spares strategy. We review your installed equipment, agree a spares list and, where it suits you, hold stock for call-off.',
+      'For parts you cannot afford to wait for, we help you write a critical spares list and keep it up to date. We review your installed equipment, agree the list with you and, if you want, hold the stock until you call for it.',
     points: [
       { title: 'Critical spares review', text: 'We help identify the parts whose failure would stop a system.' },
       { title: 'Stock holding', text: 'Agreed items held for your site and released on call-off.' },

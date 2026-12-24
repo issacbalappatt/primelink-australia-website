@@ -1,0 +1,28 @@
+---
+/** Rendered image of one part family. Sizes are produced by scripts/images.py. */
+interface Props {
+  slug: string;
+  sizes: string;
+  alt?: string;
+  class?: string;
+  eager?: boolean;
+}
+const { slug, sizes, alt = '', class: cls = '', eager = false } = Astro.props;
+const set = (ext: string) => [480, 960, 1800].map((w) => `/img/parts/${slug}-${w}.${ext} ${w}w`).join(', ');
+---
+
+<picture>
+  <source type="image/avif" srcset={set('avif')} sizes={sizes} />
+  <img
+    src={`/img/parts/${slug}-960.webp`}
+    srcset={set('webp')}
+    sizes={sizes}
+    width="1800"
+    height="1350"
+    alt={alt}
+    class={cls}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+    decoding="async"
+  />
+</picture>

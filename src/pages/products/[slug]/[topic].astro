@@ -1,0 +1,21 @@
+---
+import TopicPage from '../../../components/TopicPage.astro';
+import { topics, type Topic } from '../../../data/topics';
+import { getCategory } from '../../../data/products';
+
+export function getStaticPaths() {
+  return topics.filter((t) => t.parent !== 'equipment').map((t) => ({ params: { slug: t.parent, topic: t.slug }, props: { topic: t } }));
+}
+interface Props {
+  topic: Topic;
+}
+const { topic } = Astro.props;
+const parent = getCategory(topic.parent)!;
+---
+
+<TopicPage
+  topic={topic}
+  category={parent.slug}
+  path={`/products/${parent.slug}/${topic.slug}/`}
+  crumbs={[{ label: 'Products', href: '/products/' }, { label: parent.name, href: `/products/${parent.slug}/` }, { label: topic.name }]}
+/>

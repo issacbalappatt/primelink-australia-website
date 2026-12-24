@@ -84,7 +84,7 @@ export const industries: Industry[] = [
     intro:
       'Mine sites run HVAC and refrigeration far from service centres, in dust and heat, and sometimes in hazardous areas such as underground coal mines. We supply parts for surface plants, underground cooling and remote camps.',
     conditions: [
-      { title: 'Heavy dust', text: 'Filters and coils need frequent change-out and robust grades.' },
+      { title: 'Heavy dust', text: 'Filters block and coils clog quickly. Ask for washable filters and wider fin spacing.' },
       { title: 'Remote camps', text: 'Accommodation HVAC and cool rooms must stay running far from service centres.' },
       { title: 'Mixed fleets', text: 'Sites run equipment from many makers and eras.' },
     ],

@@ -9,7 +9,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "node --test tests/enquiry.test.mjs",
+    "test": "node --test tests/*.test.mjs",
     "check:seo": "node scripts/check-seo.mjs"
   },
   "dependencies": {
@@ -19,7 +19,6 @@
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.4.4",
     "astro-icon": "^1.2.0",
-    "dotted-map": "^3.1.0",
     "tailwindcss": "^4.3.3"
   }
 }

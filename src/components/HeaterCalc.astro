@@ -1,0 +1,28 @@
+---
+/** Sensible heating of air: kW = L/s x K x 1.2 / 1000. */
+---
+
+<form class="calc" data-calc="heater">
+  <label class="field"><span>Airflow in L/s</span><input class="input tnum" type="number" name="flow" min="1" max="100000" step="any" value="1000" inputmode="decimal" /></label>
+  <label class="field"><span>Temperature rise in °C</span><input class="input tnum" type="number" name="rise" min="0.1" max="150" step="any" value="10" inputmode="decimal" /></label>
+  <p class="calc-out" aria-live="polite">Output needed <output>12.0 kW</output></p>
+</form>
+
+<style is:global>
+  .calc { display: grid; gap: 1.25rem; margin-top: 1.25rem; border-block: 2px solid var(--color-ink); padding-block: 1.25rem; }
+  .calc-out { align-self: end; color: var(--color-graphite); }
+  .calc-out output { display: block; font-size: 2rem; font-weight: 600; font-stretch: 106%; line-height: 1.2; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+  @media (min-width: 40rem) { .calc { grid-template-columns: 1fr 1fr 1.1fr; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-calc="heater"]').forEach((f) => {
+    const run = () => {
+      const kw = (Number((f.elements.namedItem('flow') as HTMLInputElement).value) * Number((f.elements.namedItem('rise') as HTMLInputElement).value) * 1.2) / 1000;
+      f.querySelector('output')!.textContent = kw > 0 && Number.isFinite(kw) ? `${kw < 100 ? kw.toFixed(1) : Math.round(kw).toLocaleString('en-AU')} kW` : 'Enter both values';
+    };
+    f.addEventListener('input', run);
+    f.addEventListener('submit', (e) => e.preventDefault());
+    run();
+  });
+</script>

@@ -2,7 +2,6 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import InsightCard from '../../components/InsightCard.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { site } from '../../config/site';
 
@@ -40,7 +39,9 @@ const ld = {
   '@type': 'Article',
   headline: post.data.title,
   description: post.data.description,
-  image: new URL('/og-image.png', site.url).href,
+  image: new URL('/og/guides.jpg', site.url).href,
+  dateModified: post.data.date.toISOString(),
+  inLanguage: 'en-AU',
   mainEntityOfPage: new URL(`/insights/${post.id}/`, site.url).href,
   datePublished: post.data.date.toISOString(),
   author: { '@type': 'Organization', name: site.name },
@@ -48,35 +49,31 @@ const ld = {
 };
 ---
 
-<Base ogType="article" title={post.data.title} description={post.data.description}>
-  <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld)} />
+<Base ogImage="/og/guides.jpg" ogType="article" title={post.data.title} description={post.data.description} schema={[ld]}>
   <article>
     <header class="border-b border-line bg-fog-2">
-      <div class="wrap pt-10 pb-14">
-        <Breadcrumbs items={[{ label: 'Insights', href: '/insights/' }, { label: post.data.topic }]} />
-        <div class="mx-auto mt-10 max-w-3xl">
-          <p class="t-label">{post.data.topic}</p>
-          <h1 class="t-h1 mt-4 text-ink">{post.data.title}</h1>
-          <p class="t-lead mt-5 text-steel">{post.data.description}</p>
-          <p class="t-small mt-6 text-steel">
-            <time datetime={post.data.date.toISOString()}>{date}</time>, {post.data.minutes} min read
-          </p>
-        </div>
+      <div class="wrap pt-8 pb-12">
+        <Breadcrumbs items={[{ label: 'Guides', href: '/guides/' }, { label: post.data.title }]} />
+        <h1 class="t-h1 mt-8 max-w-[26ch] text-ink md:mt-10">{post.data.title}</h1>
+        <p class="t-lead mt-5 max-w-[44rem] text-graphite">{post.data.description}</p>
+        <p class="mt-5 text-[0.95rem] text-steel">
+          <time datetime={post.data.date.toISOString()}>{date}</time>, {post.data.minutes} minute read
+        </p>
       </div>
     </header>
-    <div class="wrap py-14 md:py-20">
-      <div class="prose-pl mx-auto max-w-3xl">
+    <div class="wrap py-12 md:py-16">
+      <div class="prose-pl max-w-[44rem]">
         <Content />
       </div>
     </div>
   </article>
 
-  <section class="border-t border-line bg-fog-2 py-16">
+  <section class="border-t border-line py-12">
     <div class="wrap">
-      <h2 class="t-h2 text-ink">More insights</h2>
-      <div class="mt-10 grid gap-10 md:grid-cols-3">
-        {more.map((p) => <InsightCard post={p} />)}
-      </div>
+      <h2 class="t-h3 text-ink">More guides</h2>
+      <ul class="linkrows mt-3 grid gap-x-10 border-b border-line md:grid-cols-3">
+        {more.map((p) => <li><a href={`/insights/${p.id}/`}><span class="row-name font-[600]">{p.data.title}</span></a></li>)}
+      </ul>
     </div>
   </section>
 

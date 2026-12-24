@@ -1,0 +1,252 @@
+---
+import { Icon } from 'astro-icon/components';
+import PartForm from './PartForm.astro';
+import { unitGroups, unitPoints, frameCount } from '../data/unit';
+import { getCategory } from '../data/products';
+
+const groups = unitGroups.map((g) => ({ slug: g.slug, crop: unitPoints[g.slug].crop, label: unitPoints[g.slug].label, to: g.to }));
+/** Item markers as shares of the close-up. */
+const marks = unitGroups.map((g) => {
+  const { crop: [x0, y0, x1, y1], items } = unitPoints[g.slug];
+  return g.items.flatMap((it, n) => (it.to ? [{ name: it.name, no: `${g.no}.${n + 1}`, at: [(items[n][0] - x0) / (x1 - x0), (items[n][1] - y0) / (y1 - y0)], to: it.to }] : []));
+});
+const pc = (v: number) => `${(v * 100).toFixed(2)}%`;
+---
+
+<section class="stage" data-groups={JSON.stringify(groups)} data-frames={frameCount} aria-labelledby="hero-title">
+  <div class="stage-copy">
+    <div class="wrap">
+      <div class="stage-text">
+        <h1 id="hero-title" class="t-display text-ink">HVAC spare parts for Australia’s mines, gas plants and industry</h1>
+        <p class="t-lead mt-5 max-w-[32rem] text-ink-2">
+          Send a part number or a photo of the nameplate. We find the part, check its certificates and deliver it to your site.
+        </p>
+        <PartForm id="hero-part" class="mt-8 max-w-[31rem]" />
+        <p class="mt-6 max-w-[31rem] text-[0.95rem] leading-relaxed text-ink-2">
+          Before you order, you see the source, the price, the lead time and the documents for every line.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage-track" id="parts">
+    <div class="stage-stick">
+      <div class="stage-media">
+        <picture class="stage-closed">
+          <source type="image/avif" srcset="/img/unit/closed-1600.avif 1600w, /img/unit/closed-2880.avif 2880w" sizes="(max-width: 899px) 180vw, 101vw" />
+          <img
+            src="/img/unit/closed-1600.webp"
+            srcset="/img/unit/closed-1600.webp 1600w, /img/unit/closed-2880.webp 2880w"
+            sizes="(max-width: 899px) 180vw, 101vw"
+            width="2880"
+            height="1620"
+            alt="Packaged HVAC unit with condenser coil, stainless control panel, access door and air intake hood"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </picture>
+        <canvas aria-hidden="true"></canvas>
+        {groups.map((_, i) => <span class="pin" data-pin aria-hidden="true">{i + 1}</span>)}
+        {marks.map((m) => (
+          <div class="stage-marks" data-marks aria-hidden="true">
+            <svg>{m.map((i) => <><line x1={pc(i.at[0])} y1={pc(i.at[1])} x2={pc(i.to[0])} y2={pc(i.to[1])} /><circle cx={pc(i.at[0])} cy={pc(i.at[1])} r="3.5" /></>)}</svg>
+            {m.map((i) => <span class:list={['mark', i.to[0] < i.at[0] ? 'is-left' : '']} style={`left:${pc(i.to[0])};top:${pc(i.to[1])}`}><b>{i.no}</b><i>{i.name}</i></span>)}
+          </div>
+        ))}
+      </div>
+
+      <div class="stage-open">
+        <div class="stage-head wrap">
+          <h2 class="t-h2 text-ink">Select the part you need</h2>
+          <p class="mt-2 max-w-[24rem] text-[0.95rem] text-ink-2">See what we supply and what to send us.</p>
+        </div>
+        <noscript><style>.stage-static{display:block!important}</style></noscript>
+        <img class="stage-static" src="/img/unit/open-1600.webp" srcset="/img/unit/open-1600.webp 1600w, /img/unit/open-2880.webp 2880w" sizes="100vw" width="2880" height="1620" loading="lazy" decoding="async" alt="The same HVAC unit opened to show dampers, filters, coils, heater, fans, compressor, valves and control panel" />
+        <svg class="stage-lines" aria-hidden="true">{groups.map(() => <><line /><circle r="3.5" /></>)}</svg>
+        <ol class="stage-labels">
+          {unitGroups.map((g) => (
+            <li>
+              <a href={`/products/${g.slug}/`} data-group={g.no - 1} style={`--lx:${pc(g.to[0])};--ly:${pc(g.to[1])}`}>
+                <b>{g.no}</b><span>{g.name}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <p class="stage-note">3D model of a typical packaged unit, not one maker’s product.</p>
+      </div>
+
+      <form class="stage-request" action="/request-a-quote/" method="get">
+        {unitGroups.map((g, i) => {
+          const c = getCategory(g.slug)!;
+          return (
+            <div class="stage-panel" data-panel id={`panel-${g.slug}`} hidden>
+              <div class="flex items-start justify-between gap-4">
+                <h3 class="t-h2 text-ink outline-none" tabindex="-1">{g.name}</h3>
+                <button type="button" class="stage-x" data-close aria-label="Close and show the whole unit"><Icon name="tabler:x" class="size-5" aria-hidden="true" /></button>
+              </div>
+              <p class="mt-3 text-graphite">{g.text}</p>
+              <fieldset class="mt-6">
+                <legend class="text-[0.9rem] font-[600] text-ink">Tick what you need</legend>
+                <ul class="mt-2 border-t border-line">
+                  {g.items.map((it, n) => (
+                    <li class="border-b border-line">
+                      <label class="stage-item">
+                        <input type="checkbox" name="line" value={it.name} />
+                        <span class="tnum text-steel">{g.no}.{n + 1}</span>
+                        <span>{it.name}</span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              </fieldset>
+              <div class="mt-6">
+                <p class="text-[0.9rem] font-[600] text-ink">Send us</p>
+                <ul class="mt-2 grid list-disc gap-1 pl-5 text-[0.95rem] text-graphite marker:text-steel-2">
+                  {c.sendUs.slice(0, 3).map((s) => <li>{s}</li>)}
+                </ul>
+              </div>
+              <a class="link mt-5 inline-flex min-h-11 items-center" href={`/products/${g.slug}/`}>All parts in this group</a>
+              <div class="stage-step">
+                <button type="button" data-go={(i + 7) % 8}>Previous: {unitGroups[(i + 7) % 8].name}</button>
+                <button type="button" data-go={(i + 1) % 8}>Next: {unitGroups[(i + 1) % 8].name}</button>
+              </div>
+            </div>
+          );
+        })}
+        <div class="stage-tray" data-tray hidden>
+          <p data-count role="status"></p>
+          <button class="btn btn-primary">Request a quote</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .stage {
+    --head: 4.5rem;
+    background: #cdd0d2;
+    color: var(--color-ink);
+  }
+  .stage-copy { position: relative; z-index: 2; }
+  .stage-text { max-width: 36rem; }
+  .stage-media { position: relative; overflow: hidden; background: linear-gradient(#b4b9bd, #cdd0d2 55%, #cfd1d3); }
+  .stage canvas { display: none; }
+  .stage-marks { display: none; }
+  .stage-lines { display: none; }
+  .pin { display: none; }
+
+  /* Static layout: also used with reduced motion, data saving or no JavaScript */
+  .stage-closed img { display: block; width: 100%; height: auto; }
+  .stage-static { display: block; width: 100%; height: auto; }
+  .stage-open { position: relative; }
+  .stage-head { padding-block: 2.5rem 1rem; }
+  .stage-labels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; padding: 0.5rem clamp(1.25rem, 4vw, 2.5rem) 1.25rem; }
+  .stage-labels li { border-top: 1px solid rgb(12 30 43 / 0.22); }
+  .stage-labels a { display: flex; min-height: 3rem; align-items: center; gap: 0.65rem; font-weight: 560; color: var(--color-ink); }
+  .stage-labels b, .mark b {
+    display: grid; height: 1.65rem; min-width: 1.65rem; flex: none; place-items: center; border-radius: 50%;
+    background: var(--color-ink); color: #fff; font-size: 0.85rem; font-weight: 600; font-variant-numeric: tabular-nums;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .stage-labels a:hover b, .stage-labels a:focus-visible b { background: var(--color-signal); color: var(--color-ink); }
+  .stage-note { padding: 0 clamp(1.25rem, 4vw, 2.5rem) 1.25rem; font-size: 0.8125rem; color: #33424d; }
+  .stage-request { position: static; }
+
+  .stage-panel { background: #fff; padding: 1.75rem clamp(1.25rem, 4vw, 2rem) 2rem; }
+  .stage-x { display: grid; width: 2.75rem; height: 2.75rem; flex: none; place-items: center; margin: -0.5rem -0.6rem 0 0; border-radius: var(--radius-btn); color: var(--color-ink); }
+  .stage-x:hover { background: var(--color-fog); }
+  .stage-item { display: grid; min-height: 2.9rem; cursor: pointer; grid-template-columns: 1.25rem 2rem 1fr; align-items: center; gap: 0.6rem; color: var(--color-ink); }
+  .stage-item input { width: 1.2rem; height: 1.2rem; accent-color: var(--color-ink); }
+  .stage-step { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1rem; border-top: 1px solid var(--color-line); padding-top: 0.75rem; font-size: 0.875rem; }
+  .stage-step button { min-height: 2.75rem; text-align: left; color: var(--color-graphite); }
+  .stage-step button:last-child { text-align: right; }
+  .stage-step button:hover { color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; }
+  .stage-tray { display: flex; align-items: center; justify-content: space-between; gap: 1rem; background: var(--color-ink); padding: 0.75rem clamp(1rem, 4vw, 1.25rem); color: #fff; font-weight: 560; }
+  .stage-tray[hidden] { display: none; }
+
+  /* Live layout */
+  .stage.is-live .stage-static { display: none; }
+  .stage.is-live canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; display: block; }
+  .stage.has-canvas canvas { opacity: 1; }
+  .stage.has-canvas .stage-closed { visibility: hidden; }
+
+  @media (max-width: 899px) {
+    .stage-copy { padding-block: 2.25rem 0.5rem; background: #bfc4c7; }
+    .stage.is-live .stage-track { height: calc(100svh + 62svh); }
+    .stage.is-live .stage-stick { position: sticky; top: var(--head); display: flex; height: calc(100svh - var(--head)); flex-direction: column; overflow: hidden; background: #cfd1d3; }
+    .stage-media { height: clamp(13rem, 40svh, 24rem); flex: none; }
+    .stage-closed img { --fw: min(178.6vw, calc(clamp(13rem, 40svh, 24rem) * 2.7)); position: absolute; width: var(--fw); max-width: none; left: calc(50% - 0.7075 * var(--fw)); top: calc(51% - 0.5275 * var(--fw) * 0.5625); }
+    .stage-closed img, .stage.is-live canvas { mask-image: linear-gradient(transparent, #000 3.5rem); }
+    .stage-media { background: #bfc4c7; }
+    .stage-labels a { font-size: 0.975rem; }
+    .pin { position: absolute; top: 0; left: 0; width: 1.25rem; height: 1.25rem; margin: -0.625rem 0 0 -0.625rem; place-items: center; border-radius: 50%; background: var(--color-ink); color: #fff; font-size: 0.7rem; font-weight: 600; box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.8); }
+    .stage.is-live.is-open .pin { display: grid; }
+    .stage.is-live .stage-head { padding-block: 0.75rem 0.5rem; }
+    .stage.is-live .stage-head p { display: none; }
+    .stage.is-live .stage-open { flex: 1; overflow-y: auto; }
+    .stage.is-live.is-zoomed .stage-open { display: none; }
+    .stage.is-live .stage-request { display: flex; min-height: 0; flex-direction: column; }
+    .stage.is-live.is-zoomed .stage-request { flex: 1; }
+    .stage.is-live .stage-panel { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+    .stage-marks.is-on { position: absolute; top: 0; left: 0; display: block; }
+    .stage-marks svg { display: none; }
+    .stage-marks i { display: none; }
+    .stage-marks .mark { display: none; }
+  }
+
+  @media (min-width: 900px) {
+    .stage { display: grid; }
+    .stage-copy, .stage-track { grid-area: 1 / 1; }
+    .stage-copy { pointer-events: none; display: flex; align-items: center; height: min(calc(100svh - var(--head)), 56.25vw); min-height: 34rem; }
+    .stage-copy form, .stage-copy a { pointer-events: auto; }
+    .stage-text { max-width: min(35rem, 38vw); }
+    .stage-text h1 { font-size: clamp(2.1rem, 3.25vw, 3.4rem); }
+
+    .stage-media { min-height: 34rem; }
+    .stage-closed img { --fw: min(95.15vw, calc((100svh - var(--head)) * 2.4706)); position: relative; }
+    .stage.is-live .stage-track { height: 290svh; }
+    .stage.is-live .stage-stick { position: sticky; top: var(--head); height: calc(100svh - var(--head)); min-height: 34rem; overflow: hidden; }
+    .stage.is-live .stage-copy { height: calc(100svh - var(--head)); }
+    .stage.is-live .stage-media { position: absolute; inset: 0; }
+    .stage.is-live .stage-closed img { position: absolute; width: var(--fw); max-width: none; left: calc(73.5% - 0.7075 * var(--fw)); top: calc(51% - 0.5275 * var(--fw) * 0.5625); }
+
+    .stage-open { aspect-ratio: 16 / 9; }
+    .stage-head { position: absolute; z-index: 1; top: 0; left: 0; right: 0; padding-block: clamp(1.5rem, 4vh, 2.75rem) 0; pointer-events: none; }
+    .stage-static { position: absolute; inset: 0; height: 100%; }
+    .stage-labels { position: absolute; inset: 0; display: block; padding: 0; }
+    .stage-labels li { border: 0; }
+    .stage-labels a { position: absolute; left: var(--lx); top: var(--ly); min-height: 2.5rem; margin: -1.25rem 0 0 -0.85rem; padding-right: 0.5rem; white-space: nowrap; }
+    .stage-note { position: absolute; right: 0; bottom: 0; padding: 0 1.5rem 1rem; }
+
+    .stage.is-live .stage-open { position: absolute; inset: 0; aspect-ratio: auto; visibility: hidden; opacity: 0; transition: opacity 0.25s, visibility 0.25s; }
+    .stage.is-live.is-open .stage-open { visibility: visible; opacity: 1; }
+    .stage.is-live .stage-labels a { left: 0; top: 0; }
+    .stage.is-live .stage-lines { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+    .stage-lines line, .stage-marks line { stroke: var(--color-ink); stroke-width: 1; }
+    .stage-lines circle, .stage-marks circle { fill: var(--color-ink); }
+
+    .stage-marks { position: absolute; top: 0; left: 0; display: block; visibility: hidden; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+    .stage-marks.is-on { visibility: visible; opacity: 1; }
+    .stage-marks svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .mark { position: absolute; display: flex; align-items: center; gap: 0.5rem; margin: -0.85rem 0 0 -0.85rem; white-space: nowrap; font-size: 0.95rem; font-weight: 560; color: var(--color-ink); }
+    .mark.is-left { flex-direction: row; }
+    .mark b { padding: 0 0.4rem; border-radius: 0.85rem; }
+    .mark i { font-style: normal; background: rgb(214 216 218 / 0.72); padding: 0.1rem 0.35rem; }
+
+    .stage.is-live .stage-request { position: absolute; inset: 0 auto 0 0; display: flex; width: 26rem; flex-direction: column; justify-content: flex-end; pointer-events: none; }
+    .stage.is-live .stage-request > * { pointer-events: auto; }
+    .stage.is-live .stage-panel { flex: 1; overflow-y: auto; border-right: 1px solid var(--color-line); padding: clamp(1.25rem, 4vh, 2.5rem) 2rem 1.5rem clamp(1.25rem, 3vw, 2.5rem); animation: panel-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .stage.is-live .stage-tray { padding-left: clamp(1.25rem, 3vw, 2.5rem); }
+  }
+  @keyframes panel-in { from { transform: translateX(-2rem); opacity: 0; } }
+</style>
+
+<script>
+  import { initStage, initRequest } from '../scripts/stage';
+  const root = document.querySelector<HTMLElement>('.stage');
+  if (root) {
+    initRequest(root);
+    initStage(root);
+  }
+</script>

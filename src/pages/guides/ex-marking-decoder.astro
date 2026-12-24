@@ -1,0 +1,137 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Faq from '../../components/Faq.astro';
+import { site } from '../../config/site';
+
+const examples = ['Ex db eb IIC T4 Gb', 'Ex ec IIC T3 Gc', 'Ex ia IIC T4 Ga', 'II 2 G Ex db IIB T5 Gb', 'Ex tb IIIC T85°C Db IP66', 'Ex d IIB T3'];
+const faq = [
+  { q: 'Where is the Ex marking on the equipment?', a: 'On the nameplate or on a second label next to it. It starts with the letters Ex. Photograph the complete plate, because the certificate number and the temperature range are often on another line.' },
+  { q: 'What does the X after a certificate number mean?', a: 'It means that special conditions of use apply, for example a limited temperature range or a rule for cleaning a plastic part. The conditions are written on the certificate.' },
+  { q: 'The old marking has no Gb or Gc. Can I still use it?', a: 'Older markings do not show the protection level. This tool derives the level from the type of protection. Your competent person has to confirm it on the certificate.' },
+];
+const schema = [{
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Ex marking decoder',
+  url: new URL('/guides/ex-marking-decoder/', site.url).href,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'AUD' },
+  description: 'Explains each part of an Ex marking and compares it with a zone, gas group and temperature class.',
+  provider: { '@id': `${site.url}/#organization` },
+}];
+---
+
+<Base ogImage="/og/guides.jpg"
+  title="Ex Marking Decoder: Ex Ratings Explained"
+  description="Type the Ex marking from a nameplate and read what each part means: protection type, gas group, temperature class and zone. Free tool with ATEX and dust markings."
+  keywords={['Ex rating', 'Ex ratings explained', 'Ex marking', 'ATEX marking decoder']}
+  schema={schema}
+>
+  <PageHero title="Ex marking decoder" lead="Type the marking from the nameplate. You see what each part means, and whether it covers your area." crumbs={[{ label: 'Guides', href: '/guides/' }, { label: 'Ex marking decoder' }]}>
+    <form id="ex-form" class="mt-8 max-w-3xl">
+      <label for="ex-input" class="block text-[0.95rem] font-[600] text-ink">Ex marking</label>
+      <input id="ex-input" class="input mt-2 h-14 text-[1.25rem] font-[560]" value="Ex db eb IIC T4 Gb" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <div class="mt-3 flex flex-wrap gap-x-1 gap-y-1 text-[0.95rem]">
+        <span class="mr-2 self-center text-graphite">Examples:</span>
+        {examples.map((e) => <button type="button" data-example={e} class="min-h-11 rounded-[var(--radius-btn)] border border-line bg-white px-3 text-ink hover:border-ink">{e}</button>)}
+      </div>
+    </form>
+  </PageHero>
+
+  <section class="py-12 md:py-16">
+    <div class="wrap grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <h2 class="t-h2 text-ink">What it means</h2>
+        <p id="ex-summary" class="mt-3 text-graphite" aria-live="polite"></p>
+        <dl id="ex-lines" class="rows mt-5"></dl>
+        <p id="ex-unknown" class="mt-4 text-[0.95rem] text-steel" hidden></p>
+      </div>
+      <div class="lg:col-span-4 lg:col-start-9">
+        <h2 class="t-h2 text-ink">Compare with your area</h2>
+        <p class="mt-3 text-graphite">Take the details from your area classification drawing.</p>
+        <form id="ex-area" class="mt-5 grid gap-4">
+          <label class="field"><span>Zone</span><select name="zone" class="input"><option value="">Choose</option><option value="0">Zone 0, gas</option><option value="1" selected>Zone 1, gas</option><option value="2">Zone 2, gas</option><option value="20">Zone 20, dust</option><option value="21">Zone 21, dust</option><option value="22">Zone 22, dust</option></select></label>
+          <label class="field"><span>Gas or dust group</span><select name="group" class="input"><option value="">Choose</option><option>IIA</option><option selected>IIB</option><option>IIC</option><option>IIIA</option><option>IIIB</option><option>IIIC</option></select></label>
+          <label class="field"><span>Temperature class</span><select name="temp" class="input"><option value="">Choose</option><option>T1</option><option>T2</option><option selected>T3</option><option>T4</option><option>T5</option><option>T6</option></select></label>
+        </form>
+        <ul id="ex-checks" class="mt-5 border-b border-line" aria-live="polite"></ul>
+        <p class="mt-4 text-[0.95rem] text-graphite">This tool only reads the marking. A competent person must check the certificate, the conditions of use and the air temperature range before the equipment is installed.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-line bg-fog-2 py-14 md:py-16">
+    <div class="wrap grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-7"><Faq items={faq} title="Common questions" /></div>
+      <div class="lg:col-span-4 lg:col-start-9">
+        <h2 class="t-h3 text-ink">Next steps</h2>
+        <ul class="linkrows mt-3 border-b border-line">
+          <li><a href="/guides/hazardous-area-zones/"><span class="row-name font-[600]">Zones, gas groups and temperature classes</span></a></li>
+          <li><a href="/guides/iecex-or-atex-australia/"><span class="row-name font-[600]">IECEx or ATEX in Australia</span></a></li>
+          <li><a href="/insights/replacing-ex-rated-fan-motors/"><span class="row-name font-[600]">Specify a replacement Ex motor</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title="Need a part with this marking?" text="Send the marking and a photo of the nameplate. We look for a part that matches and give you the certificate number with the quote." />
+</Base>
+
+<script>
+  import { decode, compare } from '../../scripts/ex-decoder';
+  const input = document.getElementById('ex-input') as HTMLInputElement;
+  const lines = document.getElementById('ex-lines')!;
+  const summary = document.getElementById('ex-summary')!;
+  const unknown = document.getElementById('ex-unknown')!;
+  const checks = document.getElementById('ex-checks')!;
+  const area = document.getElementById('ex-area') as HTMLFormElement;
+  const el = (tag: string, cls: string, text = '') => {
+    const n = document.createElement(tag);
+    n.className = cls;
+    n.textContent = text;
+    return n;
+  };
+  const run = () => {
+    const r = decode(input.value);
+    lines.replaceChildren(
+      ...r.lines.map((l) => {
+        const row = document.createElement('div');
+        const dt = document.createElement('dt');
+        dt.append(el('span', 'block text-[1.5rem] leading-tight', l.code));
+        const dd = document.createElement('dd');
+        dd.append(el('span', 'block font-[600] text-ink', l.name), el('span', 'block', l.text));
+        row.append(dt, dd);
+        return row;
+      }),
+    );
+    summary.textContent = r.zones
+      ? `Protection level ${r.level}, for ${r.zones}.${r.assumed ? ' The marking does not state the level, so it is derived from the type of protection.' : ''}`
+      : r.lines.length ? 'This marking does not show a protection level.' : 'Type a marking that starts with Ex.';
+    unknown.hidden = r.unknown.length === 0;
+    unknown.textContent = r.unknown.length ? `Not recognised: ${r.unknown.join(', ')}. Check the spelling, or send us a photo.` : '';
+    const v = (n: string) => (area.elements.namedItem(n) as HTMLSelectElement).value;
+    checks.replaceChildren(
+      ...compare(r, { zone: v('zone'), group: v('group'), temp: v('temp') }).map((c) => {
+        const li = el('li', 'grid grid-cols-[5.5rem_1fr] gap-3 border-t border-line py-3');
+        const right = el('span', '');
+        right.append(el('span', 'block font-[600] text-ink', c.ok === null ? 'Cannot tell' : c.ok ? 'Covered' : 'Not covered'), el('span', 'block text-[0.95rem] text-graphite', c.text));
+        li.append(el('span', 'font-[600] text-ink', c.label), right);
+        return li;
+      }),
+    );
+  };
+  input.addEventListener('input', run);
+  area.addEventListener('change', run);
+  document.getElementById('ex-form')!.addEventListener('submit', (e) => e.preventDefault());
+  document.querySelectorAll<HTMLButtonElement>('[data-example]').forEach((b) => b.addEventListener('click', () => {
+    input.value = b.dataset.example!;
+    run();
+  }));
+  const from = new URLSearchParams(location.search).get('m');
+  if (from) input.value = from.slice(0, 120);
+  run();
+</script>

@@ -9,3 +9,6 @@ dist/
 .vercel/
 .netlify/
 .wrangler/
+tools/render/work/
+tools/render/venv/
+__pycache__/

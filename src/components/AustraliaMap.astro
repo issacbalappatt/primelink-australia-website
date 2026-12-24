@@ -1,0 +1,68 @@
+---
+import map from '../data/australia-map.json';
+
+/**
+ * Operating mines and LNG plants. Source: Geoscience Australia, Australian
+ * Operating Mines Map (January 2026), CC BY 4.0. State outlines: Natural Earth.
+ */
+const names: Record<string, string> = { gold: 'Gold and silver', iron: 'Iron ore', coal: 'Coal', base: 'Copper, zinc, lead and nickel', other: 'Other minerals' };
+const counts = map.counts as Record<string, number>;
+const paths = map.states as Record<string, string>;
+const labels = map.labels as unknown as Record<string, [number, number]>;
+const byState = map.byState as Record<string, number>;
+const total = map.mines.length;
+---
+
+<div class="aumap">
+  <div class="flex flex-wrap items-center gap-x-1 gap-y-1" role="group" aria-label="Show mines by mineral">
+    <button type="button" data-show="" aria-pressed="true">All {total} mines</button>
+    {map.groups.map((g, i) => <button type="button" data-show={String(i)} aria-pressed="false">{names[g]} <span class="tnum">{counts[g]}</span></button>)}
+  </div>
+  <svg viewBox={`0 0 ${map.w} ${map.h}`} class="mt-4 block h-auto w-full" role="img" aria-label={`Map of Australia with ${total} operating mines and the LNG export plants`}>
+    <g class="land">{Object.values(paths).map((d) => <path d={d} />)}</g>
+    <g class="mines">{map.mines.map(([x, y, g]) => <circle cx={x} cy={y} r="4.2" data-g={g} />)}</g>
+    <g class="lng">{map.lng.map(([, x, y]) => <rect x={Number(x) - 6} y={Number(y) - 6} width="12" height="12" />)}</g>
+    <g class="names" aria-hidden="true">
+      {Object.entries(labels).map(([k, [x, y]]) => <text x={x} y={y} text-anchor="middle">{k}<tspan x={x} dy="26" class="n">{byState[k]}</tspan></text>)}
+    </g>
+  </svg>
+  <p class="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-[0.875rem] text-graphite">
+    <span class="inline-flex items-center gap-2"><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.2" class="k-mine" /></svg>Operating mine</span>
+    <span class="inline-flex items-center gap-2"><svg width="12" height="12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" class="k-lng" /></svg>LNG export plant</span>
+  </p>
+  <p class="mt-2 text-[0.8125rem] text-steel">Mines: <a class="underline underline-offset-2 hover:text-ink" href="https://dx.doi.org/10.26186/150821" rel="noopener">Geoscience Australia</a>, operating mines at December 2025, CC BY 4.0.</p>
+</div>
+
+<style>
+  .land path { fill: #e3e8eb; stroke: #fff; stroke-width: 2.5; stroke-linejoin: round; }
+  .mines circle { fill: var(--color-ink); fill-opacity: 0.72; stroke: #fff; stroke-width: 0.9; transition: fill-opacity 0.25s, fill 0.25s, r 0.25s; }
+  .lng rect { fill: var(--color-air); stroke: #fff; stroke-width: 1.4; }
+  .k-mine { fill: var(--color-ink); }
+  .k-lng { fill: var(--color-air); }
+  .names text { font-size: 24px; font-weight: 600; fill: var(--color-ink); paint-order: stroke; stroke: #e3e8eb; stroke-width: 7px; }
+  .names text:last-of-type { stroke: none; }
+  .names .n { font-size: 20px; font-weight: 500; fill: var(--color-steel); }
+  .aumap :global(circle.is-off) { fill-opacity: 0.1; }
+  .aumap :global(circle.is-on) { fill-opacity: 0.95; r: 5.4; }
+  button { min-height: 2.75rem; padding: 0 0.8rem; border: 1px solid transparent; border-radius: var(--radius-btn); font-size: 0.95rem; color: var(--color-graphite); }
+  button span { color: var(--color-steel); }
+  button:hover { border-color: var(--color-line); color: var(--color-ink); }
+  button[aria-pressed='true'] { border-color: var(--color-ink); color: var(--color-ink); font-weight: 600; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.aumap').forEach((root) => {
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-show]'));
+    const dots = Array.from(root.querySelectorAll<SVGCircleElement>('[data-g]'));
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        const g = b.dataset.show!;
+        buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        dots.forEach((d) => {
+          d.classList.toggle('is-on', g !== '' && d.dataset.g === g);
+          d.classList.toggle('is-off', g !== '' && d.dataset.g !== g);
+        });
+      }),
+    );
+  });
+</script>

@@ -2,8 +2,10 @@
 interface Props {
   tone?: 'dark' | 'light';
   class?: string;
+  /** Adds the word "home" for screen readers when the logo is a link to the home page. */
+  home?: boolean;
 }
-const { tone = 'dark', class: className = '' } = Astro.props;
+const { tone = 'dark', class: className = '', home = false } = Astro.props;
 const text = tone === 'dark' ? 'text-ink' : 'text-white';
 ---
 
@@ -15,7 +17,8 @@ const text = tone === 'dark' ? 'text-ink' : 'text-white';
     <rect x="18.5" y="19.6" width="6" height="2.9" fill="#ff5a1f"></rect>
   </svg>
   <span class="leading-none">
-    <span class="block text-[1.12rem] font-[650] tracking-[-0.01em]" style="font-stretch:118%">PRIMELINK</span>
+    <span class="block text-[1.12rem] font-[650] tracking-[-0.01em]" style="font-stretch:118%">PRIMELINK</span>{' '}
     <span class="mt-[3px] block text-[0.66rem] font-medium tracking-[0.32em] opacity-70" style="font-stretch:110%">AUSTRALIA</span>
+    {home && <span class="sr-only"> home</span>}
   </span>
 </span>

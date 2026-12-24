@@ -1,0 +1,94 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import DataTable from '../../components/DataTable.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Faq from '../../components/Faq.astro';
+import { site } from '../../config/site';
+
+const compare = [
+  ['What it is', 'An international certification system', 'European Union law for products', 'The Australian and New Zealand system'],
+  ['Who issues it', 'An accepted certification body', 'A notified body, or the maker for lower categories', 'An approved certification body'],
+  ['How to recognise it', 'IECEx, body code, year and number', 'CE mark, Ex symbol, group and category', 'ANZEx and a number'],
+  ['Can you look it up online?', 'Yes, on a public website', 'Usually not. Ask for a copy', 'Ask for a copy'],
+  ['Use in Australia', 'Accepted directly', 'Needs a conformity assessment document', 'Accepted directly'],
+];
+const checks = [
+  ['Number', 'It matches the number on the nameplate, letter by letter.'],
+  ['Status', 'It is current, not suspended or cancelled.'],
+  ['Issue', 'You are reading the latest issue. Older issues stay visible.'],
+  ['Model', 'The exact model or type code is listed.'],
+  ['Marking', 'The marking on the certificate is the same as on the plate.'],
+  ['X at the end', 'If there is an X, read the special conditions of use.'],
+  ['U at the end', 'If there is a U, it is only a component and needs further certification.'],
+];
+const faq = [
+  { q: 'Is an ATEX certificate valid in Australia?', a: 'Not on its own. In Australia, equipment with an IECEx or ANZEx certificate can be used directly. Equipment with only an ATEX certificate needs a conformity assessment document that shows it gives the same level of safety, and the site has to accept it.' },
+  { q: 'The equipment has both ATEX and IECEx. Which one counts?', a: 'For use in Australia, look at the IECEx certificate. Check that it lists the model you have, because the two certificates do not always cover the same models.' },
+  { q: 'Does an IECEx certificate expire?', a: 'It has no fixed end date, but it can be suspended or cancelled. Look at the status on the IECEx website before you buy.' },
+  { q: 'Do coal mines follow the same rules?', a: 'Not always. Mine safety law in each state adds rules for underground coal mines. Ask the engineer responsible at the mine.' },
+];
+const schema = [{
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: 'IECEx or ATEX: which certificate do you need in Australia?',
+  description: 'The difference between IECEx, ATEX and ANZEx, and how to check a certificate before you buy.',
+  image: new URL('/og/guides.jpg', site.url).href,
+  datePublished: '2026-12-24',
+  dateModified: '2026-12-24',
+  inLanguage: 'en-AU',
+  author: { '@id': `${site.url}/#organization` },
+  publisher: { '@id': `${site.url}/#organization` },
+  mainEntityOfPage: new URL('/guides/iecex-or-atex-australia/', site.url).href,
+}];
+---
+
+<Base ogImage="/og/guides.jpg" ogType="article" title="IECEx or ATEX: What You Need in Australia" description="IECEx, ATEX or ANZEx? See which certificate is accepted in Australia, how to do an IECEx certificate search and what to check before you buy Ex equipment." keywords={['IECEx', 'IECEx certificate search', 'ATEX certification', 'IECEx vs ATEX', 'ANZEx']} schema={schema}>
+  <PageHero title="IECEx or ATEX: which certificate do you need in Australia?" lead="For most sites, look for an IECEx or ANZEx certificate. A part with only an ATEX certificate needs one more document before you can install it." crumbs={[{ label: 'Guides', href: '/guides/' }, { label: 'IECEx or ATEX' }]} />
+
+  <div class="wrap grid gap-12 py-14 md:py-20 lg:grid-cols-12">
+    <div class="min-w-0 lg:col-span-8">
+      <section>
+        <h2 class="t-h2 text-ink">The difference in one table</h2>
+        <DataTable head={['', 'IECEx', 'ATEX', 'ANZEx']} rows={compare} />
+      </section>
+
+      <section class="mt-14">
+        <h2 class="t-h2 text-ink">What Australia asks for</h2>
+        <div class="prose-pl mt-4 max-w-[44rem]">
+          <p>AS/NZS 60079.14 sets the rules for selecting and installing equipment in hazardous areas. In most cases, equipment with an IECEx or ANZEx certificate can be used directly, if the marking suits the area.</p>
+          <p>Equipment that was certified in another system, such as ATEX, needs a conformity assessment document. A competent body or person compares the equipment with the Australian standards and records the result. The site owner decides whether to accept it.</p>
+          <p>Regulators check this. After an inspection found motors on a drill rig without an IECEx or ANZEx certificate, one regulator <a href="https://amsj.com.au/hazardous-area-equipment-conformity-assurance-requirements" rel="noopener">published a warning to industry</a>.</p>
+        </div>
+      </section>
+
+      <section class="mt-14">
+        <h2 class="t-h2 text-ink">How to check an IECEx certificate</h2>
+        <p class="mt-3 max-w-[44rem] text-graphite">Open the <a class="link" href="https://www.iecex-certs.com/" rel="noopener">IECEx certificate website</a> and enter the number from the nameplate. It looks like IECEx, a short code for the certification body, the year and a number. Then compare these points:</p>
+        <dl class="rows mt-6">{checks.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </section>
+
+      <section class="mt-14"><Faq items={faq} title="Common questions" /></section>
+    </div>
+    <aside class="lg:col-span-4 lg:pl-4">
+      <div class="border-t-2 border-ink pt-5 lg:sticky lg:top-28">
+        <h2 class="t-h3 text-ink">Need testing or certification?</h2>
+        <p class="mt-3 text-graphite">We work in association with Karandikar Laboratories on IECEx and ATEX testing and certification.</p>
+        <a href="/services/testing-and-certification/" class="btn btn-dark mt-5">Testing and certification</a>
+        <h2 class="t-h3 mt-10 text-ink">Related guides</h2>
+        <ul class="linkrows mt-3 border-b border-line">
+          <li><a href="/guides/ex-marking-decoder/"><span class="row-name font-[600]">Ex marking decoder</span></a></li>
+          <li><a href="/guides/hazardous-area-zones/"><span class="row-name font-[600]">Zones, gas groups and temperature classes</span></a></li>
+        </ul>
+        <h2 class="t-h3 mt-10 text-ink">Sources</h2>
+        <ul class="mt-3 grid gap-2 text-[0.95rem]">
+          <li><a class="link" href="https://store.standards.org.au/product/as-nzs-60079-14-2022" rel="noopener">AS/NZS 60079.14:2022</a></li>
+          <li><a class="link" href="https://www.nsw.gov.au/testsafe/electrical/explosive-atmosphere" rel="noopener">TestSafe Australia</a></li>
+          <li><a class="link" href="https://iecex.com/dmsdocument/464" rel="noopener">IECEx comparison with ATEX</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <CtaBand title="Not sure about a certificate?" text="Send us the number or a photo of the plate. We check that it covers the model before we quote." />
+</Base>

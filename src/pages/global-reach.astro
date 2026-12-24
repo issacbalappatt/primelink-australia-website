@@ -1,80 +1,51 @@
 ---
-import { Icon } from 'astro-icon/components';
 import Base from '../layouts/Base.astro';
-import Breadcrumbs from '../components/Breadcrumbs.astro';
-import WorldMap from '../components/WorldMap.astro';
+import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { regionsDetail } from '../data/regions';
 
 const modes = [
-  { icon: 'tabler:plane', title: 'Air freight', text: 'For urgent parts and breakdowns. Door-to-door or airport-to-airport, with dangerous goods handling where required.' },
-  { icon: 'tabler:ship', title: 'Sea freight', text: 'For large or heavy items and planned orders. Full and shared container loads to major industrial ports.' },
-  { icon: 'tabler:truck', title: 'Road freight', text: 'Within Australia and to land-based sites, including remote plants and mine sites.' },
-  { icon: 'tabler:anchor', title: 'Supply bases and vessel agents', text: 'Delivery to offshore supply bases, marine terminals and ship agents, timed to vessel schedules.' },
+  ['Air freight', 'For breakdowns and urgent parts. Door to door or airport to airport, with dangerous goods handling where it is needed.'],
+  ['Sea freight', 'For large or heavy items and planned orders, as full or shared container loads.'],
+  ['Road freight', 'Within Australia and to land-based sites, including remote plants and mines.'],
+  ['Supply bases and vessel agents', 'To offshore supply bases, marine terminals and ship agents, timed to the vessel.'],
+];
+const papers = [
+  ['Delivery terms', 'EXW, FCA, CPT, CIP, DAP, or DDP on request.'],
+  ['Export documents', 'Commercial invoice, packing list and certificate of origin.'],
+  ['Dangerous goods', 'Packing and declarations for refrigerants and other regulated items.'],
+  ['Export control', 'We check each order against the export and sanctions rules that apply.'],
+  ['Packing', 'Crates, labels and lifting points to the rules of the supply base.'],
+  ['Tracking', 'You get the tracking number when the goods move.'],
 ];
 ---
 
-<Base title="Global reach" description="Primelink Australia ships HVAC spare parts from Australia to industrial, energy and mining sites in Asia, the Middle East, Europe, Africa and the Americas.">
-  <section class="bg-ink text-white">
-    <div class="wrap pt-10 pb-16 md:pb-24">
-      <Breadcrumbs items={[{ label: 'Global reach' }]} tone="dark" />
-      <div class="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
-        <h1 class="t-h1 lg:col-span-7">Parts shipped to industrial sites worldwide</h1>
-        <p class="t-lead text-white/70 lg:col-span-5">From Australia to plants, mines, platforms, vessels and data centres across five continents. We prepare the documents, the packing and the freight.</p>
-      </div>
-      <WorldMap class="mt-14" />
-    </div>
-  </section>
+<Base title="HVAC Parts Export from Australia" description="Primelink Australia ships HVAC spare parts from Australia to industrial, energy and mining sites in Asia, the Pacific, the Middle East, Europe, Africa and the Americas." keywords={['HVAC parts export Australia', 'HVAC parts Papua New Guinea', 'offshore supply base delivery']}>
+  <PageHero title="Delivery outside Australia" lead="From Australia to plants, mines, platforms and vessels in other countries. We prepare the documents, the packing and the freight." crumbs={[{ label: 'Global reach' }]} />
 
-  <section class="py-16 md:py-24">
-    <div class="wrap grid gap-12 lg:grid-cols-12">
+  <section class="py-14 md:py-20">
+    <div class="wrap grid gap-10 lg:grid-cols-12">
       <div class="lg:col-span-4">
         <h2 class="t-h2 text-ink">Regions we ship to</h2>
-        <p class="mt-4 text-steel">These are typical destinations. If your site is not listed, ask us. We ship to most countries that permit the goods.</p>
+        <p class="mt-4 text-graphite">If your country is not in the list, ask us. We ship to most places that allow the goods.</p>
+        <a href="/australia/" class="link mt-5 inline-block">Delivery inside Australia</a>
       </div>
-      <dl class="divide-y divide-line border-y border-line lg:col-span-8">
-        {
-          regionsDetail.map((r) => (
-            <div class="grid gap-1 py-5 md:grid-cols-[13rem_1fr] md:gap-6">
-              <dt class="t-h3 text-ink">{r.region}</dt>
-              <dd class="text-steel">{r.places}</dd>
-            </div>
-          ))
-        }
-      </dl>
+      <dl class="rows lg:col-span-7 lg:col-start-6">{regionsDetail.map((r) => <div><dt>{r.region}</dt><dd>{r.places}</dd></div>)}</dl>
     </div>
   </section>
 
-  <section class="border-y border-line bg-fog py-16 md:py-24">
-    <div class="wrap">
-      <h2 class="t-h2 max-w-2xl text-ink">How we deliver</h2>
-      <div class="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-        {
-          modes.map((m) => (
-            <div class="rounded-[var(--radius-card)] bg-white p-7">
-              <Icon name={m.icon} class="size-8 text-ink" stroke-width="1.4" aria-hidden="true" />
-              <h3 class="t-h3 mt-5 text-ink">{m.title}</h3>
-              <p class="mt-2 text-[0.95rem] text-steel">{m.text}</p>
-            </div>
-          ))
-        }
+  <section class="border-y border-line bg-fog-2 py-14 md:py-20">
+    <div class="wrap grid gap-x-14 gap-y-12 lg:grid-cols-2">
+      <div>
+        <h2 class="t-h2 text-ink">Freight</h2>
+        <dl class="mt-5 border-b border-line">{modes.map(([k, v]) => <div class="border-t border-line py-3.5"><dt class="font-[600] text-ink">{k}</dt><dd class="text-graphite">{v}</dd></div>)}</dl>
+      </div>
+      <div>
+        <h2 class="t-h2 text-ink">Papers and packing</h2>
+        <dl class="mt-5 border-b border-line">{papers.map(([k, v]) => <div class="border-t border-line py-3.5"><dt class="font-[600] text-ink">{k}</dt><dd class="text-graphite">{v}</dd></div>)}</dl>
       </div>
     </div>
   </section>
 
-  <section class="py-16 md:py-24">
-    <div class="wrap grid gap-12 lg:grid-cols-12">
-      <h2 class="t-h2 text-ink lg:col-span-4">Export details we take care of</h2>
-      <ul class="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:col-span-8">
-        <li class="border-l-2 border-signal pl-5"><p class="font-[600] text-ink">Incoterms to suit you</p><p class="t-small mt-1 text-steel">EXW, FCA, CPT, CIP, DAP and DDP on request.</p></li>
-        <li class="border-l-2 border-signal pl-5"><p class="font-[600] text-ink">Export documents</p><p class="t-small mt-1 text-steel">Commercial invoice, packing list and certificate of origin.</p></li>
-        <li class="border-l-2 border-signal pl-5"><p class="font-[600] text-ink">Dangerous goods</p><p class="t-small mt-1 text-steel">Packing and declarations for refrigerants and other regulated items.</p></li>
-        <li class="border-l-2 border-signal pl-5"><p class="font-[600] text-ink">Export control screening</p><p class="t-small mt-1 text-steel">Orders are checked against applicable export and sanctions rules.</p></li>
-        <li class="border-l-2 border-signal pl-5"><p class="font-[600] text-ink">Offshore-ready packing</p><p class="t-small mt-1 text-steel">Crates, labels and lifting points to supply base requirements.</p></li>
-        <li class="border-l-2 border-signal pl-5"><p class="font-[600] text-ink">Tracking</p><p class="t-small mt-1 text-steel">Shipment status and tracking numbers sent as soon as goods move.</p></li>
-      </ul>
-    </div>
-  </section>
-
-  <CtaBand title="Tell us where the part needs to go" text="Include the delivery site, supply base or vessel agent with your request, and we will quote the freight with the parts." />
+  <CtaBand title="Tell us where the part has to go" text="Give the site, supply base or vessel agent with your request, and we quote the freight with the parts." />
 </Base>

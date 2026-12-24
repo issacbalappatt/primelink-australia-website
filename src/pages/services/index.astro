@@ -1,5 +1,4 @@
 ---
-import { Icon } from 'astro-icon/components';
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import CtaBand from '../../components/CtaBand.astro';
@@ -7,37 +6,23 @@ import { services } from '../../data/services';
 import { midSentence } from '../../utils/text';
 ---
 
-<Base title="Services" description="Industrial HVAC sourcing, IECEx and ATEX certification support, laboratory testing, hazardous-area inspections, training and shutdown support.">
-  <PageHero
-    title="Services"
-    lead="Source industrial HVAC parts, plan a shutdown or arrange testing and certification for equipment entering a new market."
-    crumbs={[{ label: 'Services' }]}
-  />
+<Base title="HVAC Parts Sourcing, Shutdown Spares and Ex Supply" description="Sourcing of discontinued HVAC parts, shutdown spares, hazardous-area supply, IECEx and ATEX testing support, freight and critical spares for Australian sites." keywords={['HVAC spare parts service', 'shutdown spares', 'obsolete HVAC parts', 'IECEx testing support']}>
+  <PageHero title="Services" lead="For the jobs that are more than one part: a mixed list, a shutdown date, a part that is no longer made, or a certificate for a new product." crumbs={[{ label: 'Services' }]} />
 
-  <section class="py-16 md:py-24">
-    <div class="wrap grid gap-16">
-      {
-        services.map((s) => (
-          <article class="grid gap-8 border-t border-line pt-12 lg:grid-cols-12 first:border-0 first:pt-0">
-            <div class="lg:col-span-5">
-              <Icon name={s.icon} class="size-9 text-ink" stroke-width="1.4" aria-hidden="true" />
-              <h2 class="t-h2 mt-5 text-ink">{s.name}</h2>
-              <p class="t-lead mt-4 text-steel">{s.short}</p>
-              <a href={`/services/${s.slug}/`} class="btn btn-outline mt-7">
-                About {midSentence(s.name)}
-              </a>
-            </div>
-            <ul class="grid content-start gap-6 sm:grid-cols-2 lg:col-span-6 lg:col-start-7">
-              {s.points.slice(0, 4).map((p) => (
-                <li class="border-l-2 border-line pl-5">
-                  <h3 class="font-[600] text-ink">{p.title}</h3>
-                  <p class="t-small mt-1.5 text-steel">{p.text}</p>
-                </li>
-              ))}
-            </ul>
-          </article>
-        ))
-      }
+  <section class="py-6 md:py-10">
+    <div class="wrap">
+      {services.map((s) => (
+        <article class="grid gap-x-10 gap-y-5 border-t border-line py-10 first:border-0 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <h2 class="t-h2 text-ink">{s.name}</h2>
+            <p class="mt-3 text-graphite">{s.short}</p>
+            <a href={`/services/${s.slug}/`} class="link mt-4 inline-flex min-h-11 items-center">More about {midSentence(s.name)}</a>
+          </div>
+          <dl class="lg:col-span-6 lg:col-start-7">
+            {s.points.slice(0, 3).map((p) => <div class="border-t border-line py-3 first:border-0 first:pt-0"><dt class="font-[600] text-ink">{p.title}</dt><dd class="text-[0.95rem] text-graphite">{p.text}</dd></div>)}
+          </dl>
+        </article>
+      ))}
     </div>
   </section>
 

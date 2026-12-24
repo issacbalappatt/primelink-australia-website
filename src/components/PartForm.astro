@@ -1,0 +1,25 @@
+---
+/** Part number box that opens the quote form with the first line filled in. */
+interface Props {
+  id: string;
+  class?: string;
+  label?: string;
+  list?: boolean;
+}
+const { id, class: cls = '', label = 'Part number or description', list = true } = Astro.props;
+---
+
+<form action="/request-a-quote/" method="get" class={cls}>
+  <label for={id} class="block text-[0.95rem] font-[600] text-ink">{label}</label>
+  <div class="mt-2 flex flex-col gap-2 sm:flex-row sm:gap-0">
+    <input
+      id={id}
+      name="part"
+      class="h-13 w-full min-w-0 shrink-0 rounded-[var(--radius-btn)] border border-ink/40 bg-white px-4 text-[1.05rem] text-ink placeholder:text-steel focus:border-ink focus:outline-2 focus:outline-offset-2 focus:outline-signal sm:shrink sm:flex-1 sm:rounded-r-none sm:border-r-0"
+      placeholder="For example 6308-2RS"
+      autocomplete="off"
+    />
+    <button class="btn btn-primary h-13 justify-center px-6 text-[1rem] sm:rounded-l-none">Get a quote</button>
+  </div>
+  {list && <p class="mt-3 text-[0.95rem] text-ink-2">More than one part? <a href="/request-a-quote/?category=mixed" class="link">Send your list</a></p>}
+</form>

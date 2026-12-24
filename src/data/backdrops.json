@@ -1,0 +1,184 @@
+{
+ "parts/compressors": {
+  "left": [
+   "#c6cac9",
+   "#c8cccb",
+   "#d1d3d2",
+   "#d7d9d8",
+   "#dbdddc",
+   "#dddfde",
+   "#dddfde",
+   "#dcdedd",
+   "#dee0df"
+  ],
+  "top": "#c7cbca"
+ },
+ "parts/coils-heat-exchangers": {
+  "left": [
+   "#c6cac9",
+   "#c7cbca",
+   "#c8cccb",
+   "#cfd2d1",
+   "#d6d8d7",
+   "#dbdddc",
+   "#dddfde",
+   "#dee0df",
+   "#dfe1e0"
+  ],
+  "top": "#c7cbca"
+ },
+ "parts/fans-motors": {
+  "left": [
+   "#c8cccb",
+   "#c9cdcc",
+   "#cacecd",
+   "#ced2d1",
+   "#d5d8d7",
+   "#dadcdb",
+   "#dcdedd",
+   "#dddfde",
+   "#dee0df"
+  ],
+  "top": "#c8cccb"
+ },
+ "parts/controls-instrumentation": {
+  "left": [
+   "#c3c7c8",
+   "#c4c8c7",
+   "#c5c9c8",
+   "#c5c9c8",
+   "#c7cbca",
+   "#d0d2d1",
+   "#d8dad9",
+   "#dcdedd",
+   "#dddfde"
+  ],
+  "top": "#c3c7c7"
+ },
+ "parts/refrigeration-components": {
+  "left": [
+   "#cacecd",
+   "#cbcfce",
+   "#d0d2d1",
+   "#d6d8d7",
+   "#dadcdb",
+   "#dcdedd",
+   "#dee0df",
+   "#dee0df",
+   "#dfe1e0"
+  ],
+  "top": "#cbcfce"
+ },
+ "parts/dampers-airflow": {
+  "left": [
+   "#c8cccb",
+   "#c8cccc",
+   "#c9cdcc",
+   "#ced1d0",
+   "#d5d7d6",
+   "#dadcdb",
+   "#dddfde",
+   "#dee0df",
+   "#dfe1e0"
+  ],
+  "top": "#c8cccb"
+ },
+ "parts/filters-air-quality": {
+  "left": [
+   "#c6cac9",
+   "#c7cbca",
+   "#c8cccb",
+   "#cacecd",
+   "#d2d5d4",
+   "#d8dad9",
+   "#dcdedd",
+   "#dddfde",
+   "#dee0df"
+  ],
+  "top": "#c7cbca"
+ },
+ "parts/heaters-electrical": {
+  "left": [
+   "#c6cac9",
+   "#c6caca",
+   "#c8cccb",
+   "#c9cdcc",
+   "#d3d5d4",
+   "#d9dbda",
+   "#dcdedd",
+   "#dee0df",
+   "#dee0df"
+  ],
+  "top": "#c6cac9"
+ },
+ "parts/tx-valves": {
+  "left": [
+   "#bfc3c4",
+   "#c0c4c5",
+   "#c2c6c7",
+   "#c3c7c8",
+   "#c4c8c8",
+   "#c7cbca",
+   "#cbcfce",
+   "#d0d3d2",
+   "#d4d6d5"
+  ],
+  "top": "#c0c4c5"
+ },
+ "parts/damper-actuators": {
+  "left": [
+   "#b1b5b6",
+   "#bbbfc0",
+   "#c2c6c7",
+   "#c9cdcc",
+   "#d3d5d4",
+   "#d8dad9",
+   "#dcdedd",
+   "#dddfde",
+   "#dddfde"
+  ],
+  "top": "#b4b8b9"
+ },
+ "scenes/nameplate": {
+  "left": [
+   "#7f8f99",
+   "#49565e",
+   "#283238",
+   "#212b31",
+   "#66767f",
+   "#475b66",
+   "#384953",
+   "#30404a",
+   "#27363f"
+  ],
+  "top": "#6e818b"
+ },
+ "scenes/exbox": {
+  "left": [
+   "#babebf",
+   "#bdc1c2",
+   "#c1c5c6",
+   "#c4c8c7",
+   "#c7cbca",
+   "#cdd0cf",
+   "#d2d4d3",
+   "#d6d8d7",
+   "#d8dad9"
+  ],
+  "top": "#bcc0c1"
+ },
+ "scenes/unit": {
+  "left": [
+   "#b5bbbb",
+   "#b9bdbe",
+   "#bec2c3",
+   "#c5c9ca",
+   "#ccd0cf",
+   "#d1d5d4",
+   "#d0d3d2",
+   "#d3d5d4",
+   "#d2d4d3"
+  ],
+  "top": "#b8bcbd"
+ }
+}

@@ -1,0 +1,41 @@
+---
+/** Cooling for a painted steel cabinet: Q = P + 5.5 x A x (Tout - Tin), without the base area. */
+---
+
+<form class="calc calc-wide" data-calc="enclosure">
+  <label class="field"><span>Width in mm</span><input class="input tnum" type="number" name="w" min="100" max="6000" value="800" /></label>
+  <label class="field"><span>Height in mm</span><input class="input tnum" type="number" name="h" min="100" max="3000" value="2000" /></label>
+  <label class="field"><span>Depth in mm</span><input class="input tnum" type="number" name="d" min="100" max="2000" value="600" /></label>
+  <label class="field"><span>Heat from the equipment in W</span><input class="input tnum" type="number" name="p" min="0" max="50000" value="600" /></label>
+  <label class="field"><span>Highest temperature outside in °C</span><input class="input tnum" type="number" name="o" min="-10" max="70" value="48" /></label>
+  <label class="field"><span>Limit inside in °C</span><input class="input tnum" type="number" name="i" min="10" max="60" value="35" /></label>
+  <p class="calc-out" aria-live="polite">Cooling needed <output></output><span data-note></span></p>
+</form>
+
+<style is:global>
+  .calc-wide .calc-out { grid-column: 1 / -1; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-calc="enclosure"]').forEach((f) => {
+    const v = (n: string) => Number((f.elements.namedItem(n) as HTMLInputElement).value);
+    const run = () => {
+      const [w, h, d] = [v('w') / 1000, v('h') / 1000, v('d') / 1000];
+      const area = 2 * h * (w + d) + w * d;
+      const wall = 5.5 * area * (v('o') - v('i'));
+      const q = v('p') + wall;
+      const out = f.querySelector('output')!;
+      const note = f.querySelector<HTMLElement>('[data-note]')!;
+      if (!Number.isFinite(q) || area <= 0) {
+        out.textContent = 'Enter all values';
+        note.textContent = '';
+        return;
+      }
+      out.textContent = q <= 0 ? 'No cooling needed' : `${(Math.ceil(q / 10) * 10).toLocaleString('en-AU')} W`;
+      note.textContent = `Wall area ${area.toFixed(1)} m². Heat through the walls ${Math.round(wall).toLocaleString('en-AU')} W.`;
+    };
+    f.addEventListener('input', run);
+    f.addEventListener('submit', (e) => e.preventDefault());
+    run();
+  });
+</script>

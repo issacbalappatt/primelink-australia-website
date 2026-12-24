@@ -1,2 +1,4 @@
-https://primelinkaustralia.com.au/* https://www.primelinkaustralia.com.au/:splat 301
-https://primelink-australia-website.pages.dev/* https://www.primelinkaustralia.com.au/:splat 301
+# The redirect from the bare domain to www is in functions/_middleware.js.
+/insights /guides/ 301
+/insights/ /guides/ 301
+/og-image.png /og/home.jpg 301

@@ -1,4 +1,7 @@
+# Search engines and AI assistants are welcome on every page.
 User-agent: *
 Allow: /
+Disallow: /api/
 
 Sitemap: https://www.primelinkaustralia.com.au/sitemap-index.xml
+Sitemap: https://www.primelinkaustralia.com.au/image-sitemap.xml

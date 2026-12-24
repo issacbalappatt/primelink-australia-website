@@ -6,11 +6,12 @@
  */
 export const site = {
   name: 'Primelink Australia',
+  shortName: 'Primelink',
   legalName: 'Primelink Australia Pty Ltd', // CONFIRM legal entity name
   abn: '', // CONFIRM, for example '12 345 678 901'. Hidden when empty.
   tagline: 'HVAC spare parts for industry and hazardous areas',
   description:
-    'Primelink Australia supplies HVAC and refrigeration spare parts worldwide for oil and gas, mining, power, hydrogen, defence, telecoms and industry. Safe-area and Zone 1 hazardous-area parts, ATEX and IECEx, with full documentation.',
+    'Primelink Australia sources HVAC and refrigeration spare parts for Australian mines, gas plants and industry. Safe-area and Ex-certified hazardous-area parts, checked and delivered to site with their documents.',
   url: 'https://www.primelinkaustralia.com.au', // CONFIRM domain
 
   contact: {
@@ -24,6 +25,13 @@ export const site = {
     linkedin: '', // CONFIRM company LinkedIn URL. Hidden when empty.
   },
 
+  /**
+   * People shown on the About page. Real names and photos do more for trust than
+   * anything else on this site. The section stays hidden until this list has entries.
+   * Example: { name: 'Full name', role: 'Sales and sourcing', photo: '/img/people/name.jpg', email: '' }
+   */
+  people: [] as { name: string; role: string; photo?: string; email?: string }[],
+
   /** Target time to send a quote. CONFIRM this is a promise you can keep. */
   quoteResponse: 'one business day',
 
@@ -32,6 +40,12 @@ export const site = {
    * Leave empty until each certificate is confirmed. Badges show only when set.
    */
   certifications: [] as string[],
+
+  /**
+   * Codes from Google Search Console and Bing Webmaster Tools (the "HTML tag" method).
+   * Paste only the code, not the whole tag. Nothing is added to the page when empty.
+   */
+  verification: { google: '', bing: '' },
 
   /**
    * Form handling. Set PUBLIC_FORM_ENDPOINT in the hosting environment
@@ -66,13 +80,14 @@ export const nav = {
     { label: 'Products', href: '/products/', menu: 'products' },
     { label: 'Industries', href: '/industries/', menu: 'industries' },
     { label: 'Services', href: '/services/', menu: 'services' },
-    { label: 'Quality', href: '/quality/' },
+    { label: 'Guides', href: '/guides/' },
     { label: 'Company', href: '/about/', menu: 'company' },
   ],
   company: [
     { label: 'About Primelink', href: '/about/', text: 'Who we are and how we work' },
-    { label: 'Global reach', href: '/global-reach/', text: 'Where we ship and how' },
-    { label: 'Insights', href: '/insights/', text: 'Guides for buyers and engineers' },
+    { label: 'Quality and compliance', href: '/quality/', text: 'Sources, checks and documents' },
+    { label: 'Delivery in Australia', href: '/australia/', text: 'Every state and territory' },
+    { label: 'Global reach', href: '/global-reach/', text: 'Where we ship outside Australia' },
     { label: 'Careers', href: '/careers/', text: 'Work with us' },
     { label: 'Contact', href: '/contact/', text: 'Talk to the sales team' },
   ],

@@ -1,5 +1,4 @@
 ---
-import { Icon } from 'astro-icon/components';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import { site } from '../config/site';
@@ -10,8 +9,8 @@ const channels = [
 ];
 ---
 
-<Base title="Contact" description="Contact Primelink Australia about HVAC and refrigeration spare parts: quotes, orders, logistics and general enquiries.">
-  <PageHero title="Contact us" lead="Tell us what you need tested, certified or supplied. For a list of spare parts, use the quote form." crumbs={[{ label: 'Contact' }]} />
+<Base title="Contact Primelink Australia" description="Contact Primelink Australia about HVAC and refrigeration spare parts: quotes, orders, testing, delivery and general questions.">
+  <PageHero title="Contact us" lead="For parts, use the quote form. For everything else, write to us here or by email." crumbs={[{ label: 'Contact' }]} />
 
   <section class="py-12 md:py-16">
     <div class="wrap grid gap-12 lg:grid-cols-12">
@@ -20,7 +19,7 @@ const channels = [
           channels.map((c) => (
             <div class="border-t-2 border-ink pt-5">
               <h2 class="t-h3 text-ink">{c.title}</h2>
-              <p class="mt-1 text-steel">{c.text}</p>
+              <p class="mt-1 text-graphite">{c.text}</p>
               <a href={`mailto:${c.email}`} class="link mt-3 inline-block break-all">
                 {c.email}
               </a>
@@ -29,30 +28,24 @@ const channels = [
         }
         <div class="border-t-2 border-ink pt-5">
           <h2 class="t-h3 text-ink">Office</h2>
-          <address class="mt-2 not-italic text-steel">
+          <address class="mt-2 not-italic text-graphite">
             {site.contact.addressLines.map((l) => <span class="block">{l}</span>)}
           </address>
           {site.contact.phone && <p class="mt-2 text-ink"><a href={`tel:${site.contact.phone.replace(/\s/g, '')}`} class="hover:underline">{site.contact.phone}</a></p>}
-          <p class="t-small mt-3 text-steel">{site.contact.hours}</p>
-          {
-            site.contact.whatsapp && (
-              <a href={`https://wa.me/${site.contact.whatsapp}`} class="btn btn-outline mt-5" rel="noopener">
-                <Icon name="tabler:brand-whatsapp" class="size-5" aria-hidden="true" />
-                Message on WhatsApp
-              </a>
-            )
-          }
+          <p class="t-small mt-3 text-graphite">{site.contact.hours}</p>
+          <a href="/about/" class="link mt-3 inline-block">Company details</a>
+          {site.contact.whatsapp && <a href={`https://wa.me/${site.contact.whatsapp}`} class="link mt-3 inline-block" rel="noopener">Message on WhatsApp</a>}
         </div>
-        <div class="rounded-[var(--radius-card)] bg-fog p-6">
-          <p class="font-[600] text-ink">Have part numbers ready?</p>
-          <p class="t-small mt-1 text-steel">Use the quote form. It lets you add several lines and attach photos.</p>
+        <div class="border-t-2 border-ink pt-5">
+          <h2 class="t-h3 text-ink">Need a part?</h2>
+          <p class="mt-1 text-graphite">The quote form takes several lines, photos and drawings.</p>
           <a href="/request-a-quote/" class="btn btn-primary mt-4">Request a quote</a>
         </div>
       </div>
 
       <div class="lg:col-span-6 lg:col-start-7">
-        <form action="/api/enquiry" method="post" enctype="multipart/form-data" id="contact-form" class="grid gap-5 rounded-[var(--radius-card)] border border-line p-6 md:p-8" data-endpoint={site.formEndpoint || undefined} data-success="contact-success" data-to={site.contact.generalEmail}>
-          <h2 class="t-h3 text-ink">Send a message</h2>
+        <form action="/api/enquiry" method="post" enctype="multipart/form-data" id="contact-form" class="grid gap-5 border-t-2 border-ink pt-6" data-endpoint={site.formEndpoint || undefined} data-success="contact-success" data-to={site.contact.generalEmail}>
+          <h2 class="t-h2 text-ink">Send a message</h2>
           <noscript><p>Please enable JavaScript to submit this form, or email us using the address on this page.</p></noscript>
           <input type="hidden" name="form" value="Contact" />
           <div class="hidden" aria-hidden="true"><label>Leave empty <input name="company_website" tabindex="-1" autocomplete="off" /></label></div>
@@ -77,15 +70,14 @@ const channels = [
           </label>
           <label class="field"><span>Message</span><textarea name="message" rows="6" class="input" required data-label="Message"></textarea></label>
           <div>
-            <button type="submit" class="btn btn-primary"><Icon name="tabler:send" class="size-5" aria-hidden="true" />Send message</button>
-            <p class="t-small mt-3 text-steel">We use your details only to reply. See our <a href="/privacy/" class="link font-[500]">privacy policy</a>.</p>
+            <button type="submit" class="btn btn-primary">Send message</button>
+            <p class="t-small mt-3 text-graphite">We use your details only to reply. See our <a href="/privacy/" class="link font-[500]">privacy policy</a>.</p>
             <p data-form-status role="status" class="t-small mt-3"></p>
           </div>
         </form>
-        <div id="contact-success" class="hidden rounded-[var(--radius-card)] border border-line bg-fog-2 p-10" tabindex="-1">
-          <Icon name="tabler:circle-check" class="size-10 text-ink" aria-hidden="true" />
-          <h2 class="t-h2 mt-5 text-ink">Message sent</h2>
-          <p class="mt-3 text-steel">Thank you. We will reply by email as soon as we can, usually within {site.quoteResponse}.</p>
+        <div id="contact-success" class="hidden border-y-2 border-ink py-10 outline-none" tabindex="-1">
+          <h2 class="t-h2 text-ink">We have your message</h2>
+          <p class="mt-3 text-graphite">We reply by email, usually within {site.quoteResponse}.</p>
         </div>
       </div>
     </div>
