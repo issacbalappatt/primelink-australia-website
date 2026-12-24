@@ -29,13 +29,6 @@ for p in glob.glob(SRC+'crop-*.png'):
         d=f'{OUT}unit/close/{name}.webp'
         if stale(p,d):
             im=im or Image.open(p).convert('RGB'); save(im if w==im.width else im.resize((w,round(im.height*w/im.width)),Image.LANCZOS),d,84)
-for p in sorted(glob.glob(SRC+'seq/*.png')):
-    n=os.path.basename(p)[:-4]; im=None
-    for w in (1600,1120):
-        if int(n)%2 and int(n)>16 and n!='055': continue
-        d=f'{OUT}unit/seq/{w}/{n}.webp'
-        if stale(p,d):
-            im=im or Image.open(p).convert('RGB'); save(im if w==1600 else im.resize((w,630),Image.LANCZOS),d,80)
 t=0
 for r,_,f in os.walk(OUT):
     for x in f: t+=os.path.getsize(os.path.join(r,x))

@@ -102,6 +102,3 @@ export const unitGroups: UnitGroup[] = [
 ];
 
 export const unitPoints = points as unknown as Record<string, { crop: [number, number, number, number]; label: Pt; items: Pt[] }>;
-
-/** Frames in the opening sequence (public/img/unit/seq). */
-export const frameCount = 56;

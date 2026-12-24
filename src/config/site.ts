@@ -7,8 +7,10 @@
 export const site = {
   name: 'Primelink Australia',
   shortName: 'Primelink',
-  legalName: 'Primelink Australia Pty Ltd', // CONFIRM legal entity name
-  abn: '', // CONFIRM, for example '12 345 678 901'. Hidden when empty.
+  /** The registered company behind the trading name (ASIC certificate of 21 December 2026). */
+  legalName: 'PL Australia Pty Ltd',
+  abn: '29 705 169 339',
+  acn: '705 169 339',
   tagline: 'HVAC spare parts for industry and hazardous areas',
   description:
     'Primelink Australia sources HVAC and refrigeration spare parts for Australian mines, gas plants and industry. Safe-area and Ex-certified hazardous-area parts, checked and delivered to site with their documents.',
@@ -20,8 +22,12 @@ export const site = {
     careersEmail: 'careers@primelinkaustralia.com.au', // CONFIRM
     phone: '', // CONFIRM, for example '+61 3 0000 0000'. Hidden when empty.
     whatsapp: '', // CONFIRM optional, digits only, for example '61400000000'
-    addressLines: ['Australia'], // CONFIRM street address, city, state, postcode
-    hours: 'Monday to Friday, 8:00 to 17:30 AEST', // CONFIRM
+    // Suburb only: the registered address is a home. Add the street line here if the owner wants it on the website.
+    addressLines: ['Brunswick VIC 3056', 'Australia'],
+    locality: 'Brunswick',
+    region: 'VIC',
+    postcode: '3056',
+    hours: 'Monday to Friday, 8:00 to 17:30 Melbourne time', // CONFIRM
     linkedin: '', // CONFIRM company LinkedIn URL. Hidden when empty.
   },
 

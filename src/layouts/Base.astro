@@ -38,7 +38,7 @@ const orgLd = {
   email: site.contact.salesEmail,
   ...(site.abn ? { taxID: site.abn, identifier: { '@type': 'PropertyValue', propertyID: 'ABN', value: site.abn } } : {}),
   ...(site.contact.phone ? { telephone: site.contact.phone } : {}),
-  address: { '@type': 'PostalAddress', addressCountry: 'AU' },
+  address: { '@type': 'PostalAddress', addressLocality: site.contact.locality, addressRegion: site.contact.region, postalCode: site.contact.postcode, addressCountry: 'AU' },
   areaServed: [{ '@type': 'Country', name: 'Australia' }, 'Worldwide'],
   contactPoint: { '@type': 'ContactPoint', email: site.contact.salesEmail, ...(site.contact.phone ? { telephone: site.contact.phone } : {}), contactType: 'sales', areaServed: 'AU', availableLanguage: 'English' },
   knowsAbout: ['HVAC spare parts', 'Refrigeration compressors', 'Hazardous area equipment', 'IECEx certification', 'AS/NZS 60079', 'Mine switchroom cooling'],

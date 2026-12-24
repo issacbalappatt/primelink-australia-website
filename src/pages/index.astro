@@ -22,7 +22,7 @@ const quote = [
 ];
 
 const checks = [
-  ...(site.abn ? [['Check our company', `${site.legalName}, ABN ${site.abn}. Look us up on the Australian Business Register.`]] : []),
+  ['Check our company', `Primelink Australia is the trading name of ${site.legalName}, ABN ${site.abn}.`, 'Look us up on the Australian Business Register', `https://abr.business.gov.au/ABN/View?abn=${site.abn.replace(/\s/g, '')}`],
   ['Check the certificate', 'For Ex parts, we give you the certificate number with the quote. You can look up any IECEx certificate on the public IECEx website.'],
   ['Check who we work for', 'We are independent. We are not an agent for any maker unless we say so in writing, so we can compare sources for you.'],
   ['Check what happens if we cannot help', 'If we cannot find the part or confirm the certificate, we tell you. We do not send a part we are not sure about.'],
@@ -126,7 +126,7 @@ const checks = [
         <h2 class="t-h2 text-ink">Check us before you buy</h2>
         <p class="mt-4 max-w-[36rem] text-graphite">People depend on the plant that this part goes into. You should not have to take our word for it.</p>
         <dl class="mt-8 border-b border-line">
-          {checks.map(([k, v]) => <div class="border-t border-line py-4"><dt class="font-[600] text-ink">{k}</dt><dd class="mt-1 text-graphite">{v}</dd></div>)}
+          {checks.map(([k, v, label, href]) => <div class="border-t border-line py-4"><dt class="font-[600] text-ink">{k}</dt><dd class="mt-1 text-graphite">{v}{href && <> <a class="link" href={href} rel="noopener">{label}</a>.</>}</dd></div>)}
         </dl>
         <p class="mt-6 flex flex-wrap gap-x-8 gap-y-3">
           <a href="/quality/" class="link">What we check on every order</a>

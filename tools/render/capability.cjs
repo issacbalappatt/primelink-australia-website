@@ -20,7 +20,7 @@ const families = [
 ];
 const quote = [['Source', 'Original maker, authorised distributor or equivalent'], ['Price', 'For each item, with freight on its own line'], ['Lead time', 'Dispatch and delivery date'], ['Documents', 'Each certificate and report, listed by name'], ['Options', 'Original, equivalent and fastest, side by side']];
 const more = [['Obsolete parts', 'We search remaining stock and compare equivalents line by line for your engineering review.'], ['Shutdown lists', 'One quote for a mixed list. Parts packed and labelled by work order.'], ['Hazardous areas', 'Ex marking compared with your zone, gas group and temperature class before we quote.'], ['Testing and certification', 'IECEx and ATEX testing and certification support in association with Karandikar Laboratories.']];
-const facts = [['Company', get('legalName')], ...(get('abn') ? [['ABN', get('abn')]] : []), ['Location', address], ['Hours', get('hours')], ...(get('phone') ? [['Phone', get('phone')]] : []), ['Email', get('salesEmail')]];
+const facts = [['Company', `${get('legalName')}, trading as Primelink Australia`], ...(get('abn') ? [['ABN', get('abn')]] : []), ['Location', address], ['Hours', get('hours').replace('Monday to Friday', 'Mon to Fri')], ...(get('phone') ? [['Phone', get('phone')]] : []), ['Email', get('salesEmail')]];
 const html = `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><title>Primelink Australia capability statement</title><style>
 @font-face{font-family:A;src:url(data:font/woff2;base64,${b64('node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2')});font-weight:100 900;font-stretch:62% 125%}
 @page{size:A4;margin:0}*{margin:0;padding:0;box-sizing:border-box}
@@ -36,7 +36,7 @@ dl div{border-top:.25mm solid #d6dee3;padding:1.35mm 0;display:grid;gap:4mm}dl{b
 .f div{grid-template-columns:30mm 1fr}.q div{grid-template-columns:19mm 1fr}.m div{gap:.4mm;padding:1.7mm 0}dt{font-weight:600;color:#0c1e2b}
 section+section{margin-top:6mm}
 footer{margin-top:auto;background:#0c1e2b;color:#fff;padding:7mm 15mm;display:grid;grid-template-columns:1fr auto;gap:10mm;align-items:center}
-footer dl{border:0;display:grid;grid-template-columns:repeat(2,auto);gap:3.2mm 14mm;justify-content:start}footer dl div{border:0;padding:0;gap:.3mm;align-content:start}footer dt{font-weight:400;color:#b9c6cf;font-size:7.8pt}footer dd{font-weight:560}
+footer dl{border:0;display:grid;grid-template-columns:repeat(2,auto);gap:2.6mm 10mm;justify-content:start;white-space:nowrap}footer dl div{border:0;padding:0;gap:.3mm;align-content:start}footer .wide{grid-column:1/-1}footer dt{font-weight:400;color:#b9c6cf;font-size:7.8pt}footer dd{font-weight:560}
 .qr{display:flex;gap:4mm;align-items:center;text-align:right;font-size:8.4pt;line-height:1.35}.qr svg{width:21mm;height:21mm;background:#fff;padding:1.2mm}
 small{display:block;font-size:7.2pt;color:#4c5c68;margin:3mm 0 0}
 </style></head><body>
@@ -45,5 +45,5 @@ small{display:block;font-size:7.2pt;color:#4c5c68;margin:3mm 0 0}
 <div class="cols"><section><h2>Parts we supply</h2><dl class="f">${families.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><small>We are independent, not an agent for any maker unless we say so in writing. We quote alternatives only with your approval. The image is a computer model.</small></section>
 <div><section><h2>What every quote states</h2><dl class="q">${quote.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section><section><h2>More than one part</h2><dl class="m">${more.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section></div></div>
 </main>
-<footer><dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><div class="qr"><span>Request a quote<br>primelinkaustralia.com.au</span>${qr}</div></footer></body></html>`;
+<footer><dl>${facts.map(([k, v]) => `<div${k === 'Company' ? ' class="wide"' : ''}><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><div class="qr"><span>Request a quote<br>primelinkaustralia.com.au</span>${qr}</div></footer></body></html>`;
 (async () => { const b = await chromium.launch(); const p = await b.newPage(); await p.setContent(html); await p.evaluate(() => document.fonts.ready); await p.pdf({ path: path.join(repo, 'public/PrimeLink-Capability.pdf'), format: 'A4', printBackground: true, preferCSSPageSize: true }); await b.close(); })();

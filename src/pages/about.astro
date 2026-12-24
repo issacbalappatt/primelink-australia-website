@@ -11,8 +11,9 @@ const ways = [
   ['We keep the reply time', `We aim to answer every request within ${site.quoteResponse}, even if the first answer is a question.`],
 ];
 const details = [
-  ['Company', site.legalName],
-  ...(site.abn ? [['ABN', site.abn]] : []),
+  ['Company', `${site.legalName}, trading as ${site.name}`],
+  ['ABN', site.abn],
+  ['ACN', site.acn],
   ['Business', 'Independent supplier of HVAC and refrigeration spare parts'],
   ['Location', site.contact.addressLines.join(', ')],
   ['Hours', site.contact.hours],
