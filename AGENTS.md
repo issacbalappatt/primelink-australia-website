@@ -40,6 +40,7 @@ A page for one part type goes into `src/data/topics.ts`. It needs tables or step
 - All product images are computer models, made with the tools in `tools/render/`. The footer says so. Keep that line.
 - When the business has real photos of parts, orders and people, use them. Real photos are worth more than any render.
 - `Stage` is the large scene on the home page (ten machines) and on `/products/hvac-refrigeration/` (one unit that opens). Its text is in `src/data/lineup.ts` and `src/data/unit.ts`. The positions in the two `*-points.json` files come from the 3D models: do not type them by hand.
+- Files in `public/img` stay in caches for 7 days. Give a changed picture a new name, or visitors keep the old one. The films have a version in their address that changes by itself.
 - `ShotHero` is the page header with an image. Its background colours come from `src/data/backdrops.json`.
 
 ## Search

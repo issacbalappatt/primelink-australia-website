@@ -3,6 +3,8 @@
  * Stage: hero text, a large 3D scene that opens on scroll, labels on every group, and a panel with parts to tick.
  * The pictures are in public/<dir>: closed-*, open-*, close/<slug> and film/. The positions come from the 3D model.
  */
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { Icon } from 'astro-icon/components';
 import Breadcrumbs from './Breadcrumbs.astro';
 import PartForm from './PartForm.astro';
@@ -29,7 +31,9 @@ interface Props {
 }
 const p = Astro.props;
 const { dir, groups, points } = p;
-const stage = { dir, outline: p.outline, groups: groups.map((g) => ({ slug: g.slug, crop: points[g.slug].crop, label: points[g.slug].label, to: g.to })) };
+/** Changes when the film changes, so that no cache gives a visitor an old film. */
+const film = createHash('sha1').update(readFileSync(`public${dir}/film/open-1600-av1.mp4`)).digest('hex').slice(0, 8);
+const stage = { dir, film, outline: p.outline, groups: groups.map((g) => ({ slug: g.slug, crop: points[g.slug].crop, label: points[g.slug].label, to: g.to })) };
 /** Item markers as shares of the close-up. */
 const marks = groups.map((g) => {
   const { crop: [x0, y0, x1, y1], items } = points[g.slug];

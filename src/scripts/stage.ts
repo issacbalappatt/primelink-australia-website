@@ -78,7 +78,7 @@ export function initStage(root: HTMLElement) {
   const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   if (!ctx || saver || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const { dir, groups, outline: OUTLINE } = JSON.parse(root.dataset.stage!) as { dir: string; groups: Group[]; outline: number[][] };
+  const { dir, film: version, groups, outline: OUTLINE } = JSON.parse(root.dataset.stage!) as { dir: string; film: string; groups: Group[]; outline: number[][] };
   const track = root.querySelector<HTMLElement>('.stage-track')!;
   const stick = root.querySelector<HTMLElement>('.stage-stick')!;
   const media = root.querySelector<HTMLElement>('.stage-media')!;
@@ -137,7 +137,7 @@ export function initStage(root: HTMLElement) {
       const w = size();
       const file = await (kind ??= pickFilm(w, (w * 9) / 16));
       if (!file) return;
-      const r = await fetch(`${dir}/film/${way}-${w}-${file}.mp4`);
+      const r = await fetch(`${dir}/film/${way}-${w}-${file}.mp4?v=${version}`);
       if (!r.ok) return;
       const video = document.createElement('video');
       video.muted = true;
