@@ -26,6 +26,8 @@ A film has 169 pictures at 60 a second. Rendering each one would take three hour
 
 When whole machines move over the floor, the shade under them moves too. `film_make.py` therefore takes the floor near a machine from the place where that machine stood in the key picture. Without this, a light edge runs around every machine.
 
+At its edges the film ends in the plain backdrop, and `src/scripts/stage.ts` carries those colours outwards to the edges of the window. `feather.py` first gives each picture the brightness of that backdrop over a wide part, then a narrow soft edge. After a change, look at the edges with a strong contrast: a difference of 2 levels of 255 already shows as a frame around the film.
+
 Thin wires are the weak point of this method. Use a louvred or solid guard in a scene that moves, or render that area for real, as `flow_guard.py` does.
 
 ## Run

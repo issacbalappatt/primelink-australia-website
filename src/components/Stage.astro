@@ -205,7 +205,8 @@ const [cx, cy, cw, ch] = p.outline[0];
   .stage-films.is-next { display: block; opacity: 0.01; }
   .stage-films.is-on { opacity: 1; }
   .stage-films > div { position: absolute; top: 0; left: 0; width: 1600px; height: 900px; transform-origin: 0 0; will-change: transform; }
-  .stage .stage-films canvas { position: absolute; inset: auto; z-index: 1; display: block; opacity: 1; mask-image: none; }
+  /* Hard dots: with soft scaling the dots of the backdrop become see-through, and see-through colours are rounded. */
+  .stage .stage-films canvas { position: absolute; inset: auto; z-index: 1; display: block; opacity: 1; mask-image: none; image-rendering: pixelated; }
   .stage .stage-films canvas[hidden] { display: none; }
   .stage .stage-films canvas:nth-of-type(n + 5) { opacity: 0; will-change: opacity; }
   .stage-films video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0.01; }

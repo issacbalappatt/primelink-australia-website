@@ -114,10 +114,14 @@ export function initStage(root: HTMLElement) {
   const loadOpen = () => {
     if (openAsked) return;
     openAsked = true;
-    loadPic(`${dir}/open-${phone.matches ? 1600 : 2880}.webp`).then((p) => { openPic = p; cutEdges(p); again(); }).catch(() => { openLost = true; again(); });
+    loadPic(`${dir}/open-${phone.matches ? 1600 : 2880}.webp`).then((p) => { openPic = p; cutEdges(p); prepare(); again(); }).catch(() => { openLost = true; again(); });
   };
 
   interface Film { video: HTMLVideoElement; ready: boolean }
+  /** Draw the backdrop beside the film as soon as the film and both pictures are there. */
+  const prepare = () => {
+    if (films.open?.ready && closedPic && openPic && !playing) setBacks();
+  };
   /** The film layer: a reel that moves, with the films and the studio backdrop on their four sides. */
   const layer = root.querySelector<HTMLElement>('.stage-films')!;
   const reel = layer.appendChild(document.createElement('div'));
@@ -142,7 +146,13 @@ export function initStage(root: HTMLElement) {
       video.disableRemotePlayback = true;
       reel.append(video);
       const f: Film = { video, ready: false };
-      video.addEventListener('canplaythrough', () => { f.ready = true; again(); }, { once: true });
+      video.addEventListener('canplaythrough', () => {
+        const still = way === 'open' ? closedPic : openPic;
+        if (!shift && still) findShift(video, still);
+        f.ready = true;
+        prepare();
+        again();
+      }, { once: true });
       video.addEventListener('ended', () => { if (films[way] === f) filmDone = true; wake(); });
       video.src = URL.createObjectURL(await r.blob());
       video.load();
@@ -262,23 +272,52 @@ export function initStage(root: HTMLElement) {
   let overA = 0;
 
   /** The four edges of a picture, averaged to a few colours: top, bottom, left, right. */
-  const strips = new WeakMap<Pic, HTMLCanvasElement[]>();
-  const cutEdges = (p: Pic) => {
-    let set = strips.get(p);
-    if (!set) {
-      set = [[48, 4], [48, 4], [4, 48], [4, 48]].map(([w, h]) => Object.assign(document.createElement('canvas'), { width: w, height: h }));
-      strips.set(p, set);
-    }
-    const iw = picW(p);
-    const ih = picH(p);
+  const cut = (p: Pic | HTMLVideoElement, iw: number, ih: number) => {
     const n = Math.max(2, Math.round(ih * 0.012));
-    [[0, 0, iw, n], [0, ih - n, iw, n], [0, 0, n, ih], [iw - n, 0, n, ih]].forEach(([x, y, w, h], i) => {
-      const c = set![i];
-      const g = c.getContext('2d')!;
+    return [[0, 0, iw, n], [0, ih - n, iw, n], [0, 0, n, ih], [iw - n, 0, n, ih]].map(([x, y, w, h], i) => {
+      const c = Object.assign(document.createElement('canvas'), i < 2 ? { width: 48, height: 4 } : { width: 4, height: 48 });
+      const g = c.getContext('2d', { willReadFrequently: true })!;
       g.imageSmoothingQuality = 'high';
       g.drawImage(p, x, y, w, h, 0, 0, c.width, c.height);
+      return c;
     });
+  };
+  const strips = new WeakMap<Pic, HTMLCanvasElement[]>();
+  const cutEdges = (p: Pic) => {
+    const set = strips.get(p) ?? cut(p, picW(p), picH(p));
+    strips.set(p, set);
     return set;
+  };
+  /** The same edges as numbers: for each side 48 colours of red, green and blue. */
+  const toNumbers = (set: HTMLCanvasElement[]) => set.map((c, i) => {
+    const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+    const [along, across] = i < 2 ? [4, 192] : [16, 4];
+    return Float32Array.from({ length: 144 }, (_, n) => {
+      const at = Math.floor(n / 3) * along + (n % 3);
+      return (d[at + across] + d[at + across * 2]) / 2;
+    });
+  });
+  /** Gives two sides one colour at the corner that they share, as tools/render/feather.py does. */
+  const join = (e: Float32Array[]) => {
+    const corner = (a: number, i: number, b: number, j: number, c: number) => (e[a][i * 3 + c] + e[b][j * 3 + c]) / 2;
+    return e.map((side, i) => side.map((v, n) => {
+      const c = n % 3;
+      const k = (Math.floor(n / 3) + 0.5) / 48;
+      // Top: left and right corner. Bottom: the same. Left: upper and lower corner. Right: the same.
+      const [first, last] = i < 2
+        ? [corner(i, 0, 2, i * 47, c), corner(i, 47, 3, i * 47, c)]
+        : [corner(0, (i - 2) * 47, i, 0, c), corner(1, (i - 2) * 47, i, 47, c)];
+      return v + (first - side[c]) * (1 - k) + (last - side[141 + c]) * k;
+    }));
+  };
+  /** Browsers show a film a little lighter or darker than a picture. The difference for each side, in red, green and blue. */
+  let shift: number[][] | undefined;
+  const findShift = (video: HTMLVideoElement, still: Pic) => {
+    const seen = toNumbers(cut(video, video.videoWidth, video.videoHeight));
+    const meant = join(toNumbers(cutEdges(still)));
+    const off = seen.map((side, i) => [0, 1, 2].map((c) => side.reduce((sum, v, n) => (n % 3 === c ? sum + v - meant[i][n] : sum), 0) / 48));
+    // A large difference means that the browser did not give the picture yet.
+    if (off.flat().every((v) => Math.abs(v) < 5)) shift = off;
   };
   /** Draw a picture and carry its studio backdrop out to the edges of the canvas. */
   const paint = (p: Pic, r: Rect, alpha: number) => {
@@ -323,33 +362,41 @@ export function initStage(root: HTMLElement) {
     });
   };
   /**
-   * The backdrop on the four sides of the film, from the edges of the still pictures. The films end in the
-   * same colours at their edges (tools/render/feather.py), and each side fades out over the first part of the
-   * film, so no line shows. It has no detail, so one dot for 8 units of the film is enough.
+   * The backdrop on the four sides of the film: the colours of the film's own edges, carried outwards.
+   * Each side also reaches over the film and thins out there, dot by dot. A dot is there or not there:
+   * see-through colours are rounded, and that shows as a line. Fractions of a colour become a fine mix of
+   * two neighbouring colours for the same reason. The page prepares this before the film starts.
    */
+  /** Random values from 0 to 255 for 64 by 64 dots. */
+  const grain = Uint8Array.from({ length: 4096 }, () => Math.random() * 256);
+  let backsFor = '';
   const setBacks = () => {
-    const dot = 8;
-    const fade = 6;
+    // Size of a dot in units of the film. The other lengths are in dots.
+    const dot = 2;
+    const fade = 24;
     // Narrow at the left and the right: some machines stand 30 units from the edge of the film.
-    const thin = 3;
-    // How far the window reaches beyond the film, in dots, at any moment of the movement.
+    const thin = 12;
+    // How far the window reaches beyond the film at any moment of the movement.
     const most = (far: (r: Rect) => number) => Math.ceil(Math.max(0, ...path.map((r) => far(r) / r.s)) / dot);
     const top = most((r) => r.y);
     const bottom = most((r) => H - r.y - FH * r.s);
     const left = most((r) => r.x);
     const right = most((r) => W - r.x - FW * r.s);
+    const key = [top, bottom, left, right, !!closedPic, !!openPic, !!shift].join();
+    if (key === backsFor) return;
+    backsFor = key;
     const fw = FW / dot;
-    const fh = Math.ceil(FH / dot);
-    // For each side: the size of the picture, its place, and the length of the opaque part.
+    const fh = FH / dot;
+    // For each side: the size of the picture, its place, and how much of it lies beside the film.
     const sides = [
       { w: left + fw + right, h: top + fade, x: -left, y: -top, far: top },
-      { w: left + fw + right, h: bottom + fade, x: -left, y: FH / dot - fade, far: bottom },
+      { w: left + fw + right, h: bottom + fade, x: -left, y: fh - fade, far: bottom },
       { w: left + thin, h: fh, x: -left, y: 0, far: left },
       { w: right + thin, h: fh, x: fw - thin, y: 0, far: right },
     ];
     [closedPic ?? openPic, openPic ?? closedPic].forEach((p, n) => {
       if (!p) return;
-      const set = strips.get(p) ?? cutEdges(p);
+      const edges = join(toNumbers(cutEdges(p)).map((side, i) => side.map((v, k) => v + (shift?.[i][k % 3] ?? 0))));
       sides.forEach(({ w, h, x, y, far }, i) => {
         const c = backs[n][i];
         c.hidden = far === 0;
@@ -357,20 +404,36 @@ export function initStage(root: HTMLElement) {
         c.width = w;
         c.height = h;
         Object.assign(c.style, { left: `${x * dot}px`, top: `${y * dot}px`, width: `${w * dot}px`, height: `${h * dot}px` });
+        const flat = i < 2;
+        // Along the edge: the colour of each dot, in steps of 1/256.
+        const colour = Int32Array.from({ length: (flat ? w : h) * 3 }, (_, k) => {
+          const at = clamp(((Math.floor(k / 3) + 0.5 - (flat ? left : 0)) / (flat ? fw : fh)) * 48 - 0.5, 0, 47);
+          const j = Math.min(Math.floor(at), 46) * 3 + (k % 3);
+          return mix(edges[i][j], edges[i][j + 3], at - Math.floor(j / 3)) * 256;
+        });
+        // Across the edge: the share of dots that stay. All beside the film, then fewer and fewer over the film.
+        const wide = flat ? h : w;
+        const over = flat ? fade : thin;
+        const stay = Int32Array.from({ length: wide }, (_, j) => {
+          const deep = ((i % 2 ? wide - j : j + 1) - 0.5 - (wide - over)) / over;
+          return deep > 0 ? soft(1 - deep) * 256 : 256;
+        });
         const g = c.getContext('2d')!;
-        if (i < 2) {
-          if (left) g.drawImage(set[i], 0, 1, 1, 2, 0, 0, left, h);
-          if (right) g.drawImage(set[i], 47, 1, 1, 2, left + fw, 0, right, h);
-          g.drawImage(set[i], 0, 1, 48, 2, left, 0, fw, h);
-        } else g.drawImage(set[i], 1, 0, 2, 48, 0, 0, w, h);
-        // Fade out towards the film.
-        const [x0, y0, x1, y1] = [[0, far, 0, h], [0, fade, 0, 0], [far, 0, w, 0], [thin, 0, 0, 0]][i];
-        const soften = g.createLinearGradient(x0, y0, x1, y1);
-        soften.addColorStop(0, '#000');
-        soften.addColorStop(1, 'transparent');
-        g.globalCompositeOperation = 'destination-in';
-        g.fillStyle = soften;
-        g.fillRect(0, 0, w, h);
+        const pic = g.createImageData(w, h);
+        const dots = new Uint32Array(pic.data.buffer);
+        for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+          const v = ((py & 63) << 6) | (px & 63);
+          const share = stay[flat ? py : px];
+          if (grain[v] >= share) continue;
+          // At a corner only the left or the right side reaches inwards. Two sides on top of each other show as a light spot.
+          if (flat && share < 256 && (px < left + (left && thin) || px >= left + fw - (right && thin))) continue;
+          const k = (flat ? px : py) * 3;
+          const red = (colour[k] + grain[(v + 1031) & 4095]) >> 8;
+          const green = (colour[k + 1] + grain[(v + 2053) & 4095]) >> 8;
+          const blue = (colour[k + 2] + grain[(v + 3079) & 4095]) >> 8;
+          dots[py * w + px] = 0xff000000 | (blue << 16) | (green << 8) | red;
+        }
+        g.putImageData(pic, 0, 0);
       });
     });
   };
@@ -472,7 +535,11 @@ export function initStage(root: HTMLElement) {
     playing = f;
     const v = f.video;
     const rate = way === 'open' ? 1 : BACK;
-    if (!old) setBacks();
+    if (!old) {
+      const now = way === 'open' ? closedPic : openPic;
+      if (!shift && now) findShift(v, now);
+      setBacks();
+    }
     v.playbackRate = rate;
     v.currentTime = (way === 'open' ? t : 1 - t) * LONG;
     layer.classList.add('is-next');
