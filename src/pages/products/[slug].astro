@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { categories, type ProductCategory } from '../../data/products';
+import { guides } from '../../data/parts-guides';
 import { industries } from '../../data/industries';
 import { site } from '../../config/site';
 import { midSentence } from '../../utils/text';
@@ -17,6 +18,9 @@ interface Props {
 }
 const { category: c } = Astro.props;
 const usedIn = industries.filter((i) => i.supply.includes(c.slug));
+const checklists = Object.entries(guides).filter(([, guide]) =>
+  guide.lines.some((line) => line.category === c.slug)
+);
 const others = categories.filter((o) => o.slug !== c.slug);
 ---
 
@@ -43,12 +47,13 @@ const others = categories.filter((o) => o.slug !== c.slug);
     </div>
   </section>
 
-  <section id="parts" class="py-16 md:py-24">
+  <section id="parts" class="scroll-mt-8 py-16 md:py-24">
     <div class="wrap grid gap-12 lg:grid-cols-12">
       <div class="lg:col-span-8">
         <h2 class="t-h2 text-ink">Typical parts for quotation</h2>
-        <p class="mt-3 text-steel">This list shows common items. We source other parts in this family on request.</p>
-        <table class="mt-8 w-full text-left">
+        <p class="mt-3 text-steel">Choose a part below or attach a spreadsheet for several items. You can use your own list or download the CSV template on the quote form.</p>
+        <a class="link mt-3 inline-flex min-h-11 items-center" href="/request-a-quote/?category=mixed#quote-attachments">Upload a shutdown parts list</a>
+        <table class="mt-4 w-full text-left">
           <thead class="sr-only md:not-sr-only">
             <tr class="border-b-2 border-ink text-[0.875rem] text-steel">
               <th class="py-3 pr-6 font-[560]">Part</th>
@@ -63,7 +68,7 @@ const others = categories.filter((o) => o.slug !== c.slug);
                   <td class="font-[600] text-ink md:py-4 md:pr-6">{p.name}</td>
                   <td class="text-[0.95rem] text-steel md:py-4 md:pr-6">{p.note}</td>
                   <td class="pt-2 md:py-4 md:text-right">
-                    <a aria-label={`Request a quote for ${p.name}`} href={`/request-a-quote/?part=${encodeURIComponent(p.name)}&category=${c.slug}`} class="inline-flex items-center gap-1 text-[0.9rem] font-[600] whitespace-nowrap text-ink hover:underline">
+                    <a aria-label={`Request a quote for ${p.name}`} href={`/request-a-quote/?part=${encodeURIComponent(p.name)}&category=${c.slug}`} class="inline-flex min-h-11 items-center gap-1 text-[0.9rem] font-[600] whitespace-nowrap text-ink hover:underline">
                       Quote <Icon name="tabler:arrow-right" class="size-4" aria-hidden="true" />
                     </a>
                   </td>
@@ -72,6 +77,18 @@ const others = categories.filter((o) => o.slug !== c.slug);
             }
           </tbody>
         </table>
+        {checklists.length > 0 && (
+          <nav class="mt-8" aria-label="Parts checklists by application">
+            <h3 class="t-label">Parts checklists by application</h3>
+            <ul class="mt-3 flex flex-wrap gap-x-6">
+              {checklists.map(([slug, guide]) => (
+                <li>
+                  <a class="link inline-flex min-h-11 items-center" href={`/industries/${slug}/#parts-guide`}>{guide.context} checklist</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </div>
 
       <aside class="grid content-start gap-6 lg:col-span-4">
