@@ -1,0 +1,222 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import DataTable from '../../components/DataTable.astro';
+import Faq from '../../components/Faq.astro';
+import NumTable from '../../components/NumTable.astro';
+import { bearingRows } from '../../data/bearings';
+import { site } from '../../config/site';
+
+const examples = ['6205-2RS1/C3', '6308 ZZ C3', '22220 EK/C3', 'NU 2210 ECP', 'UCP205', '22318 E/VA405'];
+const faq = [
+  { q: 'What does C3 mean on a bearing?', a: 'More play between the balls and the rings than normal. The inner ring of an electric motor runs hot and grows, so the bearing needs that space. If the old bearing has C3, order C3 again.' },
+  { q: 'What is the difference between ZZ and 2RS?', a: 'ZZ is a metal shield on both sides. It holds the grease in and keeps coarse dirt out, but it is not tight. 2RS is a rubber seal on both sides. It keeps out dust and splashes, and it runs a little warmer.' },
+  { q: 'Are bearings from different makers interchangeable?', a: 'The main number gives the same bore, outside diameter and width at every maker, because the sizes follow ISO 15. The letters after it are different from maker to maker. Compare the seal, the clearance and the cage before you change.' },
+  { q: 'The number is worn off. What now?', a: 'Measure the bore, the outside diameter and the width, and use the size search on this page. Then look at the seal and the cage, and tell us the machine and the speed.' },
+];
+const schema = [{
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Bearing number decoder',
+  url: new URL('/guides/bearing-number-decoder/', site.url).href,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'AUD' },
+  description: 'Explains each part of a bearing number, gives the size, and finds the number from three measurements.',
+  provider: { '@id': `${site.url}/#organization` },
+}];
+const makers = [
+  ['Rubber seal on both sides', '2RS1, 2RSH', '2RSR, 2HRS', 'DDU', 'LLU', '2RS'],
+  ['Metal shield on both sides', '2Z', '2ZR, 2Z', 'ZZ', 'ZZ', 'ZZ'],
+  ['More play than normal', 'C3', 'C3', 'C3', 'C3', 'C3'],
+  ['Tapered bore, 1:12', 'K', 'K', 'K', 'K', 'K'],
+];
+const code = (n: number) => String(n).padStart(2, '0');
+const deep = bearingRows.map((r) => [code(r[0]), r[1], `${r[2]} x ${r[3]}`, `${r[4]} x ${r[5]}`, `${r[6]} x ${r[7]}`]);
+const sph = bearingRows.filter((r) => r[8]).map((r) => [code(r[0]), r[1], `${r[4]} x ${r[8]}`, r[9] ? `${r[6]} x ${r[9]}` : '–']);
+---
+
+<Base ogImage="/og/bearing-number-decoder.jpg"
+  title="Bearing Number Decoder and Size Chart"
+  description="Type a bearing number such as 6205-2RS1/C3 and see the type, bore, outside diameter, width, seal and clearance. Or enter three sizes and get the number."
+  keywords={['bearing number', 'bearing size chart', 'bearing sizes', '6205 bearing', 'C3 bearing meaning']}
+  schema={schema}
+>
+  <PageHero title="Bearing number decoder" lead="Type the number from the ring or the box. You see the size and what each letter means, so the new bearing matches the old one." crumbs={[{ label: 'Guides', href: '/guides/' }, { label: 'Bearing number decoder' }]}>
+    <form id="bd" class="mt-8 max-w-3xl">
+      <label for="bd-input" class="block text-[0.95rem] font-[600] text-ink">Bearing number</label>
+      <input id="bd-input" class="input mt-2 h-14 text-[1.25rem] font-[560]" value="6205-2RS1/C3" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+      <div class="mt-3 flex flex-wrap gap-x-1 gap-y-1 text-[0.95rem]">
+        <span class="mr-2 self-center text-graphite">Examples:</span>
+        {examples.map((e) => <button type="button" data-example={e} class="min-h-11 rounded-[var(--radius-btn)] border border-line bg-white px-3 text-ink hover:border-ink">{e}</button>)}
+      </div>
+    </form>
+  </PageHero>
+
+  <section class="py-12 md:py-16">
+    <div class="wrap grid items-start gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <h2 class="t-h2 text-ink">What it means</h2>
+        <p id="bd-sum" class="mt-3 text-graphite" aria-live="polite">Deep groove ball bearing, 25 x 52 x 15 mm.</p>
+        <dl id="bd-lines" class="rows mt-5"></dl>
+        <p id="bd-note" class="mt-4 text-[0.95rem] text-graphite" hidden></p>
+      </div>
+      <div class="lg:col-span-5 lg:pl-6">
+        <svg id="bd-svg" viewBox="0 0 420 380" class="mx-auto w-full max-w-[26rem]" role="img" aria-label="Section through the bearing, to scale">
+          <g data-rings fill="#dfe4e7" stroke="#0c1e2b" stroke-width="2" stroke-linejoin="round"></g>
+          <g data-roll fill="#fff" stroke="#0c1e2b" stroke-width="2"></g>
+          <path data-axis fill="none" stroke="#6d7b86" stroke-width="1.2" stroke-dasharray="12 5 2 5" />
+          <path data-dim fill="none" stroke="#1d6fa5" stroke-width="1.5" />
+          <g data-text font-size="17" font-weight="600" fill="#1d6fa5"></g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-line bg-fog-2 py-14 md:py-16">
+    <div class="wrap grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <h2 class="t-h2 text-ink">No number? Measure three sizes</h2>
+        <form id="bs" class="mt-5 grid grid-cols-3 gap-4">
+          <label class="field"><span>Bore, mm</span><input class="input tnum" type="number" name="d" min="8" max="160" step="0.1" value="40" inputmode="decimal" /></label>
+          <label class="field"><span>Outside, mm</span><input class="input tnum" type="number" name="D" min="15" max="340" step="0.1" value="80" inputmode="decimal" /></label>
+          <label class="field"><span>Width, mm</span><input class="input tnum" type="number" name="B" min="4" max="120" step="0.1" value="23" inputmode="decimal" /></label>
+        </form>
+        <p id="bs-out" class="mt-5 text-graphite" aria-live="polite">40 x 80 x 23 mm: 22208, 2208 or NU 2208.</p>
+        <p class="mt-3 text-[0.95rem] text-steel">The search covers metric bearings with a bore of 10 to 150 mm in the common series. Inch sizes are not in it.</p>
+      </div>
+      <div class="lg:col-span-7">
+        <h2 class="t-h2 text-ink">The same bearing at five makers</h2>
+        <DataTable head={['Meaning', 'SKF', 'FAG', 'NSK', 'NTN', 'Koyo']} rows={makers} />
+        <p class="mt-4 text-[0.95rem] text-steel">The names belong to their owners. We are an independent supplier.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-14 md:py-16">
+    <div class="wrap">
+      <h2 class="t-h2 text-ink">Bearing size chart</h2>
+      <p class="mt-3 max-w-[46rem] text-graphite">The last two digits give the bore. The digits before them give the outside diameter and the width. All sizes are in millimetres, outside diameter x width.</p>
+      <div class="mt-8 grid gap-x-14 gap-y-14 lg:grid-cols-2">
+        <div>
+          <h3 class="t-h3 text-ink">Deep groove ball bearings</h3>
+          <div class="mt-4"><NumTable head={['Code', 'Bore', '60..', '62..', '63..']} rows={deep} /></div>
+        </div>
+        <div>
+          <h3 class="t-h3 text-ink">Spherical roller bearings</h3>
+          <div class="mt-4"><NumTable head={['Code', 'Bore', '222..', '223..']} rows={sph} /></div>
+          <p class="mt-4 text-[0.95rem] text-graphite">Example: 22220 has a bore of 100 mm, an outside diameter of 180 mm and a width of 46 mm.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-line bg-fog-2 py-14 md:py-16">
+    <div class="wrap grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-7"><Faq items={faq} title="Common questions" /></div>
+      <div class="lg:col-span-4 lg:col-start-9">
+        <h2 class="t-h3 text-ink">Next steps</h2>
+        <ul class="linkrows mt-3 border-b border-line">
+          <li><a href="/products/bearings-drives/pillow-block-bearings/"><span class="row-name font-[600]">Pillow blocks and plummer blocks</span></a></li>
+          <li><a href="/products/bearings-drives/"><span class="row-name font-[600]">Bearings and drive parts</span></a></li>
+          <li><a href="/products/conveyor-parts/conveyor-rollers/"><span class="row-name font-[600]">Conveyor rollers: which five sizes to measure</span></a></li>
+          <li><a href="/products/fans-motors/"><span class="row-name font-[600]">Fans and motors</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title="Need this bearing?" text="Send the complete number, the quantity and the machine. We quote the same make, or an equivalent with every difference listed." />
+</Base>
+
+<script>
+  import { decodeBearing, findBearing, type BearingResult } from '../../data/bearings';
+  const input = document.getElementById('bd-input') as HTMLInputElement;
+  const lines = document.getElementById('bd-lines')!;
+  const sum = document.getElementById('bd-sum')!;
+  const note = document.getElementById('bd-note')!;
+  const svg = document.getElementById('bd-svg')!;
+  const el = (tag: string, cls: string, text = '') => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };
+  const NS = 'http://www.w3.org/2000/svg';
+  const shape = (tag: string, a: Record<string, string | number>, text?: string) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) n.setAttribute(k, String(v)); if (text) n.textContent = text; return n; };
+
+  /** Section through the bearing. Bore, outside and width are to scale; the rings and rollers are only a sketch. */
+  const draw = (r: BearingResult) => {
+    const s = r.size;
+    svg.toggleAttribute('hidden', !s?.D);
+    if (!s?.D) return;
+    const { d, D } = s;
+    const B = s.B ?? D * 0.24;
+    const k = Math.min(270 / D, 190 / B);
+    const [w, R, q] = [B * k, (D * k) / 2, (d * k) / 2];
+    const x = 190 - w / 2, cy = 190, h = R - q, t = h * 0.27;
+    const rings = svg.querySelector('[data-rings]')!;
+    const roll = svg.querySelector('[data-roll]')!;
+    const parts: SVGElement[] = [], rolls: SVGElement[] = [];
+    for (const m of [-1, 1]) {
+      const y = (v: number) => cy + m * v;
+      const rect = (a: number, b: number) => shape('rect', { x, width: w, y: Math.min(y(a), y(b)), height: Math.abs(a - b), rx: 2 });
+      parts.push(rect(R, R - t), rect(q + t, q));
+      const mid = (R + q) / 2, size = h - 2 * t;
+      if (/Spherical/.test(r.type!)) for (const e of [-1, 1]) rolls.push(shape('rect', { x: 190 + e * w * 0.235 - w * 0.19, y: y(mid) - size * 0.47, width: w * 0.38, height: size * 0.94, rx: size * 0.18, transform: `rotate(${e * m * -9} ${190 + e * w * 0.235} ${y(mid)})` }));
+      else if (/Cylindrical|Tapered/.test(r.type!)) rolls.push(shape('rect', { x: 190 - w * 0.33, y: y(mid) - size / 2, width: w * 0.66, height: size, rx: 2, transform: /Tapered/.test(r.type!) ? `rotate(${m * 11} 190 ${y(mid)})` : '' }));
+      else if (/Self/.test(r.type!)) for (const e of [-1, 1]) rolls.push(shape('circle', { cx: 190 + e * w * 0.22, cy: y(mid), r: Math.min(size * 0.5, w * 0.2) }));
+      else rolls.push(shape('circle', { cx: 190, cy: y(mid), r: Math.min(size / 2 + t * 0.35, w * 0.42) }));
+    }
+    rings.replaceChildren(...parts);
+    roll.replaceChildren(...rolls);
+    const [L, X] = [x - 34, x + w + 34];
+    svg.querySelector('[data-axis]')!.setAttribute('d', `M${x - 16} ${cy}H${x + w + 16}`);
+    const arrow = (px: number, a: number, b: number) => `M${px} ${a}V${b}M${px - 6} ${a}h12M${px - 6} ${b}h12`;
+    svg.querySelector('[data-dim]')!.setAttribute('d', `${arrow(X, cy - R, cy + R)}${arrow(L, cy - q, cy + q)}${s.B ? `M${x} ${cy + R + 22}H${x + w}M${x} ${cy + R + 16}v12M${x + w} ${cy + R + 16}v12` : ''}`);
+    svg.querySelector('[data-text]')!.replaceChildren(
+      shape('text', { x: X + 10, y: cy + 6 }, `${D}`), shape('text', { x: L - 10, y: cy + 6, 'text-anchor': 'end' }, `${d}`),
+      ...(s.B ? [shape('text', { x: 190, y: cy + R + 46, 'text-anchor': 'middle' }, `${s.B}`)] : []),
+    );
+    svg.setAttribute('viewBox', `0 ${cy - R - 14} 420 ${2 * R + 14 + 62}`);
+    svg.setAttribute('aria-label', `Section through the bearing: bore ${d} mm, outside ${D} mm${s.B ? `, width ${s.B} mm` : ''}`);
+  };
+
+  const run = () => {
+    const r = decodeBearing(input.value);
+    lines.replaceChildren(...r.lines.map((l) => {
+      const row = document.createElement('div');
+      const dt = document.createElement('dt');
+      dt.append(el('span', 'block text-[1.5rem] leading-tight', l.code));
+      const dd = document.createElement('dd');
+      dd.append(el('span', 'block font-[600] text-ink', l.name), el('span', 'block', l.text));
+      row.append(dt, dd);
+      return row;
+    }));
+    const s = r.size;
+    sum.textContent = r.type
+      ? `${r.type}${s ? `, ${s.D && s.B ? `${s.d} x ${s.D} x ${s.B} mm` : s.D ? `${s.d} mm bore, ${s.D} mm outside` : `${s.d} mm bore`}` : ''}.`
+      : input.value.trim() ? 'We do not know this number. Send it to us with a photo of the bearing.' : 'Type the number from the bearing.';
+    const text = [r.type && r.unknown.length ? `Not recognised: ${r.unknown.join(', ')}. It can be a grease or factory code, so copy it into your order.` : '', ...r.advice].filter(Boolean).join(' ');
+    note.hidden = !text;
+    note.textContent = text;
+    draw(r);
+  };
+  input.addEventListener('input', run);
+  document.getElementById('bd')!.addEventListener('submit', (e) => e.preventDefault());
+  document.querySelectorAll<HTMLButtonElement>('[data-example]').forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.example!; run(); }));
+  const from = new URLSearchParams(location.search).get('n');
+  if (from) input.value = from.slice(0, 60);
+  run();
+
+  const bs = document.getElementById('bs') as HTMLFormElement;
+  const out = document.getElementById('bs-out')!;
+  const find = () => {
+    const v = (n: string) => Number((bs.elements.namedItem(n) as HTMLInputElement).value);
+    const [d, D, B] = [v('d'), v('D'), v('B')];
+    if (!(d > 0 && D > 0 && B > 0)) { out.textContent = 'Enter all three sizes.'; return; }
+    const hit = findBearing(d, D, B);
+    const list = (a: string[]) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} or ${a.at(-1)}` : a[0]);
+    out.textContent = hit.length ? hit.map((x) => `${x.size.d} x ${x.size.D} x ${x.size.B} mm: ${list(x.numbers)}.`).join(' ') : `${d} x ${D} x ${B} mm: not in the common series. Send us the three sizes and a photo, and we look for it.`;
+  };
+  bs.addEventListener('input', find);
+  bs.addEventListener('submit', (e) => e.preventDefault());
+  find();
+</script>

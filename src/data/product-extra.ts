@@ -8,6 +8,127 @@ export interface ProductExtra {
 }
 
 export const extra: Record<string, ProductExtra> = {
+  'conveyor-parts': {
+    look: [
+      { name: 'Roller', text: 'Diameter and face length of the shell, without the shaft.' },
+      { name: 'Shaft end', text: 'Shaft diameter and the distance across the flats.' },
+      { name: 'Trough angle', text: 'Angle of the side rollers. 35 degrees is common.' },
+      { name: 'Frame feet', text: 'Distance between the bolt holes, and the hole size.' },
+      { name: 'Belt edge', text: 'Width and thickness. The plies show at a cut edge.' },
+    ],
+    faq: [
+      { q: 'How do I measure a conveyor roller?', a: 'Measure five things: the shell diameter, the face length, the total shaft length, the shaft diameter and the distance across the flats at the shaft end. Most rollers can be matched with these numbers.' },
+      { q: 'Can you quote rollers for an underground coal mine?', a: 'Yes, but tell us that it is for underground coal. Belts and accessories there need fire-resistant, antistatic material, and the mine asks for the test reports. We quote only parts that come with those reports.' },
+      { q: 'Do I need the maker of the old roller?', a: 'It helps, but the dimensions decide. Rollers from different makers fit the same frame if the shaft, the length and the diameter are the same.' },
+    ],
+  },
+  'crusher-screen-earthmoving-parts': {
+    look: [
+      { name: 'Bucket tooth', text: 'The number cast on the tooth shows the system and the size.' },
+      { name: 'Pin and retainer', text: 'Order them with the teeth, because they wear too.' },
+      { name: 'Track roller', text: 'Single or double flange, and the distance between the bolt holes.' },
+      { name: 'Screen panel', text: 'Panel size, thickness, aperture and fixing type.' },
+    ],
+    faq: [
+      { q: 'Are these original or replacement parts?', a: 'We can quote both. The quote names the maker of each part. If it is not the original maker, the quote says so.' },
+      { q: 'How do I choose between manganese steel and chrome iron liners?', a: 'Manganese steel gets harder under impact, so it suits jaw and cone crushers with hard, large feed. High-chrome iron is hard from the start but can crack under heavy impact, so it is used where the wear is mostly sliding. Ask your crusher specialist before you change the material.' },
+      { q: 'What do you need to quote screen panels?', a: 'The panel size, the thickness, the size and shape of the aperture, the fixing type and a photo of the underside. Tell us the deck and the position if the screen uses more than one aperture.' },
+    ],
+  },
+  'bearings-drives': {
+    look: [
+      { name: 'Bearing number', text: 'On the side face of the ring. Copy every letter and digit.' },
+      { name: 'Housing', text: 'The type number is cast on the cap or on the base.' },
+      { name: 'Shaft', text: 'Diameter at the bearing and at the coupling, and the key size.' },
+      { name: 'Coupling', text: 'Type, outside diameter and the bores of both halves.' },
+    ],
+    faq: [
+      { q: 'What does C3 mean on a bearing?', a: 'It is the internal clearance, one step larger than normal. It is common where the inner ring gets warmer than the outer ring, for example in electric motors. Do not change it without a reason.' },
+      { q: 'Can I use another brand with the same number?', a: 'The main dimensions are standard, so the bearing fits. The load rating, the cage, the seals and the clearance can differ. We show the differences in the quote.' },
+      { q: 'How do I know that a bearing is genuine?', a: 'Copies of well-known brands are a real problem. Ask where the bearing comes from. Several makers have an app that checks the code on the box. Our quote names the source of every bearing.' },
+    ],
+  },
+  'hydraulics-pneumatics': {
+    look: [
+      { name: 'Cylinder plate', text: 'Bore, rod, stroke and maximum pressure.' },
+      { name: 'Rod', text: 'Rod diameter, and any damage to the chrome.' },
+      { name: 'Ports', text: 'Thread or flange size, and where they sit.' },
+      { name: 'Pin eyes', text: 'Pin size, width, and the distance between centres when closed.' },
+      { name: 'Hose', text: 'The text on the cover: type, inside diameter and pressure.' },
+    ],
+    faq: [
+      { q: 'How do I measure a cylinder that has no plate?', a: 'Measure the outside of the barrel, the rod, the pin sizes and the distance between the pin centres, closed and open. The difference between open and closed is the stroke. The bore is inside, so give the wall thickness of the barrel if you can.' },
+      { q: 'What does the text on a hydraulic hose mean?', a: 'It gives the maker, the type or standard, the inside diameter, the working pressure and the date of manufacture. A clear photo of that line is the fastest way to the right hose.' },
+      { q: 'Can hoses come with a test certificate?', a: 'Yes. Ask for it in the request, and give the tag text that you want on each hose.' },
+    ],
+  },
+  pumps: {
+    look: [
+      { name: 'Nameplate', text: 'Model, serial number, flow, head and impeller diameter.' },
+      { name: 'Flanges', text: 'Size, pressure class and drilling of the inlet and the outlet.' },
+      { name: 'Seal area', text: 'Seal type, shaft size and flush plan.' },
+      { name: 'Coupling', text: 'Type, and the gap between the shaft ends.' },
+      { name: 'Motor', text: 'Output, speed, frame size and Ex marking.' },
+    ],
+    faq: [
+      { q: 'Can you supply slurry pump parts that fit another maker’s pump?', a: 'Yes. Replacement liners and impellers exist for many slurry pumps. The quote names the maker and the material, and shows any difference from the original part.' },
+      { q: 'What do you need for a mechanical seal?', a: 'The shaft diameter, the seal type, the liquid, the temperature and the pressure. A photo of the old seal and any number on it help. If the pump has a flush plan, for example Plan 11, send that too.' },
+      { q: 'Should I repair the pump or replace it?', a: 'Compare the price and the lead time of the parts with those of a complete pump. We can quote both, so that you see them side by side.' },
+    ],
+  },
+  'valves-flanges-gaskets': {
+    look: [
+      { name: 'Valve plate', text: 'Size, pressure class, body material and trim.' },
+      { name: 'End flange', text: 'Number of holes, hole size and bolt circle.' },
+      { name: 'Operator', text: 'Handwheel, gear or actuator, and rising or fixed stem.' },
+      { name: 'Gasket', text: 'The colour of the outer ring shows the metal of the winding.' },
+      { name: 'Stud bolts', text: 'Diameter, length and the grade stamped on the end.' },
+    ],
+    faq: [
+      { q: 'Table E or Class 150: which flange do I have?', a: 'Count the holes and measure the bolt circle. Many Australian water and low-pressure lines use AS 2129 Table D or Table E, or AS 4087. Oil and gas lines usually use ASME Class 150 and higher. Most sizes do not bolt to each other, so send the measurements if you are not sure.' },
+      { q: 'Can I get a 3.1 certificate after delivery?', a: 'Often not. The certificate belongs to the heat or batch of the material, so ask for it in the request. We then list it in the quote.' },
+      { q: 'Can I use a spiral wound gasket again?', a: 'No. The winding is compressed when the joint is tightened, so it does not seal the same way a second time. Order new gaskets together with the stud bolts.' },
+    ],
+  },
+  'electrical-ex-equipment': {
+    look: [
+      { name: 'Ex marking', text: 'The complete line, for example Ex eb IIC T6 Gb.' },
+      { name: 'Enclosure', text: 'Width, height, depth and material.' },
+      { name: 'Cable glands', text: 'Thread size, cable diameter and armour.' },
+      { name: 'Earth studs', text: 'Number and size, inside and outside.' },
+    ],
+    faq: [
+      { q: 'Can I drill another hole in an Ex junction box?', a: 'Only if the certificate allows it, and then the work needs a competent person. The certificate limits the number, the size and the position of the entries. Tell us the entries that you need and we quote a box that is made with them.' },
+      { q: 'Is an ATEX certificate enough in Australia?', a: 'Usually not on its own. Australian sites normally ask for an IECEx certificate. ATEX equipment without one needs a conformity assessment first. Our guide on IECEx and ATEX explains the difference.' },
+      { q: 'Can you find a discontinued PLC module?', a: 'We can search for it. Send the full catalogue number and the series or revision letter. The quote says if the module is new, unused surplus or repaired, and what warranty it has.' },
+    ],
+  },
+  'process-instruments': {
+    look: [
+      { name: 'Tag plate', text: 'Model code, range, output and Ex marking.' },
+      { name: 'Display', text: 'Units, and any error code.' },
+      { name: 'Cable entry', text: 'Thread size, for example M20 x 1.5 or 1/2 in NPT.' },
+      { name: 'Process connection', text: 'Thread, flange or manifold type.' },
+    ],
+    faq: [
+      { q: 'Can an instrument come with a calibration certificate?', a: 'Yes. Ask for it in the request. Say if your site needs a NATA-endorsed report, because that changes the price and the lead time.' },
+      { q: 'Can I replace a transmitter with another maker’s model?', a: 'Often, yes. The range, the output, the connection and the certificate must match, and the control system can need a new device file. Your instrument engineer approves the change.' },
+      { q: 'How long do gas detector sensors last?', a: 'It depends on the type. Many electrochemical sensors last two to three years. Infrared sensors usually last longer. The maker gives the date on the label, so check it before you order stock.' },
+    ],
+  },
+  'data-centre-equipment': {
+    look: [
+      { name: 'Rack PDU', text: 'Input plug, phases, current and number of outlets.' },
+      { name: 'UPS module', text: 'Model, rating and battery block code.' },
+      { name: 'Empty rack units', text: 'Count them, so that each one gets a blanking panel.' },
+      { name: 'Rack door', text: 'Rack maker, height in units, width and depth.' },
+    ],
+    faq: [
+      { q: 'When should UPS batteries be replaced?', a: 'Sealed lead-acid batteries are sold with a design life, often 5 or 10 years at 20 to 25 °C. In a warm room they fail earlier. Let the test results and the maker’s advice decide, and replace complete strings.' },
+      { q: 'Do blanking panels really matter?', a: 'Yes. Without them, hot air goes back through the empty spaces to the front of the rack. The servers then take in warm air and the cooling units work harder.' },
+      { q: 'Can you deliver inside a delivery window?', a: 'Tell us the access rules, the window and the contact name. The quote then shows the freight option that fits.' },
+    ],
+  },
   compressors: {
     look: [
       { name: 'Nameplate', text: 'Model with every suffix, serial number, refrigerant and voltage.' },

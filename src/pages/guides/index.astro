@@ -4,13 +4,9 @@ import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { topics } from '../../data/topics';
+import { tools } from '../../data/tools';
 
 const posts = (await getCollection('insights')).sort((a, b) => +b.data.date - +a.data.date);
-const tools = [
-  { href: '/guides/ex-marking-decoder/', name: 'Ex marking decoder', text: 'Type a marking and see what each part means.' },
-  { href: '/products/heaters-electrical/electric-duct-heaters/', name: 'Duct heater calculator', text: 'Airflow and temperature rise in, kilowatts out.' },
-  { href: '/equipment/cabinet-air-conditioners/', name: 'Cabinet cooling calculator', text: 'How many watts of cooling a control panel needs.' },
-];
 const reference = [
   { href: '/guides/hazardous-area-zones/', name: 'Hazardous area zones, gas groups and temperature classes', text: 'The three questions behind every Ex label, and what goes in the dossier.' },
   { href: '/guides/iecex-or-atex-australia/', name: 'IECEx or ATEX: which certificate do you need in Australia?', text: 'What is accepted directly, and how to check a certificate.' },
@@ -18,8 +14,8 @@ const reference = [
 ];
 ---
 
-<Base ogImage="/og/guides.jpg" title="Guides and tools for HVAC parts" description="Free guides and calculators for industrial HVAC: Ex markings, hazardous area zones, TX valves, damper actuators, duct heaters and shutdown planning." keywords={['HVAC parts guides', 'hazardous area guide', 'duct heater calculator']}>
-  <PageHero title="Guides and tools" lead="Short, practical help for people who buy, plan and maintain industrial HVAC. Free to use." crumbs={[{ label: 'Guides' }]} />
+<Base ogImage="/og/guides.jpg" title="Guides and Tools for Plant Maintenance" description="Free tools for industrial plant: find a flange, a thread or a bearing from its size or number, read an Ex marking, and plan spares for a shutdown." keywords={['flange table', 'thread chart', 'bearing number decoder', 'Ex marking decoder']}>
+  <PageHero title="Guides and tools" lead="Short, practical help for people who buy, plan and maintain industrial plant. Free to use." crumbs={[{ label: 'Guides' }]} />
 
   <section class="py-14 md:py-20">
     <div class="wrap grid gap-14 lg:grid-cols-12">

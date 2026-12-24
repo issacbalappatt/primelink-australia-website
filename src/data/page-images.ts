@@ -3,38 +3,40 @@ export interface PageImage {
   image: string;
   alt: string;
 }
-const damper: PageImage = { image: 'parts/dampers-airflow', alt: 'Galvanised damper with airfoil blades and an electric actuator' };
-const actuator: PageImage = { image: 'parts/damper-actuators', alt: 'Electric actuator fitted to the side of a galvanised damper' };
-const filters: PageImage = { image: 'parts/filters-air-quality', alt: 'Bank of four pleated panel filters in a steel frame' };
-const coil: PageImage = { image: 'parts/coils-heat-exchangers', alt: 'Finned coil with copper headers and a drain tray' };
-const fan: PageImage = { image: 'parts/fans-motors', alt: 'Centrifugal fan with a foot-mounted electric motor on a steel base' };
 const compressor: PageImage = { image: 'parts/compressors', alt: 'Semi-hermetic refrigeration compressor with copper suction and discharge lines' };
-const controls: PageImage = { image: 'parts/controls-instrumentation', alt: 'Open HVAC control panel with a controller, circuit breakers and contactors' };
-const line: PageImage = { image: 'parts/refrigeration-components', alt: 'Refrigerant line with filter drier, sight glass, solenoid valve and expansion valve' };
 const heater: PageImage = { image: 'parts/heaters-electrical', alt: 'Electric duct heater with tubular elements and a bolted terminal box' };
 const exbox: PageImage = { image: 'scenes/exbox', alt: 'Bolted flameproof terminal box with a rating plate and a warning label' };
 const unit: PageImage = { image: 'scenes/unit', alt: 'Packaged HVAC unit of the type used for switchrooms and control rooms' };
+const conveyor: PageImage = { image: 'parts/conveyor-parts', alt: 'Conveyor idler frames with trough rollers under a cut piece of belt' };
+const wear: PageImage = { image: 'parts/crusher-screen-earthmoving-parts', alt: 'Bucket tooth on its adapter, a track roller and a polyurethane screen panel' };
+const bearing: PageImage = { image: 'parts/bearings-drives', alt: 'Spherical roller bearing in front of a split housing with a shaft' };
+const hydraulic: PageImage = { image: 'parts/hydraulics-pneumatics', alt: 'Hydraulic cylinder with a chrome rod and two hoses' };
+const pump: PageImage = { image: 'parts/pumps', alt: 'Horizontal pump with a mechanical seal, a coupling guard and a motor on a steel base' };
+const valve: PageImage = { image: 'parts/valves-flanges-gaskets', alt: 'Gate valve with a handwheel, next to a flange, a gasket and stud bolts' };
+const junction: PageImage = { image: 'parts/electrical-ex-equipment', alt: 'Stainless steel Ex junction box with cable glands on a channel stand' };
+const transmitter: PageImage = { image: 'parts/process-instruments', alt: 'Pressure transmitter with a display on a valve manifold' };
+const rack: PageImage = { image: 'parts/data-centre-equipment', alt: 'Server rack with its mesh door open, with switches, a UPS and a power strip' };
 
 export const pageImages: Record<string, PageImage> = {
   // Industries
-  'offshore-platforms': damper,
-  'fpso-marine': fan,
+  'offshore-platforms': valve,
+  'fpso-marine': hydraulic,
   'lng-gas-processing': unit,
-  'refining-petrochemical': actuator,
-  'mining-minerals': filters,
-  'power-utilities': controls,
+  'refining-petrochemical': transmitter,
+  'mining-minerals': conveyor,
+  'power-utilities': junction,
   'hydrogen-renewables': exbox,
   'chemical-pharmaceutical': heater,
   'defence-dangerous-goods': exbox,
-  'telecommunications-data-centres': compressor,
-  'water-wastewater': coil,
-  'commercial-industrial': line,
+  'data-centres': rack,
+  'water-wastewater': pump,
+  'commercial-industrial': bearing,
   // Services
-  'global-sourcing': fan,
+  'global-sourcing': hydraulic,
   'obsolete-parts': compressor,
   'hazardous-area-supply': exbox,
   'testing-and-certification': heater,
-  'shutdown-support': filters,
-  'spares-programmes': controls,
+  'shutdown-support': wear,
+  'spares-programmes': bearing,
   'logistics-export': unit,
 };

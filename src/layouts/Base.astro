@@ -41,7 +41,7 @@ const orgLd = {
   address: { '@type': 'PostalAddress', addressLocality: site.contact.locality, addressRegion: site.contact.region, postalCode: site.contact.postcode, addressCountry: 'AU' },
   areaServed: [{ '@type': 'Country', name: 'Australia' }, 'Worldwide'],
   contactPoint: { '@type': 'ContactPoint', email: site.contact.salesEmail, ...(site.contact.phone ? { telephone: site.contact.phone } : {}), contactType: 'sales', areaServed: 'AU', availableLanguage: 'English' },
-  knowsAbout: ['HVAC spare parts', 'Refrigeration compressors', 'Hazardous area equipment', 'IECEx certification', 'AS/NZS 60079', 'Mine switchroom cooling'],
+  knowsAbout: ['Industrial spare parts', 'Mining equipment parts', 'Conveyor parts', 'Pumps and valves', 'Data centre cooling and power', 'HVAC spare parts', 'Hazardous area equipment', 'IECEx certification', 'AS/NZS 60079'],
   ...(site.contact.linkedin ? { sameAs: [site.contact.linkedin] } : {}),
 };
 const siteLd = {

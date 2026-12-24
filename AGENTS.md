@@ -8,6 +8,14 @@ Read this before you change a page, a style or the copy. The rules are for peopl
 2. A sceptical engineer finds something to check, not something to believe.
 3. Google and AI assistants can read every page, and every page answers one real question.
 
+## What we sell
+
+Spare parts and equipment for mines, oil and gas plants, data centres and industry. There are four ranges, in `src/data/products.ts`: mining and mechanical; oil, gas and process; data centres; HVAC and refrigeration. HVAC is one range, not the whole business. When you add a page or an article, take the ranges in turn, and start with the one that has the fewest pages.
+
+A free tool (flanges, threads, bearings, IP ratings, critical spares) has its numbers or its formula in its own file in `src/data/`, its page in `src/pages/guides/` and its tests in `tests/tools.test.mjs`. Every number that a visitor sees must be easy to check by hand. List every tool in `src/data/tools.ts`: the home page, the guides page, the part families and `llms.txt` read that list.
+
+A page for one part type goes into `src/data/topics.ts`. It needs tables or steps that an engineer can check, and every number must be right. If you are not sure of a value, a code or a standard, look it up or leave it out.
+
 ## Copy
 
 - Plain words, active verbs, sentence case. One idea in a sentence. Australian English.
@@ -31,6 +39,7 @@ Read this before you change a page, a style or the copy. The rules are for peopl
 
 - All product images are computer models, made with the tools in `tools/render/`. The footer says so. Keep that line.
 - When the business has real photos of parts, orders and people, use them. Real photos are worth more than any render.
+- `Stage` is the large scene on the home page (ten machines) and on `/products/hvac-refrigeration/` (one unit that opens). Its text is in `src/data/lineup.ts` and `src/data/unit.ts`. The positions in the two `*-points.json` files come from the 3D models: do not type them by hand.
 - `ShotHero` is the page header with an image. Its background colours come from `src/data/backdrops.json`.
 
 ## Search

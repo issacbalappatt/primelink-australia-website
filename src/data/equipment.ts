@@ -1,3 +1,15 @@
+/** Machines and plant that we quote parts for, over all ranges. */
+export const plant = [
+  { name: 'Conveyors', text: 'Fixed, mobile and shiploading conveyors in mines, ports, quarries and grain terminals.' },
+  { name: 'Crushers and screens', text: 'Jaw, cone and impact crushers, vibrating screens and feeders.' },
+  { name: 'Earthmoving machines', text: 'Excavators, loaders, dozers, graders and haul trucks, including cab air conditioning.' },
+  { name: 'Pumps and pipework', text: 'Slurry, process, water and dosing pumps, with their valves, flanges and gaskets.' },
+  { name: 'Hydraulic and air systems', text: 'Power packs, cylinders, hoses, air compressors and dryers.' },
+  { name: 'Motors, drives and switchrooms', text: 'Motors, gearboxes, starters, drives, breakers and control panels, for safe areas and Ex zones.' },
+  { name: 'Data halls and telecom rooms', text: 'CRAC units, UPS systems, racks, power distribution and leak detection.' },
+  { name: 'Air conditioning and refrigeration', text: 'Packaged units, chillers, split systems, cabinet coolers and cold rooms.' },
+];
+
 /** HVAC equipment types we supply spare parts for. */
 export const equipment = [
   {

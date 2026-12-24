@@ -1,0 +1,116 @@
+---
+import Base from '../../layouts/Base.astro';
+import Stage from '../../components/Stage.astro';
+import DataTable from '../../components/DataTable.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { unitGroups, unitPoints, unitOutline, closedSizes } from '../../data/unit';
+import { inRange } from '../../data/products';
+import { equipment } from '../../data/equipment';
+import { topics } from '../../data/topics';
+import { site } from '../../config/site';
+
+const families = inRange('hvac');
+const title = 'HVAC spare parts for Australia’s mines, gas plants and industry';
+const description = 'HVAC and refrigeration spare parts for Australian mines, gas plants and industry. Compressors, coils, fans, valves and Ex parts. Send a part number or a photo.';
+
+const faults = [
+  ['The room is warm but the unit runs', 'Filters, condenser coil, condenser fan motor', 'Filter sizes, unit model, fan motor nameplate'],
+  ['The compressor does not start', 'Contactor, overload, motor protection module, controls', 'Compressor model, coil voltage, any fault code'],
+  ['The unit trips on high pressure', 'Dirty condenser coil, condenser fan motor, pressure switch', 'Unit model, refrigerant, switch setting'],
+  ['The air flow is weak', 'Filters, fan belts, supply fan motor, damper actuator', 'Belt code, motor nameplate, damper tag'],
+  ['Ice on the coil or the suction line', 'Filters, supply fan, TX valve, filter drier', 'Valve code, refrigerant, cooling capacity'],
+  ['A pressurised room loses its pressure', 'Pressurisation fan, filters, damper actuator, pressure sensor', 'Fan and motor labels, sensor range, Ex marking'],
+];
+const equipmentPages = topics.filter((t) => t.parent === 'equipment');
+const parts = topics.filter((t) => families.some((f) => f.slug === t.parent));
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: 'HVAC and refrigeration spare parts',
+    serviceType: 'Supply of HVAC and refrigeration spare parts',
+    description,
+    url: new URL('/products/hvac-refrigeration/', site.url).href,
+    image: new URL('/img/unit/open-2880.webp', site.url).href,
+    provider: { '@id': `${site.url}/#organization` },
+    areaServed: { '@type': 'Country', name: 'Australia' },
+    hasOfferCatalog: { '@type': 'OfferCatalog', name: 'HVAC and refrigeration spare parts', itemListElement: families.map((f) => ({ '@type': 'OfferCatalog', name: f.name, url: new URL(`/products/${f.slug}/`, site.url).href })) },
+  },
+];
+---
+
+<Base title="HVAC Spare Parts Australia: Mining, Gas and Industry" description={description} keywords={['HVAC spare parts Australia', 'mining HVAC parts', 'hazardous area HVAC parts', 'refrigeration spare parts']} ogImage="/og/hvac-refrigeration.jpg" schema={schema}>
+  <Fragment slot="head">
+    <link rel="preload" as="image" type="image/avif" imagesrcset="/img/unit/closed-1600.avif 1600w, /img/unit/closed-2880.avif 2880w" imagesizes={closedSizes(unitOutline)} fetchpriority="high" />
+  </Fragment>
+
+  <Stage
+    dir="/img/unit"
+    crumbs={[{ label: 'Products', href: '/products/' }, { label: 'HVAC and refrigeration' }]}
+    title={title}
+    lead="From the compressor to the last filter clip. Send a part number or a photo of the nameplate, and we quote the part with its documents."
+    note="For packaged units, split systems, chillers, CRAC units and cold rooms, in safe areas and in Ex zones."
+    heading="Select the part you need"
+    sub="See what we supply and what to send us."
+    caption="3D model of a typical packaged unit, not one maker’s product."
+    closedAlt="Packaged HVAC unit with condenser coil, stainless control panel, access door and air intake hood"
+    openAlt="The same HVAC unit opened to show dampers, filters, coils, heater, fans, compressor, valves and control panel"
+    groups={unitGroups}
+    points={unitPoints}
+    outline={unitOutline}
+    floor="#cfd1d3"
+  />
+
+  <section id="families" class="py-14 md:py-20">
+    <div class="wrap grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <h2 class="t-h2 text-ink">HVAC part families</h2>
+        <p class="mt-4 text-graphite">Each page has the parts list, the details to send and the standards that often apply.</p>
+      </div>
+      <ul class="linkrows border-b border-line lg:col-span-7 lg:col-start-6">
+        {families.map((f) => <li><a href={`/products/${f.slug}/`}><span class="row-name font-[600]">{f.name}</span><span class="mt-0.5 block text-[0.95rem] text-graphite">{f.short}</span></a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="border-y border-line bg-fog-2 py-14 md:py-20">
+    <div class="wrap">
+      <div class="grid gap-6 lg:grid-cols-12">
+        <h2 class="t-h2 text-ink lg:col-span-5">From the fault to the part</h2>
+        <p class="text-graphite lg:col-span-6 lg:col-start-7">A technician has to find the cause on site. These are the parts to look at first, and the details that let us quote them.</p>
+      </div>
+      <div class="mt-8"><DataTable head={['What you see', 'Parts to check first', 'What to send us']} rows={faults} /></div>
+      <p class="t-small mt-4 max-w-[46rem] text-steel">In Australia, work on a circuit with fluorocarbon refrigerant needs a refrigerant handling licence (ARCtick). Work on the electrical supply needs a licensed electrician.</p>
+    </div>
+  </section>
+
+  <section class="py-14 md:py-20">
+    <div class="wrap grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <h2 class="t-h2 text-ink">Equipment we quote HVAC parts for</h2>
+        <dl class="rows mt-6">
+          {equipment.map((e) => <div><dt>{e.name}</dt><dd>{e.text}</dd></div>)}
+        </dl>
+      </div>
+      <div class="grid content-start gap-10 lg:col-span-4 lg:col-start-9">
+        <div>
+          <h2 class="t-h3 text-ink">More detail on</h2>
+          <ul class="linkrows mt-3 border-b border-line">
+            {[...equipmentPages.map((t) => [t.name, `/equipment/${t.slug}/`]), ...parts.map((t) => [t.name, `/products/${t.parent}/${t.slug}/`])].map(([name, href]) => <li><a href={href}><span class="row-name font-[600]">{name}</span></a></li>)}
+          </ul>
+        </div>
+        <div>
+          <h2 class="t-h3 text-ink">Checklists by site</h2>
+          <ul class="linkrows mt-3 border-b border-line">
+            <li><a href="/industries/mining-minerals/#parts-guide"><span class="row-name font-[600]">Mine switchroom cooling</span></a></li>
+            <li><a href="/industries/lng-gas-processing/#parts-guide"><span class="row-name font-[600]">Analyser shelter HVAC</span></a></li>
+            <li><a href="/industries/offshore-platforms/#parts-guide"><span class="row-name font-[600]">Offshore platform ventilation</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title="Need an HVAC part?" />
+</Base>

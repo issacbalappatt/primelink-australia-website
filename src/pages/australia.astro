@@ -22,16 +22,16 @@ const faq = [
 const schema = [{
   '@context': 'https://schema.org',
   '@type': 'Service',
-  name: 'HVAC spare parts delivered to site in Australia',
-  serviceType: 'Supply and delivery of HVAC and refrigeration spare parts',
+  name: 'Industrial spare parts delivered to site in Australia',
+  serviceType: 'Supply and delivery of industrial spare parts',
   provider: { '@id': `${site.url}/#organization` },
   url: new URL('/australia/', site.url).href,
   areaServed: states.map((s) => ({ '@type': 'State', name: s.name })),
 }];
 ---
 
-<Base title="HVAC Parts Delivered Across Australia, by State" description="HVAC and refrigeration parts delivered to mines, LNG plants, data centres and industry in WA, QLD, NSW, VIC, SA, NT, TAS and ACT. See how to plan delivery for each state." keywords={['HVAC parts Perth', 'air conditioning parts Perth', 'HVAC parts Pilbara', 'HVAC parts Mackay', 'HVAC suppliers Australia']} schema={schema}>
-  <PageHero title="HVAC parts delivered across Australia" lead="We deliver to site, camp, depot or supply base in every state and territory. Each quote shows the freight to that point." crumbs={[{ label: 'Delivery in Australia' }]} />
+<Base title="Spare Parts Delivered Across Australia, by State" description="Spare parts and equipment delivered to mines, LNG plants, data centres and industry in WA, QLD, NSW, VIC, SA, NT, TAS and ACT. See how to plan delivery for each state." keywords={['HVAC parts Perth', 'air conditioning parts Perth', 'HVAC parts Pilbara', 'HVAC parts Mackay', 'HVAC suppliers Australia']} schema={schema}>
+  <PageHero title="Spare parts delivered across Australia" lead="We deliver to site, camp, depot or supply base in every state and territory. Each quote shows the freight to that point." crumbs={[{ label: 'Delivery in Australia' }]} />
 
   <section class="py-14 md:py-20">
     <div class="wrap grid gap-12 lg:grid-cols-12">
@@ -77,7 +77,7 @@ const schema = [{
       <div class="lg:col-span-4 lg:col-start-9">
         <h2 class="t-h3 text-ink">Related pages</h2>
         <ul class="linkrows mt-3 border-b border-line">
-          <li><a href="/industries/mining-minerals/"><span class="row-name font-[600]">Mining HVAC spares</span></a></li>
+          <li><a href="/industries/mining-minerals/"><span class="row-name font-[600]">Parts for mines</span></a></li>
           <li><a href="/industries/lng-gas-processing/"><span class="row-name font-[600]">LNG plant spares</span></a></li>
           <li><a href="/services/shutdown-support/"><span class="row-name font-[600]">Shutdown spares</span></a></li>
           <li><a href="/global-reach/"><span class="row-name font-[600]">Delivery outside Australia</span></a></li>

@@ -1,16 +1,17 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import UnitStage from '../components/UnitStage.astro';
+import Stage from '../components/Stage.astro';
 import NameplateGuide from '../components/NameplateGuide.astro';
 import ExMarking from '../components/ExMarking.astro';
 import AustraliaMap from '../components/AustraliaMap.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { site, platforms } from '../config/site';
 import { industries } from '../data/industries';
+import { ranges, inRange } from '../data/products';
+import { lineupGroups, lineupPoints, lineupOutline } from '../data/lineup';
+import { closedSizes } from '../data/unit';
 import { services } from '../data/services';
-
-const posts = (await getCollection('insights')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 4);
+import { tools } from '../data/tools';
 
 const quote = [
   ['Part and maker', 'The full part number, checked against your nameplate.'],
@@ -30,15 +31,29 @@ const checks = [
 ---
 
 <Base
-  title="HVAC Spare Parts Australia: Mining, Gas and Industry"
-  description="HVAC and refrigeration spare parts for Australian mines, gas plants and industry. Compressors, coils, fans, valves and Ex parts. Send a part number or a photo."
-  keywords={['HVAC spare parts Australia', 'mining HVAC parts', 'hazardous area HVAC parts', 'refrigeration spare parts']}
+  title="Industrial Spare Parts Australia: Mining, Gas, Data Centres"
+  description="Spare parts and equipment for Australian mines, oil and gas plants, data centres and industry. Send a part number or a photo of the nameplate for a quote."
+  keywords={['industrial spare parts Australia', 'mining equipment parts', 'oil and gas spare parts', 'data centre parts', 'hazardous area equipment']}
 >
   <Fragment slot="head">
-    <link rel="preload" as="image" type="image/avif" imagesrcset="/img/unit/closed-1600.avif 1600w, /img/unit/closed-2880.avif 2880w" imagesizes="(max-width: 899px) 180vw, 101vw" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/avif" imagesrcset="/img/range/closed-1600.avif 1600w, /img/range/closed-2880.avif 2880w" imagesizes={closedSizes(lineupOutline)} fetchpriority="high" />
   </Fragment>
 
-  <UnitStage />
+  <Stage
+    dir="/img/range"
+    title="Spare parts and equipment for Australia’s mines, gas plants and data centres"
+    lead="Send a part number or a photo of the nameplate. We find the part, check its certificates and deliver it to your site."
+    note="Before you order, you see the source, the price, the lead time and the documents for every line."
+    heading="Choose the machine that needs a part"
+    sub="See what we supply for it and what to send us."
+    caption="3D models of typical machines, not one maker’s products."
+    closedAlt="Group of industrial machines: air conditioning unit, server rack, conveyor idlers, pump, valve, bearing, hydraulic cylinder, junction box, pressure transmitter and wear parts"
+    openAlt="The same machines side by side, each with a label"
+    groups={lineupGroups}
+    points={lineupPoints}
+    outline={lineupOutline}
+    floor="#d4d6d6"
+  />
 
   <!-- Makers and independence -->
   <section class="border-b border-line">
@@ -47,6 +62,28 @@ const checks = [
       <ul class="flex flex-wrap gap-x-6 gap-y-1.5 font-[600] text-ink lg:col-span-8">
         {platforms.map((p) => <li>{p}</li>)}
       </ul>
+    </div>
+  </section>
+
+  <!-- Every range with its part families -->
+  <section class="border-b border-line py-16 md:py-20">
+    <div class="wrap">
+      <div class="grid gap-4 lg:grid-cols-12">
+        <h2 class="t-h2 text-ink lg:col-span-4">What we supply</h2>
+        <p class="text-graphite lg:col-span-7 lg:col-start-6">Put the parts for all your machines on one request. You get one quote for the complete list.</p>
+      </div>
+      <div class="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+        {ranges.map((r) => (
+          <div>
+            <h3 class="t-h3 text-ink">{r.name}</h3>
+            <p class="mt-1 text-[0.95rem] text-graphite">{r.text}</p>
+            <ul class="mt-4 border-b border-line">
+              {inRange(r.id).map((c) => <li class="border-t border-line"><a class="flex min-h-11 items-center py-2 leading-snug text-ink hover:underline hover:decoration-signal hover:decoration-2 hover:underline-offset-4" href={`/products/${c.slug}/`}>{c.name}</a></li>)}
+              {r.id === 'datacentre' && <><li class="border-t border-line"><a class="flex min-h-11 items-center py-2 leading-snug text-ink hover:underline hover:decoration-signal hover:decoration-2 hover:underline-offset-4" href="/equipment/crac-unit-parts/">CRAC unit parts</a></li><li class="border-t border-line"><a class="flex min-h-11 items-center py-2 leading-snug text-ink hover:underline hover:decoration-signal hover:decoration-2 hover:underline-offset-4" href="/industries/data-centres/">Checklist for data centres and telecom</a></li></>}
+            </ul>
+          </div>
+        ))}
+      </div>
     </div>
   </section>
 
@@ -91,7 +128,7 @@ const checks = [
       <div class="lg:col-span-4">
         <h2 class="t-h2 text-ink">We deliver to site in every state and territory</h2>
         <p class="mt-4 text-graphite">Most mines and gas plants are far from a city parts counter. Tell us the site, camp, depot or supply base, and the quote includes freight to that point.</p>
-        <p class="mt-4 text-graphite">Heat, dust and salt are hard on filters, coils and fan motors. Order those before the summer.</p>
+        <p class="mt-4 text-graphite">Heat, dust and salt wear out bearings, seals, filters and coils. Order the parts for your next stop early.</p>
         <p class="mt-6 grid justify-items-start gap-3">
           <a href="/australia/" class="link">Delivery by state</a>
           <a href="/global-reach/" class="link">Delivery outside Australia</a>
@@ -146,16 +183,16 @@ const checks = [
   <section class="border-t border-line bg-fog-2 py-16 md:py-20">
     <div class="wrap grid gap-10 lg:grid-cols-12">
       <div class="lg:col-span-4">
-        <h2 class="t-h2 text-ink">Guides you can use today</h2>
-        <p class="mt-4 text-graphite">Free to use, whether you buy from us or not.</p>
-        <a href="/guides/" class="link mt-5 inline-block">All guides</a>
+        <h2 class="t-h2 text-ink">Find out what you have</h2>
+        <p class="mt-4 text-graphite">Four tools to identify a flange, a thread, a bearing or an Ex marking. They are free, whether you buy from us or not.</p>
+        <a href="/guides/" class="link mt-5 inline-block">All guides and tools</a>
       </div>
       <ul class="linkrows border-b border-line lg:col-span-7 lg:col-start-6">
-        {posts.map((p) => (
+        {tools.slice(0, 4).map((t) => (
           <li>
-            <a href={`/insights/${p.id}/`}>
-              <span class="row-name font-[600]">{p.data.title}</span>
-              <span class="mt-1 block text-[0.95rem] text-graphite">{p.data.description}</span>
+            <a href={t.href}>
+              <span class="row-name font-[600]">{t.name}</span>
+              <span class="mt-1 block text-[0.95rem] text-graphite">{t.text}</span>
             </a>
           </li>
         ))}

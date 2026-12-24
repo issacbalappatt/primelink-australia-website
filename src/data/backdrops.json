@@ -139,6 +139,132 @@
   ],
   "top": "#b4b8b9"
  },
+ "parts/conveyor-parts": {
+  "left": [
+   "#cbcfce",
+   "#eceeed",
+   "#e9ebea",
+   "#e8eae9",
+   "#e8eae9",
+   "#e7e9e8",
+   "#e6e8e7",
+   "#e7e9e8",
+   "#e8eae9"
+  ],
+  "top": "#ccd0cf"
+ },
+ "parts/crusher-screen-earthmoving-parts": {
+  "left": [
+   "#cacecd",
+   "#dcdedd",
+   "#e4e6e5",
+   "#e4e6e5",
+   "#e5e7e6",
+   "#e4e4e4",
+   "#e3e5e4",
+   "#e4e6e5",
+   "#e5e7e6"
+  ],
+  "top": "#cbcfce"
+ },
+ "parts/bearings-drives": {
+  "left": [
+   "#c5c9c9",
+   "#cbcfce",
+   "#e6e8e7",
+   "#e5e7e6",
+   "#e6e8e7",
+   "#e5e7e6",
+   "#e4e6e5",
+   "#e0e2e1",
+   "#e3e5e4"
+  ],
+  "top": "#c6cac9"
+ },
+ "parts/hydraulics-pneumatics": {
+  "left": [
+   "#d3d7d6",
+   "#e3e5e4",
+   "#e5e7e6",
+   "#e5e7e6",
+   "#e5e7e6",
+   "#e4e6e5",
+   "#e5e7e6",
+   "#e5e7e6",
+   "#e5e7e6"
+  ],
+  "top": "#d4d7d6"
+ },
+ "parts/pumps": {
+  "left": [
+   "#cdd1d0",
+   "#cfd2d1",
+   "#d2d5d4",
+   "#e0e2e1",
+   "#e4e6e5",
+   "#e4e6e5",
+   "#dfe1e0",
+   "#e2e4e3",
+   "#e4e6e5"
+  ],
+  "top": "#cdd1d0"
+ },
+ "parts/valves-flanges-gaskets": {
+  "left": [
+   "#c5c9ca",
+   "#c6caca",
+   "#c7cbcb",
+   "#d5d8d7",
+   "#e6e8e7",
+   "#e6e8e7",
+   "#e5e7e6",
+   "#e4e6e5",
+   "#e6e8e7"
+  ],
+  "top": "#c6cac9"
+ },
+ "parts/electrical-ex-equipment": {
+  "left": [
+   "#c3c7c8",
+   "#c4c8c7",
+   "#c4c8c9",
+   "#c8cccb",
+   "#e8eae9",
+   "#e6e8e7",
+   "#e5e7e6",
+   "#e4e6e5",
+   "#e5e7e6"
+  ],
+  "top": "#c3c7c7"
+ },
+ "parts/process-instruments": {
+  "left": [
+   "#c3c7c8",
+   "#c3c7c8",
+   "#c4c8c8",
+   "#d7dad9",
+   "#e6e8e7",
+   "#e6e8e7",
+   "#e5e7e6",
+   "#e6e8e7",
+   "#e4e6e5"
+  ],
+  "top": "#c3c7c8"
+ },
+ "parts/data-centre-equipment": {
+  "left": [
+   "#c1c5c6",
+   "#c3c7c7",
+   "#c6cac9",
+   "#c9cdcc",
+   "#cdd1d0",
+   "#eff1f0",
+   "#eff1f0",
+   "#eef0ef",
+   "#edefee"
+  ],
+  "top": "#c3c7c7"
+ },
  "scenes/nameplate": {
   "left": [
    "#7f8f99",

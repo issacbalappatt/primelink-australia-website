@@ -1,0 +1,205 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import DataTable from '../../components/DataTable.astro';
+import Faq from '../../components/Faq.astro';
+import NumTable from '../../components/NumTable.astro';
+import { threadFamilies } from '../../data/threads';
+import { site } from '../../config/site';
+
+const faq = [
+  { q: 'What is the difference between BSP and NPT?', a: 'The angle of the thread. BSP has 55 degree flanks with round tops, and NPT has 60 degree flanks with flat tops. Most sizes also have a different number of threads per inch. Only 1/2 and 3/4 inch have 14 threads per inch in both.' },
+  { q: 'Can I screw a BSP fitting into an NPT port?', a: 'No. In 1/2 and 3/4 inch it turns in and feels right, but the threads touch only at a few points. The joint can leak or come out under pressure. Use an adaptor.' },
+  { q: 'What does the dash size on a hose mean?', a: 'It is the size in sixteenths of an inch. Dash 8 is 8/16, which is a 1/2 inch hose or tube. The thread on the end is larger: a -8 JIC fitting has a 3/4-16 thread.' },
+  { q: 'What do G, R and Rc mean?', a: 'G is a parallel BSP thread, also called BSPP. R is a tapered BSP male thread, also called BSPT, and Rc is the tapered female thread.' },
+];
+const schema = [{
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Thread finder',
+  url: new URL('/guides/thread-chart/', site.url).href,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'AUD' },
+  description: 'Finds the thread of a pipe, hose or tube fitting from its diameter and pitch: BSP, NPT, JIC, ORFS or metric.',
+  provider: { '@id': `${site.url}/#organization` },
+}];
+const traps = [
+  ['1/2 and 3/4 inch', 'BSP and NPT', 'Both have 14 threads per inch, and the diameters differ by less than half a millimetre. Look at the thread: round tops are BSP, flat tops are NPT.'],
+  ['1 inch and larger', 'BSP and NPT', 'BSP has 11 threads per inch and NPT has 11.5. Hold a gauge over ten threads, not over three.'],
+  ['9/16-18', 'JIC -6 and ORFS -4', 'The same thread. JIC ends in a cone, ORFS ends in a flat face with an O-ring.'],
+  ['1 3/16-12', 'JIC -14 and ORFS -12', 'The same thread again. Look at the end of the fitting, not at the thread.'],
+  ['M22 x 1.5', '15L and 14S', 'The nut fits both, but the tube and the cutting ring do not. Measure the tube.'],
+];
+const head = (extra: string, metric: boolean) => ['Size', 'Outside, mm', metric ? 'Pitch, mm' : 'Threads per inch', ...(extra ? [extra] : [])];
+---
+
+<Base ogImage="/og/thread-chart.jpg"
+  title="BSP, NPT and JIC Thread Chart and Finder"
+  description="Measure a fitting and find its thread. Charts for BSP, NPT, JIC, ORFS and metric fittings with diameters and threads per inch, and the threads that people mix up."
+  keywords={['BSP vs NPT', 'BSP thread chart', 'NPT thread chart', 'JIC thread chart', 'hydraulic fitting identification']}
+  schema={schema}
+>
+  <PageHero title="Thread finder: BSP, NPT, JIC or metric" lead="Measure the thread and count the pitch. You see which thread it is, how it seals, and what it is often confused with." crumbs={[{ label: 'Guides', href: '/guides/' }, { label: 'Thread chart' }]}>
+    <form id="tf" class="mt-8 grid max-w-4xl grid-cols-2 items-end gap-x-4 gap-y-4 md:gap-x-5 lg:grid-cols-4">
+      <label class="field"><span>Thread</span><select name="side" class="input"><option value="out">Male (outside)</option><option value="in">Female (inside)</option></select></label>
+      <label class="field"><span data-size>Outside in mm</span><input class="input tnum" type="number" name="size" min="5" max="80" step="0.05" value="20.8" inputmode="decimal" /></label>
+      <label class="field"><span>Thread gauge</span><select name="gauge" class="input"><option value="tpi">Threads per inch</option><option value="pitch">Pitch in mm</option><option value="none">I have no gauge</option></select></label>
+      <label class="field" data-read><span>Gauge reads</span><input class="input tnum" type="number" name="read" min="0.5" max="40" step="0.05" value="14" inputmode="decimal" /></label>
+    </form>
+  </PageHero>
+
+  <section class="py-12 md:py-16">
+    <div class="wrap grid items-start gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <h2 class="t-h2 text-ink">What fits</h2>
+        <p id="tf-sum" class="mt-3 text-graphite" aria-live="polite">20.8 mm with 14 threads per inch: BSP 1/2 inch.</p>
+        <div id="tf-list" class="rows mt-5"></div>
+      </div>
+      <div class="lg:col-span-5 lg:pl-6">
+        <svg id="tf-svg" viewBox="0 0 420 380" class="mx-auto w-full max-w-[26rem]" role="img" aria-label="Side view of the fitting, to scale">
+          <path data-hex fill="#dfe4e7" stroke="#0c1e2b" stroke-width="2" stroke-linejoin="round" />
+          <path data-body fill="#eef1f3" stroke="#0c1e2b" stroke-width="2" stroke-linejoin="round" />
+          <path data-extra fill="none" stroke="#0c1e2b" stroke-width="1.5" />
+          <path data-dim fill="none" stroke="#1d6fa5" stroke-width="1.5" />
+          <text data-od text-anchor="middle" font-size="17" font-weight="600" fill="#1d6fa5"></text>
+          <text data-name x="210" y="338" text-anchor="middle" font-size="17" font-weight="600" fill="#0c1e2b"></text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-line bg-fog-2 py-14 md:py-16">
+    <div class="wrap grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <h2 class="t-h2 text-ink">How to measure a thread</h2>
+        <ol class="mt-5 grid list-decimal gap-3 pl-5 text-graphite marker:font-[600] marker:text-ink">
+          <li>Release the pressure and clean the thread.</li>
+          <li>Measure the outside of a male thread, or the inside of a female thread, with a calliper. On a tapered thread, measure at the fourth or fifth thread.</li>
+          <li>Hold thread gauges against it until one sits without a gap of light.</li>
+          <li>Look at the end: a cone, a flat face with an O-ring, or a plain end. That shows how it seals.</li>
+        </ol>
+      </div>
+      <div class="lg:col-span-7">
+        <h2 class="t-h2 text-ink">Threads that people mix up</h2>
+        <DataTable head={['Thread', 'Mix-up', 'How to tell']} rows={traps} />
+      </div>
+    </div>
+  </section>
+
+  <section class="py-14 md:py-16">
+    <div class="wrap">
+      <h2 class="t-h2 text-ink">Thread charts</h2>
+      <p class="mt-3 max-w-[46rem] text-graphite">Diameters are the full size of a new thread. A calliper on a used male thread reads up to half a millimetre less.</p>
+      <div class="mt-8 grid gap-x-14 gap-y-14 lg:grid-cols-2">
+        {threadFamilies.map((f) => (
+          <div id={f.id}>
+            <h3 class="t-h3 text-ink">{f.full}</h3>
+            <p class="mt-3 text-graphite">{f.note} {f.seal}</p>
+            <div class="mt-4"><NumTable head={head(f.extra, f.id === 'metric')} rows={f.rows.map(([s, od, p, n, x]) => [s, od.toFixed(2), n ?? p, ...(f.extra ? [x] : [])])} /></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-line bg-fog-2 py-14 md:py-16">
+    <div class="wrap grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-7"><Faq items={faq} title="Common questions" /></div>
+      <div class="lg:col-span-4 lg:col-start-9">
+        <h2 class="t-h3 text-ink">Next steps</h2>
+        <ul class="linkrows mt-3 border-b border-line">
+          <li><a href="/products/hydraulics-pneumatics/"><span class="row-name font-[600]">Hydraulic and pneumatic parts</span></a></li>
+          <li><a href="/products/hydraulics-pneumatics/hydraulic-cylinders/"><span class="row-name font-[600]">Measure a hydraulic cylinder</span></a></li>
+          <li><a href="/products/electrical-ex-equipment/cable-glands/"><span class="row-name font-[600]">Cable gland sizes and threads</span></a></li>
+          <li><a href="/guides/flange-table/"><span class="row-name font-[600]">Flange table and flange finder</span></a></li>
+        </ul>
+        <p class="mt-6 text-[0.95rem] text-graphite">Never use a fitting that you cannot identify on a line under pressure.</p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title="Need a hose, fitting or adaptor?" text="Send a photo of both ends next to a ruler, with the pressure and the medium. We name the thread in the quote." />
+</Base>
+
+<script>
+  import { findThread, insideOf, type ThreadMatch } from '../../data/threads';
+  const f = document.getElementById('tf') as HTMLFormElement;
+  const list = document.getElementById('tf-list')!;
+  const sum = document.getElementById('tf-sum')!;
+  const svg = document.getElementById('tf-svg')!;
+  const val = (n: string) => (f.elements.namedItem(n) as HTMLInputElement).value;
+  const num = (v: number, d = 2) => String(Number(v.toFixed(d)));
+  const el = (tag: string, cls: string, text = '') => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };
+  const inch = (m: ThreadMatch) => (['bsp', 'npt'].includes(m.family.id) ? `${m.family.name} ${m.row[0]} inch` : m.family.id === 'metric' ? m.row[0] : `${m.family.name} ${m.row[0]}`);
+  const pitch = (m: ThreadMatch) => (m.row[3] ? `${m.row[3]} threads per inch` : `pitch ${m.row[2]} mm`);
+
+  /** Side view to scale: thread at the top, hexagon below. The end shows how the fitting seals. */
+  const draw = (m: ThreadMatch) => {
+    const [, od, p] = m.row;
+    const id = m.family.id;
+    const k = 200 / od;
+    const h = (m.family.angle === 55 ? 0.64 : 0.61) * p * k;
+    const nose = id === 'jic' ? 34 : 0;
+    const y0 = 62 + nose;
+    const n = Math.max(4, Math.min(14, Math.floor((250 - y0) / (p * k))));
+    const taper = id === 'npt' ? 1 / 32 : 0;
+    const R = (y: number) => 100 - Math.max(0, y0 + n * p * k * 0.55 - y) * taper;
+    const left: string[] = [], right: string[] = [];
+    for (let i = 0; i <= n * 2; i++) {
+      const y = y0 + (i * p * k) / 2;
+      const r = R(y);
+      left.push(`${(210 - r + (i % 2 ? 0 : h)).toFixed(1)} ${y.toFixed(1)}`);
+      right.unshift(`${(210 + r - (i % 2 ? h : 0)).toFixed(1)} ${y.toFixed(1)}`);
+    }
+    const end = y0 + n * p * k;
+    const tip = id === 'jic' ? `L${210 + 100 - h - 26} ${y0 - nose}H${210 - 100 + h + 26}` : '';
+    const set = (s: string, a: Record<string, string | number>) => { const e = svg.querySelector(s)!; for (const [x, v] of Object.entries(a)) e.setAttribute(x, String(v)); return e; };
+    set('[data-body]', { d: `M${left.join('L')}L${210 - 100 + h} ${end}H${210 + 100 - h}L${right.join('L')}${tip}Z` });
+    set('[data-hex]', { d: `M88 ${end}H332V${end + 46}H88ZM150 ${end}V${end + 46}M270 ${end}V${end + 46}` });
+    const extra = id === 'jic' ? `M${110 + h} ${y0}H${310 - h}M170 ${y0 - nose}V${y0 + 26}M250 ${y0 - nose}V${y0 + 26}`
+      : id === 'orfs' ? `M150 ${y0}v7a7 7 0 0 0 14 0v-7M256 ${y0}v7a7 7 0 0 0 14 0v-7`
+      : id === 'metric' ? `M138 ${y0}L154 ${y0 + 74}V${end}M282 ${y0}L266 ${y0 + 74}V${end}`
+      : `M172 ${y0}V${end}M248 ${y0}V${end}`;
+    set('[data-extra]', { d: extra, 'stroke-dasharray': id === 'orfs' ? 'none' : '7 5' });
+    const y = Math.max(16, y0 - nose - 26);
+    set('[data-dim]', { d: `M110 ${y}H310M110 ${y - 7}V${y0 + 10}M310 ${y - 7}V${y0 + 10}M110 ${y}l9 -4M110 ${y}l9 4M310 ${y}l-9 -4M310 ${y}l-9 4` });
+    set('[data-od]', { x: 210, y: y - 8 }).textContent = `${num(od)} mm`;
+    set('[data-name]', { y: end + 46 + 30 }).textContent = `${inch(m)}, ${pitch(m)}`;
+    svg.setAttribute('viewBox', `0 ${Math.min(0, y - 28)} 420 ${end + 46 + 46 - Math.min(0, y - 28)}`);
+    svg.setAttribute('aria-label', `Side view of a ${inch(m)} thread, to scale`);
+  };
+
+  const run = () => {
+    const inside = val('side') === 'in';
+    const gauge = val('gauge');
+    f.querySelector('[data-size]')!.textContent = inside ? 'Inside in mm' : 'Outside in mm';
+    f.querySelector<HTMLElement>('[data-read]')!.hidden = gauge === 'none';
+    const size = Number(val('size'));
+    const read = Number(val('read'));
+    list.replaceChildren();
+    if (!(size > 0)) { sum.textContent = 'Enter the diameter that you measured.'; return; }
+    const found = findThread({ size, inside, tpi: gauge === 'tpi' && read > 0 ? read : undefined, pitch: gauge === 'pitch' && read > 0 ? read : undefined });
+    const lead = `${num(size)} mm${gauge === 'none' || !(read > 0) ? '' : gauge === 'tpi' ? ` with ${num(read)} threads per inch` : ` with a pitch of ${num(read)} mm`}: `;
+    if (!found.length) { sum.textContent = `${lead}no match. Check the gauge, measure again, or send us a photo next to a ruler.`; return; }
+    draw(found[0]);
+    sum.textContent = `${lead}${found[0].close ? inch(found[0]) : 'nothing fits exactly. These come closest'}.${found.length > 1 ? ' The others are close, so check the end and the flanks.' : ''}`;
+    list.append(...found.map((m) => {
+      const row = document.createElement('div');
+      const left = el('div', '');
+      left.append(el('span', 'block text-[1.15rem] font-[600] text-ink', inch(m)), el('span', 'block text-[0.95rem] text-steel', m.row[4] && m.family.id !== 'bsp' ? m.row[4] : m.family.full.split(', ')[1] ?? ''));
+      const right = el('div', 'text-graphite');
+      right.append(
+        el('span', 'block tnum', `${inside ? 'Inside' : 'Outside'} ${num(inside ? insideOf(m.family, m.row) : m.row[1], 1)} mm, ${pitch(m)}, ${m.family.angle} degree flanks${m.family.id === 'bsp' ? ' with round tops' : ''}.`),
+        el('span', 'block', m.family.seal),
+      );
+      row.append(left, right);
+      return row;
+    }));
+  };
+  f.addEventListener('input', run);
+  f.addEventListener('submit', (e) => e.preventDefault());
+  run();
+</script>

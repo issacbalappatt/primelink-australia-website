@@ -1,6 +1,6 @@
 # Primelink Australia website
 
-Website and quote form for Primelink Australia, an independent supplier of HVAC and refrigeration spare parts for mines, gas plants and industry.
+Website and quote form for Primelink Australia, an independent supplier of spare parts and equipment for mines, oil and gas plants, data centres and industry.
 
 Built with [Astro](https://astro.build) and [Tailwind CSS v4](https://tailwindcss.com). The output is static. The quote and contact forms use one Cloudflare Pages Function that sends the enquiry by email.
 
@@ -42,11 +42,13 @@ Everything about the company is in `src/config/site.ts`. Empty values stay hidde
 
 | Content | File |
 | --- | --- |
-| Home page, opening unit | `src/components/UnitStage.astro`, `src/scripts/stage.ts`, `src/data/unit.ts` |
+| Home page: ten machines. HVAC page: one unit that opens | `src/components/Stage.astro`, `src/scripts/stage.ts`, `src/data/lineup.ts`, `src/data/unit.ts` |
 | Part families | `src/data/products.ts`, `src/data/product-extra.ts` |
 | Pages for one part or one type of equipment | `src/data/topics.ts` |
 | Industries and services | `src/data/industries.ts`, `src/data/services.ts` |
 | Guides and tools | `src/pages/guides/`, `src/content/insights/*.md` |
+| What to send for a quote, for each industry | `src/data/send-lists.ts` |
+| List of free tools, and their numbers | `src/data/tools.ts`, `flanges.ts`, `threads.ts`, `bearings.ts`, `ip.ts`, `spares.ts` |
 | Ex marking decoder | `src/scripts/ex-decoder.ts` (tested in `tests/ex-decoder.test.mjs`) |
 | Delivery by state and the mine map | `src/data/states.ts`, `src/data/australia-map.json` |
 | Forms | `src/scripts/forms.ts`, `functions/api/enquiry.js` |

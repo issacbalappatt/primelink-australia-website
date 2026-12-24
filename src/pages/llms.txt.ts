@@ -5,6 +5,7 @@ import { categories } from '../data/products';
 import { services } from '../data/services';
 import { industries } from '../data/industries';
 import { topics } from '../data/topics';
+import { tools } from '../data/tools';
 
 /** Plain summary of the site for AI assistants. */
 export const GET: APIRoute = async () => {
@@ -14,10 +15,10 @@ export const GET: APIRoute = async () => {
     `# ${site.name}`, '',
     `> ${site.description}`, '',
     `${site.name} is an independent supplier. It is not a manufacturer and not an authorised agent for any maker unless stated in writing. Quotes are free. The target reply time is ${site.quoteResponse}. Contact: ${site.contact.salesEmail}.`, '',
-    '## Products', ...categories.map((c) => link(c.name, `/products/${c.slug}/`, c.short)),
+    '## Products', link('HVAC and refrigeration parts', '/products/hvac-refrigeration/', 'All HVAC part families, with a table from the fault to the part.'), ...categories.map((c) => link(c.name, `/products/${c.slug}/`, c.short)),
     ...topics.map((t) => link(t.name, t.parent === 'equipment' ? `/equipment/${t.slug}/` : `/products/${t.parent}/${t.slug}/`, t.description)), '',
     '## Guides and tools',
-    link('Ex marking decoder', '/guides/ex-marking-decoder/', 'Explains each part of an Ex marking.'),
+    ...tools.map((t) => link(t.name, t.href, t.text)),
     link('Hazardous area zones', '/guides/hazardous-area-zones/', 'Zones, gas groups, temperature classes and the dossier in Australia.'),
     link('IECEx or ATEX in Australia', '/guides/iecex-or-atex-australia/', 'Which certificate is accepted and how to check it.'),
     ...posts.map((p) => link(p.data.title, `/insights/${p.id}/`, p.data.description)), '',

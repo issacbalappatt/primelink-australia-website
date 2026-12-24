@@ -13,7 +13,8 @@ interface Props {
   post: CollectionEntry<'insights'>;
 }
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const parts = headings.filter((h) => h.depth === 2);
 const date = post.data.date.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
 const more = (await getCollection('insights')).filter((p) => p.id !== post.id).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
 
@@ -32,6 +33,16 @@ const quote = post.id === 'planning-hvac-spares-for-shutdowns' ? {
   title: 'Have the motor and fan details ready?',
   label: 'Request a motor quote',
   text: 'Attach a nameplate image or data sheet and list the documents your site requires.',
+} : post.id === 'shutdown-parts-checklist' ? {
+  href: '/request-a-quote/?category=mixed',
+  title: 'Is your shutdown list ready?',
+  label: 'Send the list',
+  text: 'Send your spreadsheet as it is. Mark the lines that you need first, and the documents that the site asks for.',
+} : post.id === 'data-centre-spares-list' ? {
+  href: '/request-a-quote/?category=data-centre-equipment',
+  title: 'Do you have a unit list for the hall?',
+  label: 'Send the unit list',
+  text: 'Send the makers, models and serial numbers. We come back with the spare parts, the prices and the lead times.',
 } : {};
 
 const ld = {
@@ -61,10 +72,20 @@ const ld = {
         </p>
       </div>
     </header>
-    <div class="wrap py-12 md:py-16">
-      <div class="prose-pl max-w-[44rem]">
+    <div class="wrap grid gap-x-16 py-12 md:py-16 lg:grid-cols-12">
+      <div class="prose-pl max-w-[44rem] lg:col-span-8">
         <Content />
       </div>
+      {parts.length > 2 && (
+        <nav aria-labelledby="on-this-page" class="hidden lg:col-span-4 lg:block">
+          <div class="sticky top-28">
+            <h2 id="on-this-page" class="font-[600] text-ink">On this page</h2>
+            <ul class="linkrows mt-3 border-b border-line text-[0.95rem]">
+              {parts.map((h) => <li><a href={`#${h.slug}`}><span class="row-name">{h.text}</span></a></li>)}
+            </ul>
+          </div>
+        </nav>
+      )}
     </div>
   </article>
 

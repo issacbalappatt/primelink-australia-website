@@ -1,13 +1,15 @@
 """Edge colours of every hero image, so the page background continues the studio backdrop.
 Reads the AVIF file that most browsers show, so the colours are the same to the last step.
 Without it, uses the final render or the test render. Writes src/data/backdrops.json."""
+import os
+_H = os.path.dirname(os.path.abspath(__file__)); _W = os.path.join(os.environ.get('RENDER_OUT', os.path.join(_H, 'work')), ''); _R = os.path.join(_H, '..', '..', '')
 import json, os
 import numpy as np
 from PIL import Image
-F=os.path.join(os.environ.get('RENDER_OUT', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'work')), 'final', ''); O=os.path.join(os.environ.get('RENDER_OUT', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'work')), 'test', '')
-R=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'data', 'backdrops.json')
+F=_W + 'final/'; O=_W + 'out/'
+R=_R + 'src/data/backdrops.json'
 W=os.path.join(os.path.dirname(os.path.abspath(R)),'..','..','public','img','')
-P=['compressors','coils-heat-exchangers','fans-motors','controls-instrumentation','refrigeration-components','dampers-airflow','filters-air-quality','heaters-electrical','tx-valves','damper-actuators']
+P=['compressors','coils-heat-exchangers','fans-motors','controls-instrumentation','refrigeration-components','dampers-airflow','filters-air-quality','heaters-electrical','tx-valves','damper-actuators','conveyor-parts','crusher-screen-earthmoving-parts','bearings-drives','hydraulics-pneumatics','pumps','valves-flanges-gaskets','electrical-ex-equipment','process-instruments','data-centre-equipment']
 S=['nameplate','exbox']
 def hx(c): return '#%02x%02x%02x'%tuple(int(round(float(v))) for v in c)
 out={}

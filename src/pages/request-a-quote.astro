@@ -8,7 +8,7 @@ import { categories } from '../data/products';
 const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test report', 'Material certificate (3.1)', 'Certificate of origin', 'Not sure yet'];
 ---
 
-<Base title="Request a Quote for HVAC Parts" description="Request a quote for industrial HVAC and refrigeration parts in Australia. Enter part numbers, attach a nameplate photo or shutdown list, or use the RFQ template." keywords={['RFQ template', 'HVAC parts quote', 'spare parts quote']}>
+<Base title="Request a Quote for Industrial Spare Parts" description="Request a quote for spare parts and equipment in Australia. Enter part numbers, attach a nameplate photo or shutdown list, or use the RFQ template." keywords={['RFQ template', 'HVAC parts quote', 'spare parts quote']}>
   <PageHero title="Request a quote" lead={`Enter part numbers, attach a photo of the nameplate, or send your list. We aim to reply within ${site.quoteResponse}.`} crumbs={[{ label: 'Request a quote' }]} />
 
   <section class="py-12 md:py-16">
@@ -301,7 +301,8 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
     const target = template.querySelector<HTMLInputElement>(looksLikeNumber ? '[name="line_part[]"]' : '[name="line_desc[]"]');
     if (target) target.value = part;
   }
-  // Parts ticked on the home page arrive as repeated `line` values.
+  // Parts ticked on the home page and the critical spares list arrive as repeated `line` values, with an optional `qty` for each.
+  const quantities = params.getAll('qty');
   params.getAll('line').slice(0, maxRows).forEach((name, i) => {
     let row = template;
     if (i > 0 || part) {
@@ -310,6 +311,8 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
       lines.appendChild(row);
     }
     row.querySelector<HTMLInputElement>('[name="line_desc[]"]')!.value = name.slice(0, 200);
+    const count = Number(quantities[i]);
+    if (Number.isInteger(count) && count > 0 && count < 10000) row.querySelector<HTMLInputElement>('[name="line_qty[]"]')!.value = String(count);
   });
   const family = form.querySelector<HTMLSelectElement>('[name="category"]')!;
   const help = form.querySelector<HTMLElement>('#category-help')!;

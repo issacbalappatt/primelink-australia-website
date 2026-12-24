@@ -1,28 +1,44 @@
 import points from './unit-points.json';
 
 /**
- * Parts shown on the home page model of a packaged HVAC unit.
+ * Parts shown on the model of a packaged HVAC unit, on the HVAC page.
  * Positions come from unit-points.json, exported from the 3D model, so the
  * labels stay on the parts. `to` is where a label sits: a share of the full
  * frame for the group label, a share of the close-up for the items.
  */
 type Pt = [number, number];
 
-export interface UnitItem {
+export interface StageItem {
   name: string;
   /** Label position in the close-up. Without it, the item is listed but not marked. */
   to?: Pt;
+  /** Mark position in the close-up, when another part hides the point from the 3D model. */
+  at?: Pt;
 }
-export interface UnitGroup {
+export interface StageGroup {
+  /** Last part of the address under /products/. */
   slug: string;
   no: number;
   name: string;
   text: string;
   to: Pt;
-  items: UnitItem[];
+  items: StageItem[];
+  /** What to send for a quote. Without it, the list of the product family is used. */
+  sendUs?: string[];
+  link?: string;
 }
+export interface StagePoints { crop: [number, number, number, number]; label: Pt; items: Pt[] }
+/**
+ * Outline of everything in the picture at evenly spaced moments of the film, from the 3D model:
+ * centre x, centre y, width and height, as shares of the picture. The first is the closed picture
+ * and the last is the open picture. The view follows it, so nothing leaves the window.
+ */
+export type Outline = [number, number, number, number][];
 
-export const unitGroups: UnitGroup[] = [
+/** Width of the closed picture for the browser: the machines fill 49% of a wide window and 92% of a phone. */
+export const closedSizes = ([[, , w]]: Outline) => `(max-width: 899px) ${Math.round(92 / w)}vw, ${Math.round(49 / w)}vw`;
+
+export const unitGroups: StageGroup[] = [
   {
     slug: 'dampers-airflow', no: 1, name: 'Dampers', to: [0.89, 0.395],
     text: 'Let outside air in, and shut the duct on a fire or gas alarm. The damper and its actuator carry separate part numbers.',
@@ -101,4 +117,10 @@ export const unitGroups: UnitGroup[] = [
   },
 ];
 
-export const unitPoints = points as unknown as Record<string, { crop: [number, number, number, number]; label: Pt; items: Pt[] }>;
+export const unitPoints = points as unknown as Record<string, StagePoints>;
+export const unitOutline: Outline = [
+  [0.7075, 0.5275, 0.515, 0.605], [0.7025, 0.529, 0.5116, 0.6022], [0.6948, 0.5304, 0.5097, 0.599], [0.6888, 0.5281, 0.5186, 0.6023],
+  [0.6846, 0.5205, 0.5424, 0.6145], [0.6769, 0.5089, 0.5837, 0.6323], [0.6613, 0.4964, 0.6401, 0.6503], [0.6339, 0.4847, 0.7113, 0.6653],
+  [0.6009, 0.4758, 0.7764, 0.6765], [0.57, 0.4733, 0.8149, 0.6961], [0.54, 0.4811, 0.8344, 0.7333], [0.5144, 0.4942, 0.8497, 0.7623],
+  [0.501, 0.503, 0.858, 0.775],
+];

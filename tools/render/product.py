@@ -1,8 +1,10 @@
 """One part family on its own, for product pages, and two macro shots.
 Usage: product.py test|final name,name"""
+import os
+_H = os.path.dirname(os.path.abspath(__file__)); _W = os.path.join(os.environ.get('RENDER_OUT', os.path.join(_H, 'work')), ''); _R = os.path.join(_H, '..', '..', '')
 import json
 from scene import *
-F=os.path.join(os.environ.get('RENDER_OUT', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'work')), 'final', '')
+F=_W + 'final/'
 
 # slug: item index to show, local rotation, camera direction (y-up), extra options
 SHOTS={
@@ -104,7 +106,7 @@ def shot(slug,w,h,spp,out,aspect=4/3,fill=0.80,thr=0.012):
 def macro(name,w,h,spp,out):
     """Close-ups with shallow focus: motor nameplate, and the bolted Ex heater box."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    unit.TEX=unit.TEX.replace(os.sep+'tex'+os.sep, os.sep+'texhi'+os.sep)
+    unit.TEX=_W + 'texhi/'
     mats=kit.materials(); studio(); world(0.40)
     if name=='nameplate':
         u=Unit(mats,{'fans-motors'}); it,ot=u.fam['fans-motors']; ot.ob.hide_render=True

@@ -24,7 +24,7 @@ const request = s.slug === 'shutdown-support' ? {
   href: '/request-a-quote/?request=obsolete',
   label: 'Request a part search',
   guide: '/insights/sourcing-obsolete-hvac-parts/',
-  link: 'How to compare discontinued HVAC parts',
+  link: 'How to compare discontinued parts',
   title: 'Working from an old nameplate?',
   text: 'Attach a clear photo of the original label and any drawings. Identify which dimensions or connections must stay the same.',
 } : null;
@@ -39,7 +39,7 @@ const schema = [{
 }];
 ---
 
-<Base title={s.name} description={request || s.enquiryTopic ? s.short : `${s.short} HVAC and refrigeration spare parts services from Primelink Australia.`} keywords={s.enquiryTopic ? [s.name, 'IECEx', 'ATEX', 'product testing'] : [s.name, 'HVAC spare parts', 'recommended spares lists']} schema={schema}>
+<Base title={s.name} description={request || s.enquiryTopic ? s.short : `${s.short} Industrial spare parts services from Primelink Australia.`} keywords={s.enquiryTopic ? [s.name, 'IECEx', 'ATEX', 'product testing'] : [s.name, 'HVAC spare parts', 'recommended spares lists']} schema={schema}>
   <ShotHero title={s.name} lead={s.short} crumbs={[{ label: 'Services', href: '/services/' }, { label: s.name }]} {...pageImages[s.slug]}>
     <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
       <a href={enquiryUrl} class="btn btn-primary">{request?.label ?? (s.enquiryTopic ? 'Discuss your assessment' : 'Start a request')}</a>
@@ -55,6 +55,9 @@ const schema = [{
           <p class="mt-5 leading-relaxed text-ink">
             Primelink Australia works in association with <a href="https://karandikarlab.com/" class="font-semibold underline underline-offset-4">Karandikar Laboratories Pvt. Ltd.</a> to support product testing and certification.
           </p>
+        )}
+        {s.slug === 'spares-programmes' && (
+          <p class="mt-5 text-graphite">Start with the <a href="/guides/critical-spares-calculator/" class="link">critical spares calculator</a>. It shows how many of a part to keep, and it builds the list for you.</p>
         )}
         {s.slug === 'hazardous-area-supply' && (
           <p class="mt-5 flex flex-col items-start gap-3">

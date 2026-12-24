@@ -3,6 +3,8 @@
 Parts are modelled in a y-up frame in metres (x right, y up, z towards the viewer).
 Vertices are converted to Blender's z-up frame when an object is built.
 """
+import os
+_H = os.path.dirname(os.path.abspath(__file__)); _W = os.path.join(os.environ.get('RENDER_OUT', os.path.join(_H, 'work')), ''); _R = os.path.join(_H, '..', '..', '')
 import math
 import random
 import bpy

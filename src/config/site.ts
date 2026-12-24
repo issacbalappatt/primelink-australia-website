@@ -11,9 +11,9 @@ export const site = {
   legalName: 'PL Australia Pty Ltd',
   abn: '29 705 169 339',
   acn: '705 169 339',
-  tagline: 'HVAC spare parts for industry and hazardous areas',
+  tagline: 'Spare parts and equipment for mining, oil and gas, data centres and industry',
   description:
-    'Primelink Australia sources HVAC and refrigeration spare parts for Australian mines, gas plants and industry. Safe-area and Ex-certified hazardous-area parts, checked and delivered to site with their documents.',
+    'Primelink Australia sources spare parts and equipment for Australian mines, oil and gas plants, data centres and industry. Mechanical, hydraulic, electrical, Ex-certified and HVAC parts, checked and delivered to site with their documents.',
   url: 'https://www.primelinkaustralia.com.au', // CONFIRM domain
 
   contact: {
@@ -64,22 +64,22 @@ export const site = {
 
 /** Equipment makes we source parts for. Text only, no logos. CONFIRM list. */
 export const platforms = [
-  'Bitzer',
-  'Copeland',
-  'Danfoss',
-  'Carrier',
-  'Trane',
-  'York',
-  'Daikin',
+  'Caterpillar',
+  'Komatsu',
+  'Metso',
+  'Warman',
+  'SKF',
+  'Bosch Rexroth',
+  'Parker',
   'ABB',
-  'WEG',
   'Siemens',
-  'Belimo',
-  'Honeywell',
-  'Alfa Laval',
-  'Ziehl-Abegg',
-  'ebm-papst',
-  'Johnson Controls',
+  'WEG',
+  'Rosemount',
+  'Fisher',
+  'Vertiv',
+  'Schneider Electric',
+  'Bitzer',
+  'Danfoss',
 ];
 
 export const nav = {

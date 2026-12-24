@@ -1,7 +1,9 @@
 """Final renders. Usage: final.py closed|open|crops|seq [start step]. Skips files that exist."""
+import os
+_H = os.path.dirname(os.path.abspath(__file__)); _W = os.path.join(os.environ.get('RENDER_OUT', os.path.join(_H, 'work')), ''); _R = os.path.join(_H, '..', '..', '')
 import sys
 from scene import *
-F=os.path.join(os.environ.get('RENDER_OUT', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'work')), 'final', '')
+F=_W + 'final/'
 os.makedirs(F+'seq',exist_ok=True)
 def crop(cx, cy, w):
     """1.5:1 region of the open frame, kept inside it."""

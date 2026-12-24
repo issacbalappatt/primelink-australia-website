@@ -1,10 +1,12 @@
 """Scene, lights, cameras and render command line for the packaged unit."""
+import os
+_H = os.path.dirname(os.path.abspath(__file__)); _W = os.path.join(os.environ.get('RENDER_OUT', os.path.join(_H, 'work')), ''); _R = os.path.join(_H, '..', '..', '')
 import bpy, json, math, sys, time, os
 import kit, unit
 from kit import *
 from bpy_extras.object_utils import world_to_camera_view
 
-OUT = os.path.join(os.environ.get('RENDER_OUT', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'work')), 'test', '')
+OUT = _W + 'out/'
 os.makedirs(OUT, exist_ok=True)
 
 

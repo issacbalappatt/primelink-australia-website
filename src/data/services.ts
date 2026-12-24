@@ -13,10 +13,10 @@ export const services: Service[] = [
   {
     slug: 'global-sourcing',
     name: 'Global sourcing',
-    short: 'One supplier for HVAC parts from many makers and many countries.',
+    short: 'One supplier for parts from many makers and many countries.',
     icon: 'tabler:world-search',
     intro:
-      'Your maintenance team should not need twenty supplier accounts to keep one HVAC system running. Send us a mixed list of parts. We source each item from the original maker, an authorised distributor or a qualified alternative, and we return one consolidated quote.',
+      'Your maintenance team should not need twenty supplier accounts to keep one plant running. Send us a mixed list of parts. We source each item from the original maker, an authorised distributor or a qualified alternative, and we return one consolidated quote.',
     steps: [
       { title: 'Send your list', text: 'Part numbers, nameplate photos, drawings or a spares list in any format.' },
       { title: 'We identify each item', text: 'We check every line against maker data and ask questions where data is missing.' },
@@ -24,18 +24,18 @@ export const services: Service[] = [
       { title: 'You get one quote', text: 'One document with price, lead time, origin and documents for each line.' },
     ],
     points: [
-      { title: 'Mixed-maker lists', text: 'Compressors, valves, motors and filters on one purchase order.' },
+      { title: 'Mixed-maker lists', text: 'Bearings, valves, motors and filters on one purchase order.' },
       { title: 'Authorised channels first', text: 'We tell you the source of every part before you order.' },
       { title: 'Clear lead times', text: 'We quote real lead times, and we tell you quickly when they change.' },
     ],
   },
   {
     slug: 'obsolete-parts',
-    name: 'Obsolete HVAC spare parts',
-    short: 'Request an original part or a comparison of replacement options for a discontinued HVAC or refrigeration component.',
+    name: 'Obsolete and discontinued parts',
+    short: 'The original part, or a comparison of replacement options, for a part that the maker no longer sells.',
     icon: 'tabler:arrows-exchange',
     intro:
-      'Send the full part number, including any suffix, and a photo of the equipment nameplate. For a mine switchroom fan motor or an analyser shelter controller, include the unit model as well as the component label. Tell us if your site accepts alternatives for engineering review or requires the original part.',
+      'Send the full part number, including any suffix, and a photo of the equipment nameplate. Include the machine model as well as the component label. Tell us if your site accepts alternatives for engineering review or requires the original part.',
     steps: [
       { title: 'Collect the data', text: 'Nameplates, drawings, datasheets and photos of the installed part.' },
       { title: 'Search for remaining stock', text: 'We check makers, distributors and surplus stock worldwide.' },
@@ -51,7 +51,7 @@ export const services: Service[] = [
   {
     slug: 'hazardous-area-supply',
     name: 'Hazardous-area (Ex) supply',
-    short: 'ATEX and IECEx certified motors, compressors, heaters, actuators and instruments for Zone 1 and Zone 2.',
+    short: 'IECEx and ATEX certified motors, junction boxes, lighting, heaters, actuators and instruments for Zone 1 and Zone 2.',
     icon: 'tabler:alert-triangle',
     intro:
       'An Ex part is only safe if it matches the area classification and its certificate matches the item. We check zone, gas group, temperature class and equipment protection level on every hazardous-area line before we quote.',
@@ -91,13 +91,13 @@ export const services: Service[] = [
   },
   {
     slug: 'shutdown-support',
-    name: 'Shutdown and turnaround HVAC spares',
-    short: 'Request a quote for a mixed list of HVAC and refrigeration parts for a mine shutdown, LNG turnaround or planned outage.',
+    name: 'Shutdown and turnaround spares',
+    short: 'One quote for a mixed list of parts for a mine shutdown, LNG turnaround or planned outage.',
     icon: 'tabler:calendar-event',
     intro:
       'Attach your existing work pack or use the spreadsheet on the quote form. Put each item on its own row with the equipment tag, part number and quantity. For remote sites, distinguish the freight depot cut-off from the date the maintenance crew needs the parts. Flag any item that could delay the shutdown.',
     steps: [
-      { title: 'Review the scope', text: 'We review the HVAC work packs and spares lists with your planners.' },
+      { title: 'Review the scope', text: 'We review the work packs and spares lists with your planners.' },
       { title: 'Order early', text: 'We place long-lead items first and track them weekly.' },
       { title: 'Kit and label', text: 'We pack parts by work order, so each crew gets what it needs.' },
       { title: 'Deliver to site', text: 'Specify the receiving point, access hours and freight cut-off so we can check the proposed delivery schedule.' },

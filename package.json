@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Website for Primelink Australia — international HVAC spare parts supply for oil and gas.",
+  "description": "Website of Primelink Australia: spare parts and equipment for mining, oil and gas, data centres and industry.",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",

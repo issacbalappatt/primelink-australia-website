@@ -1,11 +1,12 @@
 """Packaged HVAC unit: eight part families, skid, frame and cover. Metres, y-up (see kit.py)."""
-import math
 import os
+_H = os.path.dirname(os.path.abspath(__file__)); _W = os.path.join(os.environ.get('RENDER_OUT', os.path.join(_H, 'work')), ''); _R = os.path.join(_H, '..', '..', '')
+import math
 from PIL import Image
 from mathutils import Matrix, Vector
 from kit import *
 
-TEX = os.path.join(os.environ.get('RENDER_OUT', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'work')), 'tex', '')
+TEX = _W + 'tex/'
 
 
 def tex(name):
@@ -941,6 +942,7 @@ def controls():
 
 
 # ================================================================= skid, frame and cover
+GUARD = 'wire'
 W_, TOP, ZD = 3.0, 1.86, 0.62
 
 
@@ -1083,13 +1085,20 @@ def cover():
         b.box('panel', 0.040, y1 - y0 + 0.04, 0.030, (x, (y0 + y1) / 2, zf + 0.004), r=0.003, seg=3)
     for y in (y0, y1):
         b.box('panel', x1 - x0 + 0.04, 0.040, 0.030, ((x0 + x1) / 2, y, zf + 0.004), r=0.003, seg=3)
-    n = 30
-    for i in range(1, n):
-        x = x0 + (x1 - x0) * i / n
-        b.cyl('stainless', 0.0015, y1 - y0 - 0.03, (x, (y0 + y1) / 2, zf + 0.0145), 'y', 0, 8)
-    for i in range(1, 20):
-        y = y0 + (y1 - y0) * i / 20
-        b.cyl('stainless', 0.0018, x1 - x0 - 0.03, ((x0 + x1) / 2, y, zf + 0.0115), 'x', 0, 8)
+    if GUARD == 'slats':
+        # louvred guard: strong enough for a picture where a wire would be thinner than a dot
+        for i in range(24):
+            y = y0 + 0.055 + (y1 - y0 - 0.11) * i / 23
+            b.box('panel', x1 - x0 - 0.03, 0.034, 0.0022, ((x0 + x1) / 2, y, zf + 0.004), (-0.72, 0, 0), 0.0008, 1)
+        b.box('panel', 0.022, y1 - y0, 0.004, ((x0 + x1) / 2, (y0 + y1) / 2, zf + 0.0165), r=0.001, seg=1)
+    else:
+        n = 30
+        for i in range(1, n):
+            x = x0 + (x1 - x0) * i / n
+            b.cyl('stainless', 0.0015, y1 - y0 - 0.03, (x, (y0 + y1) / 2, zf + 0.0145), 'y', 0, 8)
+        for i in range(1, 20):
+            y = y0 + (y1 - y0) * i / 20
+            b.cyl('stainless', 0.0018, x1 - x0 - 0.03, ((x0 + x1) / 2, y, zf + 0.0115), 'x', 0, 8)
     for x in (x0, x1):
         for k in range(5):
             b.screw((x, y0 + 0.08 + k * 0.348, zf + 0.0190), 'z', 0.005)

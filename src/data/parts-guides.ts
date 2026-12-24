@@ -26,7 +26,7 @@ export const guides = {
   'offshore-platforms': {
     title: 'Offshore oil and gas HVAC spare parts',
     description: 'Request fan motors, damper actuators and complete dampers for Australian offshore oil and gas platforms. Include equipment tags and supply base dates.',
-    heading: 'Which part of the ventilation system do you need?',
+    heading: 'Offshore ventilation spares',
     context: 'Offshore platform',
     tip: 'A damper and its actuator can have different order codes. If the work order lists only the damper tag, check the drawing or parts list before choosing the scope.',
     lines: [

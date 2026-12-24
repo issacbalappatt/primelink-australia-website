@@ -6,6 +6,7 @@ import ShotHero from '../../components/ShotHero.astro';
 import { categories, type ProductCategory } from '../../data/products';
 import { extra } from '../../data/product-extra';
 import { topics } from '../../data/topics';
+import { tools } from '../../data/tools';
 import points from '../../data/product-points.json';
 import { guides } from '../../data/parts-guides';
 import { industries } from '../../data/industries';
@@ -23,6 +24,7 @@ const { category: c } = Astro.props;
 const more = extra[c.slug];
 const dots = (points as Record<string, number[][]>)[c.slug] ?? [];
 const pages = topics.filter((t) => t.parent === c.slug);
+const help = tools.filter((t) => t.families.includes(c.slug) && !t.href.startsWith(`/products/${c.slug}/`));
 const usedIn = industries.filter((i) => i.supply.includes(c.slug));
 const checklists = Object.entries(guides).filter(([, guide]) => guide.lines.some((line) => line.category === c.slug));
 const others = categories.filter((o) => o.slug !== c.slug);
@@ -98,6 +100,14 @@ const schema = [
             <h2 class="t-h3 text-ink">More detail on</h2>
             <ul class="linkrows mt-3 border-b border-line">
               {pages.map((t) => <li><a href={`/products/${c.slug}/${t.slug}/`}><span class="row-name font-[600]">{t.name}</span><span class="t-small mt-0.5 block text-steel">{t.short}</span></a></li>)}
+            </ul>
+          </div>
+        )}
+        {help.length > 0 && (
+          <div>
+            <h2 class="t-h3 text-ink">Free tools</h2>
+            <ul class="linkrows mt-3 border-b border-line">
+              {help.map((t) => <li><a href={t.href}><span class="row-name font-[600]">{t.name}</span><span class="t-small mt-0.5 block text-steel">{t.text}</span></a></li>)}
             </ul>
           </div>
         )}

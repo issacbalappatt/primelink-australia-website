@@ -1,6 +1,7 @@
 /**
- * Home page stage: a packaged HVAC unit that opens when the visitor scrolls to it,
- * then lets them zoom to one group of parts and add parts to a request.
+ * Stage: a 3D scene that opens when the visitor scrolls to it, then lets them zoom to one
+ * group of parts and add parts to a request. The home page shows ten machines that move apart,
+ * the HVAC page shows one unit that opens. Stage.astro passes the pictures and the positions.
  *
  * The opening is a film of 2.8 seconds at 60 pictures a second, made from the 3D model.
  * Scrolling only gives the start signal, so an uneven scroll wheel cannot make the movement
@@ -27,16 +28,6 @@ const FILMS = [
   { file: 'av1', type: 'video/mp4; codecs="av01.0.09M.10"' },
   { file: 'hevc', type: 'video/mp4; codecs="hvc1.2.4.L123.B0"' },
   { file: 'h264', type: 'video/mp4; codecs="avc1.64002A"' },
-];
-/**
- * Outline of the unit at 13 moments of the film: centre x, centre y, width and height, as shares of the
- * picture. It comes from the 3D model, so the view can follow the parts and keep them in the window.
- */
-const OUTLINE = [
-  [0.7075, 0.5275, 0.515, 0.605], [0.7025, 0.529, 0.5116, 0.6022], [0.6948, 0.5304, 0.5097, 0.599], [0.6888, 0.5281, 0.5186, 0.6023],
-  [0.6846, 0.5205, 0.5424, 0.6145], [0.6769, 0.5089, 0.5837, 0.6323], [0.6613, 0.4964, 0.6401, 0.6503], [0.6339, 0.4847, 0.7113, 0.6653],
-  [0.6009, 0.4758, 0.7764, 0.6765], [0.57, 0.4733, 0.8149, 0.6961], [0.54, 0.4811, 0.8344, 0.7333], [0.5144, 0.4942, 0.8497, 0.7623],
-  [0.501, 0.503, 0.858, 0.775],
 ];
 /** Steps of the camera path over the film. */
 const STEPS = 84;
@@ -87,7 +78,7 @@ export function initStage(root: HTMLElement) {
   const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   if (!ctx || saver || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const groups: Group[] = JSON.parse(root.dataset.groups!);
+  const { dir, groups, outline: OUTLINE } = JSON.parse(root.dataset.stage!) as { dir: string; groups: Group[]; outline: number[][] };
   const track = root.querySelector<HTMLElement>('.stage-track')!;
   const stick = root.querySelector<HTMLElement>('.stage-stick')!;
   const media = root.querySelector<HTMLElement>('.stage-media')!;
@@ -98,10 +89,10 @@ export function initStage(root: HTMLElement) {
   const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-panel]'));
   const marks = Array.from(root.querySelectorAll<HTMLElement>('[data-marks]'));
   const pins = Array.from(root.querySelectorAll<HTMLElement>('[data-pin]'));
-  /** Labels in each close-up: wanted place as a share of the close-up, the label and its line. */
+  /** Labels in each close-up: wanted place as a share of the close-up, the label and its line (dark line and light edge). */
   const notes = marks.map((m) => {
-    const ends = Array.from(m.querySelectorAll('line'));
-    return Array.from(m.querySelectorAll<HTMLElement>('.mark')).map((el, i) => ({ el, line: ends[i], x: parseFloat(el.style.left) / 100 }));
+    const ends = Array.from(m.querySelectorAll('g'), (g) => Array.from(g.querySelectorAll('line')));
+    return Array.from(m.querySelectorAll<HTMLElement>('.mark')).map((el, i) => ({ el, lines: ends[i], x: parseFloat(el.style.left) / 100 }));
   });
   const phone = matchMedia('(max-width: 899px)');
 
@@ -123,7 +114,7 @@ export function initStage(root: HTMLElement) {
   const loadOpen = () => {
     if (openAsked) return;
     openAsked = true;
-    loadPic(`/img/unit/open-${phone.matches ? 1600 : 2880}.webp`).then((p) => { openPic = p; cutEdges(p); again(); }).catch(() => { openLost = true; again(); });
+    loadPic(`${dir}/open-${phone.matches ? 1600 : 2880}.webp`).then((p) => { openPic = p; cutEdges(p); again(); }).catch(() => { openLost = true; again(); });
   };
 
   interface Film { video: HTMLVideoElement; ready: boolean }
@@ -142,7 +133,7 @@ export function initStage(root: HTMLElement) {
       const w = size();
       const file = await (kind ??= pickFilm(w, (w * 9) / 16));
       if (!file) return;
-      const r = await fetch(`/img/unit/film/${way}-${w}-${file}.mp4`);
+      const r = await fetch(`${dir}/film/${way}-${w}-${file}.mp4`);
       if (!r.ok) return;
       const video = document.createElement('video');
       video.muted = true;
@@ -186,7 +177,7 @@ export function initStage(root: HTMLElement) {
     setPath();
     dirty = true;
   };
-  /** One value of the outline at moment k, on a smooth curve through the 13 moments. */
+  /** One value of the outline at moment k, on a smooth curve through the moments. */
   const outlineAt = (k: number, v: number) => {
     const last = OUTLINE.length - 1;
     const i = Math.min(Math.floor(k * last), last - 1);
@@ -339,6 +330,8 @@ export function initStage(root: HTMLElement) {
   const setBacks = () => {
     const dot = 8;
     const fade = 6;
+    // Narrow at the left and the right: some machines stand 30 units from the edge of the film.
+    const thin = 3;
     // How far the window reaches beyond the film, in dots, at any moment of the movement.
     const most = (far: (r: Rect) => number) => Math.ceil(Math.max(0, ...path.map((r) => far(r) / r.s)) / dot);
     const top = most((r) => r.y);
@@ -351,8 +344,8 @@ export function initStage(root: HTMLElement) {
     const sides = [
       { w: left + fw + right, h: top + fade, x: -left, y: -top, far: top },
       { w: left + fw + right, h: bottom + fade, x: -left, y: FH / dot - fade, far: bottom },
-      { w: left + fade, h: fh, x: -left, y: 0, far: left },
-      { w: right + fade, h: fh, x: fw - fade, y: 0, far: right },
+      { w: left + thin, h: fh, x: -left, y: 0, far: left },
+      { w: right + thin, h: fh, x: fw - thin, y: 0, far: right },
     ];
     [closedPic ?? openPic, openPic ?? closedPic].forEach((p, n) => {
       if (!p) return;
@@ -371,7 +364,7 @@ export function initStage(root: HTMLElement) {
           g.drawImage(set[i], 0, 1, 48, 2, left, 0, fw, h);
         } else g.drawImage(set[i], 1, 0, 2, 48, 0, 0, w, h);
         // Fade out towards the film.
-        const [x0, y0, x1, y1] = [[0, far, 0, h], [0, fade, 0, 0], [far, 0, w, 0], [fade, 0, 0, 0]][i];
+        const [x0, y0, x1, y1] = [[0, far, 0, h], [0, fade, 0, 0], [far, 0, w, 0], [thin, 0, 0, 0]][i];
         const soften = g.createLinearGradient(x0, y0, x1, y1);
         soften.addColorStop(0, '#000');
         soften.addColorStop(1, 'transparent');
@@ -442,7 +435,7 @@ export function initStage(root: HTMLElement) {
         notes[shown].forEach((n) => {
           const px = Math.min(Math.max(n.x * mw, panelW - left + 26), W - left - n.el.offsetWidth);
           n.el.style.left = `${px.toFixed(1)}px`;
-          n.line.setAttribute('x2', px.toFixed(1));
+          for (const l of n.lines) l.setAttribute('x2', px.toFixed(1));
         });
       }
       m.style.height = `${((y1 - y0) * FH * rect.s).toFixed(1)}px`;
@@ -633,7 +626,7 @@ export function initStage(root: HTMLElement) {
       return;
     }
     const g = groups[i];
-    if (!crops[g.slug]) loadPic(`/img/unit/close/${g.slug}${phone.matches ? '-1200' : ''}.webp`).then((p) => { crops[g.slug] = p; again(); }).catch(() => {});
+    if (!crops[g.slug]) loadPic(`${dir}/close/${g.slug}${phone.matches ? '-1200' : ''}.webp`).then((p) => { crops[g.slug] = p; again(); }).catch(() => {});
     marks.forEach((m) => m.classList.remove('is-on'));
     cropFade = 0;
     from = active >= 0 || zoom > 0 ? { ...rect } : null;

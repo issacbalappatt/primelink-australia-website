@@ -1,0 +1,176 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import DataTable from '../../components/DataTable.astro';
+import Faq from '../../components/Faq.astro';
+import { solids, water } from '../../data/ip';
+import { site } from '../../config/site';
+
+const examples = ['IP20', 'IP54', 'IP65', 'IP66', 'IP67', 'IP66/68', 'IP69'];
+const faq = [
+  { q: 'Is IP67 better than IP66?', a: 'No, it is a different test. IP66 stands up to a strong hose. IP67 stands up to a short time under 1 metre of water. An IP67 enclosure is not tested against jets unless the plate says IP66/67.' },
+  { q: 'What is the difference between IP65 and IP66?', a: 'The strength of the jet. For IP65 the test uses 12.5 litres a minute, for IP66 it uses 100 litres a minute. Both are dust-tight.' },
+  { q: 'What does the X in IPX7 mean?', a: 'That number was not tested or is not stated. IPX7 says something about water and nothing about dust.' },
+  { q: 'Does a high IP rating make equipment safe for a gas area?', a: 'No. Equipment for hazardous areas needs an Ex marking and a certificate. The IP rating is only one part of it. Read the Ex marking first.' },
+  { q: 'Does the rating stay after I add a cable gland?', a: 'Only if the gland, its washer and every blanking plug have the same rating or a higher one. With one open hole, the rating is gone.' },
+];
+const places = [
+  ['Control panel indoors, clean', 'IP20 to IP43', 'Heat has to get out, so a tight box is not always better.'],
+  ['Workshop or plant room with dust', 'IP54', 'The usual rating for control panels.'],
+  ['Outdoors in sun, wind and rain', 'IP55 to IP66', 'Add a roof against the sun, because heat ages the seal.'],
+  ['Conveyor, crusher, mineral plant', 'IP65 or IP66', 'Fine dust gets everywhere, and people clean with a hose.'],
+  ['Food plant, hot high-pressure cleaning', 'IP66/69', 'IP69 alone does not cover a normal hose.'],
+  ['Pit or sump that can flood', 'IP67 or IP68', 'For IP68, ask for the depth and the time.'],
+];
+const schema = [{
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'IP rating decoder',
+  url: new URL('/guides/ip-ratings/', site.url).href,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'AUD' },
+  description: 'Explains both digits of an IP rating and shows if it covers the rating that you need.',
+  provider: { '@id': `${site.url}/#organization` },
+}];
+---
+
+<Base ogImage="/og/ip-ratings.jpg"
+  title="IP Ratings Chart: IP54, IP65, IP66 and IP67"
+  description="Read an IP rating in seconds. Chart of both digits for dust and water, the difference between IP65, IP66 and IP67, and which rating suits which place on site."
+  keywords={['IP rating chart', 'IP ratings', 'IP66', 'IP65 vs IP66', 'IP66 vs IP67']}
+  schema={schema}
+>
+  <PageHero title="IP ratings: what the two digits mean" lead="The first digit is for dust and touch. The second digit is for water. Type a rating to read it, then compare it with the one you need." crumbs={[{ label: 'Guides', href: '/guides/' }, { label: 'IP ratings' }]}>
+    <form id="ip" class="mt-8 max-w-3xl">
+      <div class="grid grid-cols-2 gap-4">
+        <label class="field"><span>Rating on the plate</span><input name="have" class="input h-14 text-[1.25rem] font-[560]" value="IP67" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
+        <label class="field"><span>Rating that you need</span><input name="need" class="input h-14 text-[1.25rem] font-[560]" value="IP66" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
+      </div>
+      <div class="mt-3 flex flex-wrap gap-x-1 gap-y-1 text-[0.95rem]">
+        <span class="mr-2 self-center text-graphite">Examples:</span>
+        {examples.map((e) => <button type="button" data-example={e} class="min-h-11 rounded-[var(--radius-btn)] border border-line bg-white px-3 text-ink hover:border-ink">{e}</button>)}
+      </div>
+    </form>
+  </PageHero>
+
+  <section class="py-12 md:py-16">
+    <div class="wrap grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <h2 class="t-h2 text-ink">What it means</h2>
+        <dl id="ip-lines" class="rows mt-5"></dl>
+      </div>
+      <div class="lg:col-span-4 lg:col-start-9">
+        <h2 class="t-h2 text-ink">Does it cover your need?</h2>
+        <div id="ip-check" class="mt-5" aria-live="polite">
+          <p class="font-[600] text-ink">Not covered: IP67 does not replace IP66.</p>
+          <p class="mt-2 text-graphite">IP67 is a test under water. It says nothing about jets from a hose.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-line bg-fog-2 py-14 md:py-16">
+    <div class="wrap">
+      <h2 class="t-h2 text-ink">IP rating chart</h2>
+      <div class="mt-6 grid gap-x-14 gap-y-12 lg:grid-cols-2">
+        <div>
+          <h3 class="t-h3 text-ink">First digit: objects and dust</h3>
+          <DataTable head={['Digit', 'Keeps out', 'In practice']} rows={solids.map(([n, t], i) => [`IP${i}X`, n, t])} />
+        </div>
+        <div>
+          <h3 class="t-h3 text-ink">Second digit: water</h3>
+          <DataTable head={['Digit', 'Stands up to', 'In practice']} rows={water.map(([n, t], i) => [`IPX${i}`, n, t])} />
+        </div>
+      </div>
+      <p class="mt-6 max-w-[46rem] text-graphite">Up to 6, each water number includes the lower ones. The numbers 7, 8 and 9 are separate tests. An enclosure that passes a jet test and an immersion test shows both, for example IP66/67.</p>
+    </div>
+  </section>
+
+  <section class="py-14 md:py-16">
+    <div class="wrap grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <h2 class="t-h2 text-ink">Which rating suits which place</h2>
+        <DataTable head={['Place', 'Common choice', 'Watch for']} rows={places} />
+        <p class="mt-4 text-[0.95rem] text-graphite">These are common choices, not rules. Your site standard and the Wiring Rules decide.</p>
+      </div>
+      <div class="lg:col-span-4 lg:col-start-9">
+        <h2 class="t-h2 text-ink">In a dust hazard area</h2>
+        <p class="mt-4 text-graphite">Equipment with protection by enclosure (Ex t) needs IP6X in Zone 20. In Zone 21, it needs IP6X for dust of groups IIIB and IIIC. In Zone 22, IP5X is enough, unless the dust conducts electricity. That is group IIIC, and it needs IP6X.</p>
+        <p class="mt-4"><a class="link" href="/guides/hazardous-area-zones/">Zones, gas groups and temperature classes</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-line bg-fog-2 py-14 md:py-16">
+    <div class="wrap grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-7"><Faq items={faq} title="Common questions" /></div>
+      <div class="lg:col-span-4 lg:col-start-9">
+        <h2 class="t-h3 text-ink">Next steps</h2>
+        <ul class="linkrows mt-3 border-b border-line">
+          <li><a href="/products/electrical-ex-equipment/cable-glands/"><span class="row-name font-[600]">Cable glands that keep the rating</span></a></li>
+          <li><a href="/guides/ex-marking-decoder/"><span class="row-name font-[600]">Ex marking decoder</span></a></li>
+          <li><a href="/equipment/cabinet-air-conditioners/"><span class="row-name font-[600]">How much cooling a closed panel needs</span></a></li>
+          <li><a href="/products/electrical-ex-equipment/"><span class="row-name font-[600]">Electrical and Ex equipment</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title="Need an enclosure, light or sensor?" text="Send the IP rating, the size or part number, and where it sits. We show the rating of every part in the quote." />
+</Base>
+
+<script>
+  import { letters, readIp, solids, water, waterCovers, type IpCode } from '../../data/ip';
+  const f = document.getElementById('ip') as HTMLFormElement;
+  const lines = document.getElementById('ip-lines')!;
+  const check = document.getElementById('ip-check')!;
+  const field = (n: string) => f.elements.namedItem(n) as HTMLInputElement;
+  const el = (tag: string, cls: string, text = '') => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };
+  const row = (code: string, name: string, text: string) => {
+    const r = document.createElement('div');
+    const dt = document.createElement('dt');
+    dt.append(el('span', 'block text-[1.5rem] leading-tight', code));
+    const dd = document.createElement('dd');
+    dd.append(el('span', 'block font-[600] text-ink', name), el('span', 'block', text));
+    r.append(dt, dd);
+    return r;
+  };
+  const say = (a: string, b: string) => check.replaceChildren(el('p', 'font-[600] text-ink', a), el('p', 'mt-2 text-graphite', b));
+
+  const compare = (h: IpCode, n: IpCode) => {
+    const why: string[] = [];
+    if (n.solid !== null && (h.solid === null || h.solid < n.solid)) why.push(h.solid === null ? 'The plate says nothing about dust.' : `The first digit is ${h.solid}, and you need ${n.solid}.`);
+    for (const w of n.water) {
+      if (w === null || waterCovers(h.water, w)) continue;
+      const top = h.water.filter((x): x is number => x !== null);
+      if (!top.length) why.push('The plate says nothing about water.');
+      else if ((w === 5 || w === 6) && top.some((x) => x >= 7)) why.push(top.includes(9) && !top.includes(7) && !top.includes(8) ? 'IP69 is a test with a steam cleaner. It does not include the test with a large hose.' : `${h.text} is a test under water. It says nothing about jets from a hose.`);
+      else if (w >= 7 && top.every((x) => x <= 6)) why.push(w === 9 ? 'A steam cleaner is a separate test. Look for IP69 on the plate.' : 'A jet test does not include time under water. Look for a plate that shows both, for example IP66/67.');
+      else why.push(`The second digit is ${top.join(' and ')}, and you need ${w}.`);
+    }
+    if (why.length) say(`Not covered: ${h.text} does not replace ${n.text}.`, why.join(' '));
+    else say(`Covered: ${h.text} is enough where you need ${n.text}.`, h.water.includes(8) || n.water.includes(8) ? 'For IPX8, compare the depth and the time that the maker states.' : 'Check that glands, plugs and seals have the same rating.');
+  };
+
+  const run = () => {
+    const h = readIp(field('have').value);
+    const n = readIp(field('need').value);
+    if (!h) lines.replaceChildren(row('?', 'This is not an IP rating', 'It has the letters IP and two digits, for example IP66. The first digit goes from 0 to 6 and the second from 0 to 9.'));
+    else {
+      lines.replaceChildren(
+        row(h.solid === null ? 'X' : String(h.solid), h.solid === null ? 'Dust and touch: not stated' : `Dust and touch: ${solids[h.solid][0].toLowerCase()}`, h.solid === null ? 'Ask the maker if dust matters.' : solids[h.solid][1]),
+        ...h.water.map((w) => row(w === null ? 'X' : String(w), w === null ? 'Water: not stated' : `Water: ${water[w][0].toLowerCase()}`, w === null ? 'Ask the maker if water matters.' : water[w][1])),
+        ...h.extra.map((l) => row(l, 'Extra letter', letters[l])),
+      );
+    }
+    if (h && n) compare(h, n);
+    else say('Enter two ratings', 'For example IP67 on the plate, and IP66 in your specification.');
+  };
+  f.addEventListener('input', run);
+  f.addEventListener('submit', (e) => e.preventDefault());
+  document.querySelectorAll<HTMLButtonElement>('[data-example]').forEach((b) => b.addEventListener('click', () => { field('have').value = b.dataset.example!; run(); }));
+  run();
+</script>

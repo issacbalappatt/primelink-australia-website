@@ -6,6 +6,7 @@ import FamilyRows from '../../components/FamilyRows.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { industries, type Industry } from '../../data/industries';
 import { guides } from '../../data/parts-guides';
+import { sendLines } from '../../data/send-lists';
 import { getCategory } from '../../data/products';
 import { midSentence } from '../../utils/text';
 
@@ -17,20 +18,67 @@ interface Props {
 }
 const { industry: i } = Astro.props;
 const cats = i.supply.map(getCategory).filter((c) => !!c);
-// Search titles in the words that buyers type.
-const titles: Record<string, string> = {
-  'commercial-industrial': 'Commercial and industrial HVAC spare parts',
-  'telecommunications-data-centres': 'Data centre and telecom HVAC spare parts',
-  'defence-dangerous-goods': 'Dangerous goods store HVAC spare parts',
+/** Search title and page heading, in the words that buyers type. */
+const names: Record<string, [string, string]> = {
+  'mining-minerals': ['Mining Equipment Parts and Mine Site Supplies', 'Spare parts for mines and mineral plants'],
+  'power-utilities': ['Power Station and Substation Spare Parts', 'Spare parts for power stations and substations'],
+  'hydrogen-renewables': ['Hydrogen, Battery and Renewable Energy Spares', 'Spare parts for hydrogen, battery and renewable sites'],
+  'offshore-platforms': ['Offshore Platform Spare Parts', 'Spare parts for offshore platforms'],
+  'fpso-marine': ['FPSO, Drilling Rig and Marine Spare Parts', 'Spare parts for FPSOs, rigs and vessels'],
+  'lng-gas-processing': ['LNG and Gas Plant Spare Parts', 'Spare parts for LNG and gas plants'],
+  'refining-petrochemical': ['Refinery and Petrochemical Plant Spare Parts', 'Spare parts for refineries and petrochemical plants'],
+  'data-centres': ['Data Centre and Telecom Spare Parts Supplier', 'Spare parts for data centres and telecom sites'],
+  'water-wastewater': ['Water and Wastewater Plant Spare Parts', 'Spare parts for water and wastewater plants'],
+  'commercial-industrial': ['Factory, Cold Store and Building Spare Parts', 'Spare parts for factories, cold stores and buildings'],
+  'chemical-pharmaceutical': ['Chemical and Pharmaceutical Plant Spare Parts', 'Spare parts for chemical and pharmaceutical plants'],
+  'defence-dangerous-goods': ['Dangerous Goods Store and Defence Site Parts', 'Spare parts for dangerous goods stores and defence sites'],
 };
+const [title, heading] = names[i.slug];
 const others = industries.filter((o) => o.slug !== i.slug);
+
+const pages = {
+  shutdown: ['/insights/shutdown-parts-checklist/', 'Shutdown parts checklist'],
+  spares: ['/guides/critical-spares-calculator/', 'Critical spares calculator'],
+  hall: ['/insights/data-centre-spares-list/', 'Spares list for a data hall'],
+  documents: ['/insights/documentation-pack-checklist/', 'What goes in a documentation pack'],
+  flange: ['/guides/flange-table/', 'Flange finder and flange table'],
+  thread: ['/guides/thread-chart/', 'Thread finder'],
+  bearing: ['/guides/bearing-number-decoder/', 'Bearing number decoder'],
+  ip: ['/guides/ip-ratings/', 'IP rating chart'],
+  ex: ['/guides/ex-marking-decoder/', 'Ex marking decoder'],
+  zones: ['/guides/hazardous-area-zones/', 'Hazardous area zones, gas groups and temperature classes'],
+  iecex: ['/guides/iecex-or-atex-australia/', 'IECEx or ATEX in Australia'],
+  rollers: ['/products/conveyor-parts/conveyor-rollers/', 'Conveyor rollers: which sizes to measure'],
+  slurry: ['/products/pumps/slurry-pump-parts/', 'Slurry pump parts: how to read the pump code'],
+  seals: ['/products/pumps/mechanical-seals/', 'Mechanical seals: what the failed seal tells you'],
+  gaskets: ['/products/valves-flanges-gaskets/spiral-wound-gaskets/', 'Spiral wound gaskets: the colour code'],
+  transmitters: ['/products/process-instruments/pressure-transmitters/', 'Pressure transmitters: six details that must match'],
+  ups: ['/products/data-centre-equipment/ups-batteries/', 'UPS batteries: read the code on the block'],
+  crac: ['/equipment/crac-unit-parts/', 'CRAC unit parts'],
+  fire: ['/products/dampers-airflow/fire-dampers/', 'Fire dampers and their spares'],
+} as const;
+/** The guides and tools that help most at each kind of site. */
+const help: Record<string, (keyof typeof pages)[]> = {
+  'mining-minerals': ['shutdown', 'rollers', 'slurry', 'spares', 'bearing'],
+  'power-utilities': ['spares', 'bearing', 'flange', 'ups', 'shutdown'],
+  'hydrogen-renewables': ['zones', 'iecex', 'ex', 'transmitters', 'spares'],
+  'offshore-platforms': ['documents', 'ex', 'flange', 'ip', 'spares'],
+  'fpso-marine': ['documents', 'thread', 'ex', 'ip', 'spares'],
+  'lng-gas-processing': ['shutdown', 'documents', 'gaskets', 'ex', 'transmitters'],
+  'refining-petrochemical': ['shutdown', 'seals', 'gaskets', 'flange', 'zones'],
+  'data-centres': ['hall', 'spares', 'crac', 'ups', 'ip'],
+  'water-wastewater': ['flange', 'seals', 'spares', 'ip', 'bearing'],
+  'commercial-industrial': ['bearing', 'spares', 'fire', 'thread', 'shutdown'],
+  'chemical-pharmaceutical': ['seals', 'gaskets', 'zones', 'shutdown', 'transmitters'],
+  'defence-dangerous-goods': ['zones', 'ex', 'iecex', 'documents', 'ip'],
+};
 
 const guide = Object.hasOwn(guides, i.slug) ? guides[i.slug as keyof typeof guides] : null;
 
 ---
 
-<Base title={guide?.title ?? titles[i.slug] ?? `${i.name} HVAC spare parts`} description={guide?.description ?? `${i.short} See the source, price and lead time for every part.`} keywords={i.keywords}>
-  <ShotHero title={guide?.title ?? `HVAC spare parts for ${midSentence(i.name)}`} lead={i.short} crumbs={[{ label: 'Industries', href: '/industries/' }, { label: i.name }]} {...pageImages[i.slug]}>
+<Base title={title} description={`${i.short} See the source, the price and the lead time for every part.`} keywords={i.keywords}>
+  <ShotHero title={heading} lead={i.short} crumbs={[{ label: 'Industries', href: '/industries/' }, { label: i.name }]} {...pageImages[i.slug]}>
     <a href="/request-a-quote/" class="btn btn-primary mt-7">Request a quote</a>
   </ShotHero>
 
@@ -38,9 +86,41 @@ const guide = Object.hasOwn(guides, i.slug) ? guides[i.slug as keyof typeof guid
     <div class="wrap grid gap-12 lg:grid-cols-12">
       <p class="t-lead text-ink lg:col-span-6">{i.intro}</p>
       <div class="lg:col-span-5 lg:col-start-8">
-        <h2 class="t-h3 text-ink">{i.slug === 'offshore-platforms' ? 'Parts and applications' : 'Usual requests'}</h2>
+        <h2 class="t-h3 text-ink">You can ask us for</h2>
         <ul class="mt-3 border-b border-line">{i.focus.map((f) => <li class="border-t border-line py-2.5 text-graphite">{f}</li>)}</ul>
       </div>
+    </div>
+  </section>
+
+  <section class="border-t border-line py-14 md:py-20">
+    <div class="wrap">
+      <h2 class="t-h2 text-ink">Part families for this industry</h2>
+      <div class="mt-6 border-b border-line"><FamilyRows families={cats} /></div>
+      <p class="mt-5"><a href="/products/" class="link">Search the full catalogue</a></p>
+    </div>
+  </section>
+
+  <section class="border-t border-line bg-fog-2 py-14 md:py-20">
+    <div class="wrap grid gap-x-10 gap-y-6 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <h2 class="t-h2 text-ink">What to send for a first quote</h2>
+        <p class="mt-4 max-w-md text-graphite">The details for four typical parts. If you do not have all of them, a photo of the label is enough to start.</p>
+      </div>
+      <dl class="rows lg:col-span-7 lg:col-start-6">
+        {sendLines(i.slug).map((l) => (
+          <div>
+            <dt>{l.part}</dt>
+            <dd class="grid gap-x-6 gap-y-1 sm:grid-cols-[1fr_auto]"><span>{l.details}</span><a class="link inline-flex min-h-11 items-center self-start sm:min-h-0" href={`/request-a-quote/?part=${encodeURIComponent(l.part)}&category=${l.category}`} aria-label={`Quote for ${l.part.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}`}>Quote</a></dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="border-t border-line py-14 md:py-20">
+    <div class="wrap grid gap-10 lg:grid-cols-12">
+      <h2 class="t-h2 text-ink lg:col-span-4">Site conditions we plan for</h2>
+      <dl class="rows lg:col-span-7 lg:col-start-6">{i.conditions.map((c) => <div><dt>{c.title}</dt><dd>{c.text}</dd></div>)}</dl>
     </div>
   </section>
 
@@ -71,27 +151,20 @@ const guide = Object.hasOwn(guides, i.slug) ? guides[i.slug as keyof typeof guid
     </section>
   )}
 
-  <section class="border-t border-line py-14 md:py-20">
-    <div class="wrap grid gap-10 lg:grid-cols-12">
-      <h2 class="t-h2 text-ink lg:col-span-4">Site conditions we plan for</h2>
-      <dl class="rows lg:col-span-7 lg:col-start-6">{i.conditions.map((c) => <div><dt>{c.title}</dt><dd>{c.text}</dd></div>)}</dl>
-    </div>
-  </section>
-
-  <section class="border-t border-line py-14 md:py-20">
-    <div class="wrap">
-      <h2 class="t-h2 text-ink">Parts for {midSentence(i.name)}</h2>
-      <div class="mt-6 border-b border-line"><FamilyRows families={cats} /></div>
-      <p class="mt-5"><a href="/products/" class="link">Search the full catalogue</a></p>
-    </div>
-  </section>
-
-  <section class="border-t border-line py-10">
-    <div class="wrap">
-      <h2 class="t-h3 text-ink">Other industries</h2>
-      <ul class="mt-3 flex flex-wrap gap-x-7 gap-y-1">
-        {others.map((o) => <li><a href={`/industries/${o.slug}/`} class="link inline-flex min-h-11 items-center">{o.name}</a></li>)}
-      </ul>
+  <section class="border-t border-line py-14 md:py-16">
+    <div class="wrap grid gap-x-16 gap-y-12 lg:grid-cols-12">
+      <div class="lg:col-span-6">
+        <h2 class="t-h3 text-ink">Guides and tools for your site</h2>
+        <ul class="linkrows mt-3 border-b border-line">
+          {help[i.slug].map((k) => <li><a href={pages[k][0]}><span class="row-name font-[600]">{pages[k][1]}</span></a></li>)}
+        </ul>
+      </div>
+      <div class="lg:col-span-6">
+        <h2 class="t-h3 text-ink">Other industries</h2>
+        <ul class="mt-3 flex flex-wrap gap-x-7 gap-y-1">
+          {others.map((o) => <li><a href={`/industries/${o.slug}/`} class="link inline-flex min-h-11 items-center">{o.name}</a></li>)}
+        </ul>
+      </div>
     </div>
   </section>
 

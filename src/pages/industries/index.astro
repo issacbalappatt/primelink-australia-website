@@ -2,17 +2,16 @@
 import Base from '../../layouts/Base.astro';
 import ShotHero from '../../components/ShotHero.astro';
 import CtaBand from '../../components/CtaBand.astro';
-import { industries } from '../../data/industries';
+import { industries, industryGroups } from '../../data/industries';
 import { applications } from '../../data/equipment';
-const groups = ['Energy and resources', 'Infrastructure and industry'] as const;
 ---
 
-<Base title="Industrial HVAC Parts by Industry" description="HVAC spare parts for oil and gas, LNG, mining, power, hydrogen and renewables, chemical, defence, telecoms, data centres, water and manufacturing." keywords={['industrial HVAC parts', 'hazardous area HVAC parts', 'offshore HVAC spares', 'data centre cooling spares']}>
-  <ShotHero title="Industries" lead="Each type of site is hard on HVAC in its own way. Choose yours to see the usual parts and what to include in a request." crumbs={[{ label: 'Industries' }]} image="scenes/unit" alt="Packaged HVAC unit of the type used for switchrooms and control rooms" />
+<Base title="Spare Parts for Mining, Oil and Gas and Data Centres" description="Spare parts and equipment for mining, oil and gas, LNG, power, hydrogen, data centres, water, chemical, defence and manufacturing sites in Australia." keywords={['mining spare parts', 'oil and gas spare parts', 'data centre parts', 'industrial spare parts']}>
+  <ShotHero title="Industries" lead="Every site wears out its machines in its own way. Choose yours to see the usual parts and what to include in a request." crumbs={[{ label: 'Industries' }]} image="scenes/unit" alt="Packaged HVAC unit of the type used for switchrooms and control rooms" />
 
   <section class="py-14 md:py-20">
-    <div class="wrap grid gap-x-14 gap-y-12 lg:grid-cols-2">
-      {groups.map((g) => (
+    <div class="wrap grid gap-x-14 gap-y-12 lg:grid-cols-3">
+      {industryGroups.map((g) => (
         <div>
           <h2 class="t-h2 text-ink">{g}</h2>
           <ul class="linkrows mt-5 border-b border-line">
@@ -29,7 +28,7 @@ const groups = ['Energy and resources', 'Infrastructure and industry'] as const;
     <div class="wrap grid gap-8 lg:grid-cols-12">
       <div class="lg:col-span-4">
         <h2 class="t-h2 text-ink">Buildings and spaces</h2>
-        <p class="mt-3 text-graphite">We quote HVAC parts for all of these, in every industry.</p>
+        <p class="mt-3 text-graphite">We quote cooling, heating and ventilation parts for all of these, in every industry.</p>
       </div>
       <ul class="columns-2 gap-x-8 text-graphite md:columns-3 lg:col-span-8">
         {applications.map((a) => <li class="break-inside-avoid py-1">{a}</li>)}

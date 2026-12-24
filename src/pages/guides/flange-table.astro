@@ -1,0 +1,229 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import DataTable from '../../components/DataTable.astro';
+import Faq from '../../components/Faq.astro';
+import NumTable from '../../components/NumTable.astro';
+import { flangeStandards, inches } from '../../data/flanges';
+import { site } from '../../config/site';
+
+const faq = [
+  { q: 'What is the difference between Table D and Table E flanges?', a: 'The outside diameter and the bolt circle are the same. Table E is for a higher pressure, so from DN100 most sizes have more holes or larger holes. At DN100, Table D has four holes and Table E has eight. Up to DN80, and at DN125, DN350, DN400 and DN500, the drilling is identical and only the thickness is different.' },
+  { q: 'Is AS 4087 PN16 the same as PN16?', a: 'No. AS 4087 is the Australian standard for waterworks, and its PN16 flange has the drilling of Table D. The European PN16 flange follows EN 1092-1. At DN100, the first has four holes on a 178 mm circle, and the second has eight holes on a 180 mm circle.' },
+  { q: 'Can I bolt a Class 150 flange to a Table E flange?', a: 'Not in most sizes. At DN100, Class 150 has a bolt circle of 190.5 mm and Table E has 178 mm. Use an adaptor flange or change one of the two flanges. Do not enlarge the holes.' },
+  { q: 'What does DN mean?', a: 'DN is the nominal size of the pipe in millimetres. It is a name, not a measurement: a DN100 steel pipe is 114.3 mm on the outside. DN100 is the same as 4 inch.' },
+];
+const schema = [{
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Flange finder',
+  url: new URL('/guides/flange-table/', site.url).href,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'AUD' },
+  description: 'Finds the flange standard and size from the number of holes and the bolt circle, and lists flanges that look almost the same.',
+  provider: { '@id': `${site.url}/#organization` },
+}];
+const traps = [
+  ['DN100', 'Table E and PN16', 'Both have eight 18 mm holes. The bolt circle is 178 mm on Table E and 180 mm on PN16.'],
+  ['DN125', 'Table D, Table E and PN16', 'Eight 18 mm holes on a 210 mm circle in all three. They bolt together, so check the thickness and the pressure before you use one for the other.'],
+  ['DN250', 'Table E and PN16', 'Twelve holes, and a bolt circle of 356 or 355 mm. The holes are 22 mm for M20 bolts, or 26 mm for M24 bolts.'],
+  ['DN350', 'Table D, Table E and PN16', 'The same 470 mm bolt circle and 26 mm holes, but twelve holes against sixteen.'],
+];
+---
+
+<Base ogImage="/og/flange-table.jpg"
+  title="Flange Table: Table D, Table E, PN16, Class 150"
+  description="Count the holes, measure the bolt circle and find your flange. Dimensions for AS 2129 Table D, E and F, AS 4087, PN16 and ASME Class 150 and 300, DN15 to DN600."
+  keywords={['flange table', 'Table E flange dimensions', 'Table D flange', 'AS 2129', 'AS 4087', 'flange size chart']}
+  schema={schema}
+>
+  <PageHero title="Flange table and flange finder" lead="Count the holes and measure the bolt circle. You see which flange it is, and which other flanges look almost the same." crumbs={[{ label: 'Guides', href: '/guides/' }, { label: 'Flange table' }]}>
+    <form id="ff" class="mt-8 grid max-w-4xl grid-cols-2 items-end gap-x-4 gap-y-4 md:gap-x-5 lg:grid-cols-4">
+      <label class="field"><span>Number of holes</span><select name="holes" class="input"><option>4</option><option selected>8</option><option>12</option><option>16</option><option>20</option><option>24</option></select></label>
+      <label class="field"><span>How you measured</span><select name="mode" class="input"><option value="pcd">Across the flange</option><option value="chord">Hole to next hole</option></select></label>
+      <label class="field"><span data-dist>Bolt circle in mm</span><input class="input tnum" type="number" name="dist" min="20" max="1000" step="0.1" value="178" inputmode="decimal" /></label>
+      <label class="field"><span>Outside (optional)</span><input class="input tnum" type="number" name="od" min="40" max="1100" step="0.1" inputmode="decimal" /></label>
+    </form>
+  </PageHero>
+
+  <section class="py-12 md:py-16">
+    <div class="wrap grid items-start gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <h2 class="t-h2 text-ink">What fits</h2>
+        <p id="ff-sum" class="mt-3 text-graphite" aria-live="polite">Eight holes on a 178 mm bolt circle: AS 2129 Table E, DN100.</p>
+        <div id="ff-list" class="rows mt-5"></div>
+      </div>
+      <div class="lg:col-span-5 lg:pl-6">
+        <svg id="ff-svg" viewBox="0 0 420 446" class="mx-auto w-full max-w-[26rem]" role="img" aria-label="Front view of the flange, to scale">
+          <circle data-od cx="210" cy="210" r="172" fill="#eef1f3" stroke="#0c1e2b" stroke-width="2" />
+          <circle data-pcd cx="210" cy="210" r="142" fill="none" stroke="#1d6fa5" stroke-width="1.5" stroke-dasharray="7 4 1.5 4" />
+          <circle data-bore cx="210" cy="210" r="80" fill="#fff" stroke="#0c1e2b" stroke-width="2" />
+          <g data-holes fill="#fff" stroke="#0c1e2b" stroke-width="2"></g>
+          <g data-dim stroke="#1d6fa5" stroke-width="1.5" fill="none"></g>
+          <text data-lab x="210" y="216" text-anchor="middle" font-size="17" font-weight="600" fill="#1d6fa5" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"></text>
+          <text data-sub x="210" y="434" text-anchor="middle" font-size="17" font-weight="600" fill="#0c1e2b"></text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-line bg-fog-2 py-14 md:py-16">
+    <div class="wrap grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-6">
+        <h2 class="t-h2 text-ink">How to measure a flange</h2>
+        <ol class="mt-5 grid list-decimal gap-3 pl-5 text-graphite marker:font-[600] marker:text-ink">
+          <li>Isolate and drain the line. You can measure most flanges without opening the joint.</li>
+          <li>Count the holes. The number is always a multiple of four.</li>
+          <li>Measure the bolt circle: from the left edge of one hole to the left edge of the hole opposite. That is the same as centre to centre.</li>
+          <li>If a pipe is in the way, measure between two holes side by side, again from left edge to left edge. Choose that option above, and the tool works out the circle.</li>
+          <li>Measure the outside diameter and one hole. Allow a few millimetres for paint and rust.</li>
+        </ol>
+      </div>
+      <div class="lg:col-span-6">
+        <h2 class="t-h2 text-ink">Flanges that look the same</h2>
+        <DataTable head={['Size', 'Mix-up', 'How to tell']} rows={traps} />
+      </div>
+    </div>
+  </section>
+
+  <section class="py-14 md:py-16" id="tables">
+    <div class="wrap">
+      <h2 class="t-h2 text-ink">Flange dimensions, DN15 to DN600</h2>
+      <p class="mt-3 max-w-[46rem] text-graphite">All sizes are in millimetres. The pressure is the usual limit at normal temperature. Hot service lowers it, so check the standard and the line specification.</p>
+      <div class="mt-6 flex flex-wrap gap-1" role="group" aria-label="Flange standard" data-tabs hidden>
+        {flangeStandards.map((s, n) => <button type="button" class="tab" data-tab={s.id} aria-pressed={n === 1 ? 'true' : 'false'}>{s.name}</button>)}
+      </div>
+      {flangeStandards.map((s) => (
+        <div class="mt-8" data-std={s.id} id={s.id}>
+          <div class="grid gap-x-12 gap-y-5 lg:grid-cols-12">
+            <div class="lg:col-span-4">
+              <h3 class="t-h3 text-ink">{s.full} flange dimensions</h3>
+              <p class="mt-3 text-graphite">{s.note}</p>
+              <p class="mt-3 text-graphite"><span class="font-[600] text-ink">Pressure:</span> {s.pressure}</p>
+            </div>
+            <div class="lg:col-span-8">
+              <NumTable
+                head={['DN', 'Inch', 'Outside', 'Bolt circle', 'Holes', 'Hole', 'Bolts']}
+                rows={s.rows.map(([dn, od, pcd, n, h, b]) => [dn, inches[dn], od, pcd, n, h, b])}
+              />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="border-t border-line bg-fog-2 py-14 md:py-16">
+    <div class="wrap grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-7"><Faq items={faq} title="Common questions" /></div>
+      <div class="lg:col-span-4 lg:col-start-9">
+        <h2 class="t-h3 text-ink">Next steps</h2>
+        <ul class="linkrows mt-3 border-b border-line">
+          <li><a href="/products/valves-flanges-gaskets/spiral-wound-gaskets/"><span class="row-name font-[600]">Read a spiral wound gasket</span></a></li>
+          <li><a href="/products/valves-flanges-gaskets/"><span class="row-name font-[600]">Valves, flanges and gaskets</span></a></li>
+          <li><a href="/guides/thread-chart/"><span class="row-name font-[600]">Thread finder: BSP, NPT, JIC or metric</span></a></li>
+          <li><a href="/products/pumps/slurry-pump-parts/"><span class="row-name font-[600]">Slurry pump parts</span></a></li>
+        </ul>
+        <p class="mt-6 text-[0.95rem] text-graphite">These tables help you to identify and order. For design work, use the current edition of the standard.</p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title="Need a flange, gasket or valve?" text="Send the size, the table or class, the material and the medium. A photo with a tape measure is enough to start." />
+</Base>
+
+<style>
+  .tab { min-height: 2.75rem; border: 1px solid var(--color-line); border-radius: var(--radius-btn); background: #fff; padding-inline: 0.95rem; font-weight: 560; color: var(--color-ink); cursor: pointer; }
+  .tab:hover { border-color: var(--color-ink); }
+  .tab[aria-pressed='true'] { border-color: var(--color-ink); background: var(--color-ink); color: #fff; }
+</style>
+
+<script>
+  import { boltCircle, findFlange, inches, type FlangeMatch } from '../../data/flanges';
+  const f = document.getElementById('ff') as HTMLFormElement;
+  const list = document.getElementById('ff-list')!;
+  const sum = document.getElementById('ff-sum')!;
+  const svg = document.getElementById('ff-svg')!;
+  const words: Record<number, string> = { 4: 'Four', 8: 'Eight', 12: 'Twelve', 16: 'Sixteen', 20: 'Twenty', 24: 'Twenty-four' };
+  const val = (n: string) => (f.elements.namedItem(n) as HTMLInputElement).value;
+  const mm = (v: number) => String(Math.round(v * 10) / 10);
+  const el = (tag: string, cls: string, text = '') => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };
+  const NS = 'http://www.w3.org/2000/svg';
+
+  /** Tables: one at a time, all of them without JavaScript. */
+  const tabs = document.querySelector<HTMLElement>('[data-tabs]')!;
+  const show = (id: string, dn?: number) => {
+    document.querySelectorAll<HTMLElement>('[data-std]').forEach((d) => {
+      d.hidden = d.dataset.std !== id;
+      d.querySelectorAll('tr.is-hit').forEach((r) => r.classList.remove('is-hit'));
+      if (!d.hidden && dn) d.querySelector(`tr[data-key="${dn}"]`)?.classList.add('is-hit');
+    });
+    tabs.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === id)));
+  };
+  tabs.hidden = false;
+  tabs.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-tab]'); if (b) show(b.dataset.tab!); });
+  /** An address such as #table-d opens that table. */
+  const fromHash = () => { const id = location.hash.slice(1); const has = !!id && !!document.querySelector(`[data-std="${CSS.escape(id)}"]`); if (has) show(id); return has; };
+
+  /** Front view to scale. Holes sit on both sides of the centre lines, as on a real pipe flange. */
+  const draw = (holes: number, pcd: number, m?: FlangeMatch) => {
+    const od = Number(val('od')) || m?.row[1] || pcd * 1.2;
+    const hole = m?.row[4] ?? pcd * 0.09;
+    const k = 372 / Math.max(od, pcd + hole * 1.6);
+    const set = (s: string, a: Record<string, number | string>) => { const n = svg.querySelector(s)!; for (const [x, y] of Object.entries(a)) n.setAttribute(x, String(y)); return n; };
+    set('[data-od]', { r: (od * k) / 2 });
+    set('[data-pcd]', { r: (pcd * k) / 2 });
+    set('[data-bore]', { r: Math.min((m ? m.row[0] : pcd * 0.6) * k, (pcd - hole * 2.4) * k) / 2 });
+    const at = (i: number) => { const a = ((i + 0.5) / holes) * 2 * Math.PI - Math.PI / 2; return [210 + (Math.cos(a) * pcd * k) / 2, 210 + (Math.sin(a) * pcd * k) / 2]; };
+    svg.querySelector('[data-holes]')!.replaceChildren(...Array.from({ length: holes }, (_, i) => { const c = document.createElementNS(NS, 'circle'); const [x, y] = at(i); c.setAttribute('cx', String(x)); c.setAttribute('cy', String(y)); c.setAttribute('r', String((hole * k) / 2)); return c; }));
+    const chord = val('mode') === 'chord';
+    const [a, b] = chord ? [at(holes - 1), at(0)] : [at(holes / 2 + Math.floor(holes / 4)), at(Math.floor(holes / 4))];
+    const line = document.createElementNS(NS, 'path');
+    line.setAttribute('d', `M${a[0]} ${a[1]}L${b[0]} ${b[1]}M${a[0] - 5} ${a[1]}h10M${a[0]} ${a[1] - 5}v10M${b[0] - 5} ${b[1]}h10M${b[0]} ${b[1] - 5}v10`);
+    svg.querySelector('[data-dim]')!.replaceChildren(line);
+    const [mx, my] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    set('[data-lab]', { x: mx, y: chord ? my + 30 : my + 6 }).textContent = `${mm(chord ? Number(val('dist')) : pcd)} mm`;
+    set('[data-sub]', {}).textContent = m ? `${m.std.name}, DN${m.row[0]}` : `${holes} holes`;
+    svg.setAttribute('aria-label', `Front view of a flange with ${holes} holes on a bolt circle of ${mm(pcd)} mm, to scale`);
+  };
+
+  const run = () => {
+    const holes = Number(val('holes'));
+    const chord = val('mode') === 'chord';
+    f.querySelector('[data-dist]')!.textContent = chord ? 'Hole to next hole in mm' : 'Bolt circle in mm';
+    const d = Number(val('dist'));
+    list.replaceChildren();
+    if (!(d > 0)) { sum.textContent = 'Enter the distance that you measured.'; return; }
+    const pcd = chord ? boltCircle(d, holes) : d;
+    const found = findFlange({ holes, pcd, od: Number(val('od')) || undefined });
+    draw(holes, pcd, found[0]);
+    const lead = `${words[holes]} holes on a ${mm(pcd)} mm bolt circle: `;
+    if (!found.length) { sum.textContent = `${lead}no match in these standards. Measure again, or send us a photo. It can be a JIS flange, an old British flange or a special size.`; return; }
+    const best = found[0];
+    sum.textContent = `${lead}${best.close ? `${best.std.full}, DN${best.row[0]}` : 'nothing fits exactly. These come closest'}.${found.length > 1 && best.close ? ' Check the others below, because they look almost the same.' : ''}`;
+    list.append(...found.map((m) => {
+      const [dn, od, p, n, h, b] = m.row;
+      const row = document.createElement('div');
+      const left = el('div', '');
+      left.append(el('span', 'block text-[1.15rem] font-[600] text-ink', `${m.std.name}, DN${dn}`), el('span', 'block text-[0.95rem] text-steel', `${inches[dn]} inch, ${m.std.full}`));
+      const right = el('div', 'text-graphite');
+      right.append(el('span', 'block tnum', `Bolt circle ${p} mm, outside ${od} mm, ${n} holes of ${h} mm for ${b} bolts.`), el('span', 'block', m.diff < 0.6 ? 'The bolt circle matches.' : `The bolt circle is ${mm(m.diff)} mm ${p > pcd ? 'larger' : 'smaller'} than yours.`));
+      const link = el('button', 'link mt-1 min-h-11 cursor-pointer text-left', `Show the ${m.std.name} table`) as HTMLButtonElement;
+      link.type = 'button';
+      link.addEventListener('click', () => { show(m.std.id, dn); document.getElementById('tables')!.scrollIntoView(); });
+      right.append(link);
+      row.append(left, right);
+      return row;
+    }));
+    if (best.close) show(best.std.id, best.row[0]);
+  };
+  f.addEventListener('input', run);
+  f.addEventListener('submit', (e) => e.preventDefault());
+  show('table-e');
+  run();
+  fromHash();
+  window.addEventListener('hashchange', fromHash);
+</script>

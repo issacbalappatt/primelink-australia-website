@@ -9,14 +9,16 @@ const get = (k) => (cfg.match(new RegExp(`\\b${k}: '([^']*)'`)) || [])[1] || '';
 const address = (cfg.match(/addressLines: \[([^\]]*)\]/) || [])[1]?.replace(/'/g, '') || 'Australia';
 const qr = fs.readFileSync(path.join(__dirname, 'qr.svg'), 'utf8');
 const families = [
-  ['Compressors', 'Reciprocating, scroll and screw compressors, valve plates, gaskets, oil and protection parts'],
-  ['Coils and heat exchangers', 'Evaporator and condenser coils, chilled water coils, plate and shell-and-tube exchangers'],
-  ['Fans, motors and drives', 'Axial and centrifugal fans, IEC and Ex motors, variable speed drives, belts and bearings'],
-  ['Controls', 'Controllers, sensors, transmitters, thermostats, pressure switches'],
-  ['Valves and refrigeration parts', 'TX valves, solenoid valves, filter driers, sight glasses, relief valves'],
-  ['Dampers', 'Fire, gas-tight and shut-off dampers, actuators, louvres, grilles'],
-  ['Filters', 'Panel, bag, HEPA and carbon filters, separators for salt air'],
-  ['Heaters and electrical', 'Duct heaters, elements, cut-outs, contactors, Ex enclosures and glands'],
+  ['Conveyors', 'Rollers, idler frames, pulleys, belt cleaners, skirting and belt'],
+  ['Crushing and digging', 'Crusher liners, screen panels, bucket teeth, undercarriage, wear plate'],
+  ['Bearings and drives', 'Roller bearings, housings, couplings, gearboxes, chain and belts'],
+  ['Hydraulics and air', 'Cylinders, seal kits, pumps, valves, hoses and air compressor parts'],
+  ['Pumps', 'Mechanical seals, impellers, liners, bearing assemblies, complete pumps'],
+  ['Valves and flanges', 'Valves, actuators, flanges, gaskets, stud bolts and fittings'],
+  ['Electrical and Ex', 'Ex boxes, glands, lighting, motors, starters, drives and switchgear'],
+  ['Instruments', 'Pressure, level, flow and temperature instruments, gas detectors'],
+  ['Data centres', 'CRAC unit parts, UPS batteries, rack PDUs, containment and sensors'],
+  ['HVAC and refrigeration', 'Compressors, coils, fans, valves, dampers, filters, heaters, controls'],
 ];
 const quote = [['Source', 'Original maker, authorised distributor or equivalent'], ['Price', 'For each item, with freight on its own line'], ['Lead time', 'Dispatch and delivery date'], ['Documents', 'Each certificate and report, listed by name'], ['Options', 'Original, equivalent and fastest, side by side']];
 const more = [['Obsolete parts', 'We search remaining stock and compare equivalents line by line for your engineering review.'], ['Shutdown lists', 'One quote for a mixed list. Parts packed and labelled by work order.'], ['Hazardous areas', 'Ex marking compared with your zone, gas group and temperature class before we quote.'], ['Testing and certification', 'IECEx and ATEX testing and certification support in association with Karandikar Laboratories.']];
@@ -40,7 +42,7 @@ footer dl{border:0;display:grid;grid-template-columns:repeat(2,auto);gap:2.6mm 1
 .qr{display:flex;gap:4mm;align-items:center;text-align:right;font-size:8.4pt;line-height:1.35}.qr svg{width:21mm;height:21mm;background:#fff;padding:1.2mm}
 small{display:block;font-size:7.2pt;color:#4c5c68;margin:3mm 0 0}
 </style></head><body>
-<div class="top"><img src="data:image/webp;base64,${b64('public/img/unit/closed-1600.webp')}"><div class="logo"><svg width="9.6mm" height="9.6mm" viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="#0c1e2b"/><path d="M8 22.5V9.5h8.2a4.6 4.6 0 0 1 0 9.2H12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="square"/><rect x="18.5" y="19.6" width="6" height="2.9" fill="#ff5a1f"/></svg><span><b>PRIMELINK</b><i>AUSTRALIA</i></span></div><h1>HVAC spare parts for mines, gas plants and industry</h1></div>
+<div class="top"><img src="data:image/webp;base64,${b64('public/img/range/closed-1600.webp')}"><div class="logo"><svg width="9.6mm" height="9.6mm" viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="#0c1e2b"/><path d="M8 22.5V9.5h8.2a4.6 4.6 0 0 1 0 9.2H12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="square"/><rect x="18.5" y="19.6" width="6" height="2.9" fill="#ff5a1f"/></svg><span><b>PRIMELINK</b><i>AUSTRALIA</i></span></div><h1>Spare parts and equipment for mines, gas plants and data centres</h1></div>
 <main><p class="lead">Send one part number, a photo of a nameplate or a complete list. You get one quote that shows the source, the price, the lead time and the documents for every line.</p>
 <div class="cols"><section><h2>Parts we supply</h2><dl class="f">${families.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><small>We are independent, not an agent for any maker unless we say so in writing. We quote alternatives only with your approval. The image is a computer model.</small></section>
 <div><section><h2>What every quote states</h2><dl class="q">${quote.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section><section><h2>More than one part</h2><dl class="m">${more.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section></div></div>

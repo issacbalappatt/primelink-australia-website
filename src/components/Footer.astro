@@ -13,7 +13,7 @@ const year = new Date().getFullYear();
     <div class="lg:col-span-4">
       <Logo tone="light" />
       <p class="mt-6 max-w-sm text-[0.95rem] leading-relaxed">
-        HVAC and refrigeration spare parts for mines, gas plants and industry, including Ex-certified parts for hazardous areas.
+        Spare parts and equipment for mines, oil and gas plants, data centres and industry, including Ex-certified parts for hazardous areas.
       </p>
       <p class="mt-6 text-[0.95rem]"><a href={`mailto:${site.contact.salesEmail}`} class="text-white underline underline-offset-4 hover:decoration-signal">{site.contact.salesEmail}</a></p>
       {site.contact.phone && <p class="mt-2 text-[0.95rem]"><a href={`tel:${site.contact.phone.replace(/\s/g, '')}`} class="text-white hover:underline">{site.contact.phone}</a></p>}
@@ -25,7 +25,9 @@ const year = new Date().getFullYear();
       <div>
         <p class="text-[0.95rem] font-[600] text-white">Products</p>
         <ul class="mt-4 grid gap-2.5 text-[0.9rem]">
-          {categories.map((c) => <li><a href={`/products/${c.slug}/`} class="hover:text-white">{c.name.replace(' and compressor parts', '')}</a></li>)}
+          {categories.filter((c) => c.range !== 'hvac').map((c) => <li><a href={`/products/${c.slug}/`} class="hover:text-white">{c.name}</a></li>)}
+          <li><a href="/products/hvac-refrigeration/" class="hover:text-white">HVAC and refrigeration</a></li>
+          <li><a href="/products/" class="hover:text-white">All products</a></li>
         </ul>
       </div>
       <div>

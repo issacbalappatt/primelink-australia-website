@@ -3,8 +3,18 @@ export interface Part {
   note: string;
 }
 
+/** Groups of families for the menu and the catalogue. */
+export type Range = 'mining' | 'process' | 'datacentre' | 'hvac';
+export const ranges: { id: Range; name: string; text: string }[] = [
+  { id: 'mining', name: 'Mining and mechanical', text: 'Parts that move, carry and wear.' },
+  { id: 'process', name: 'Oil, gas and process', text: 'Parts that hold pressure, measure and switch.' },
+  { id: 'datacentre', name: 'Data centres', text: 'Parts that keep servers cool and powered.' },
+  { id: 'hvac', name: 'HVAC and refrigeration', text: 'Parts for cooling, heating and ventilation.' },
+];
+
 export interface ProductCategory {
   slug: string;
+  range: Range;
   name: string;
   short: string;
   pageTitle: string;
@@ -19,7 +29,279 @@ export interface ProductCategory {
 
 export const categories: ProductCategory[] = [
   {
+    slug: 'conveyor-parts',
+    range: 'mining',
+    pageTitle: 'Conveyor parts: idlers, rollers and belt cleaners',
+    description: 'Request conveyor rollers, idler frames, pulleys, belt cleaners, skirting and belt for Australian mines, quarries and ports. See which measurements to send.',
+    name: 'Conveyor parts',
+    short: 'Idlers, rollers, pulleys, belt cleaners, skirting and belt for mines, quarries, ports and plants.',
+    icon: 'tabler:building-factory-2',
+    intro:
+      'A seized roller can cut a belt or start a fire. Send the belt width, the trough angle and the roller size, and we quote a part that fits the frame. For a complete run, send the idler list.',
+    parts: [
+      { name: 'Troughing idler sets', note: 'Frame and three rollers, by belt width and trough angle' },
+      { name: 'Carry, return and impact rollers', note: 'Steel, HDPE, rubber disc and composite shells' },
+      { name: 'Self-aligning idlers', note: 'Carry side and return side' },
+      { name: 'Pulleys and lagging', note: 'Drive, tail, bend and snub pulleys, rubber and ceramic lagging' },
+      { name: 'Primary and secondary belt cleaners', note: 'Complete units and replacement blades' },
+      { name: 'Skirting and dust seals', note: 'Rubber and polyurethane, by thickness and width' },
+      { name: 'Conveyor belt and fasteners', note: 'By strength, plies, cover grade and width' },
+      { name: 'Pull-wire and belt drift switches', note: 'Include the Ex marking for coal and grain' },
+      { name: 'Impact beds and slide bars', note: 'Bars and frames for loading points' },
+    ],
+    sendUs: [
+      'Belt width and trough angle',
+      'Roller diameter, face length and shaft diameter',
+      'Distance across the flats at the shaft end',
+      'Conveyor number and photos of the frame',
+    ],
+    standards: ['AS/NZS 4024.3610 and 4024.3611 (conveyor safety)', 'AS 1332 and AS 1333 (conveyor belting)', 'AS 4606 (fire-resistant, antistatic belting and accessories)'],
+    makes: ['PROK', 'Rulmeca', 'Flexco', 'Martin', 'Fenner', 'Sandvik'],
+  },
+  {
+    slug: 'crusher-screen-earthmoving-parts',
+    range: 'mining',
+    pageTitle: 'Crusher, screen and earthmoving wear parts',
+    description: 'Request crusher liners, screen panels, bucket teeth, track rollers and wear plate for Australian mines and quarries. Send the machine model and part number.',
+    name: 'Crusher, screen and earthmoving parts',
+    short: 'Crusher liners, screen panels, bucket teeth, undercarriage, wear plate and filters for fixed and mobile plant.',
+    icon: 'tabler:backhoe',
+    intro:
+      'Wear parts are used up on a schedule, so the order date matters as much as the price. Send the machine model, the serial number and the part number. If the number is worn off, measurements and photos are enough to start.',
+    parts: [
+      { name: 'Jaw plates, mantles and concaves', note: 'By crusher model and chamber profile' },
+      { name: 'Blow bars and impact liners', note: 'Manganese, chrome and ceramic insert types' },
+      { name: 'Screen panels and wire mesh', note: 'Polyurethane, rubber and steel, by aperture' },
+      { name: 'Bucket teeth, adapters and cutting edges', note: 'By tooth system and size' },
+      { name: 'Track rollers, idlers, sprockets and chains', note: 'By machine model and serial number' },
+      { name: 'Wear plate and chute liners', note: 'Quenched steel, carbide overlay, ceramic and rubber' },
+      { name: 'Engine, hydraulic and cab air filters', note: 'Original code or cross reference' },
+      { name: 'Radiator and oil cooler cores', note: 'By machine model and core size' },
+      { name: 'Cab air conditioning parts', note: 'Compressors, condensers, fans and controls' },
+    ],
+    sendUs: [
+      'Machine maker, model and serial number',
+      'Part number from the parts book, or the number cast into the part',
+      'Width, length, thickness and hole positions if there is no number',
+      'Quantity and the date of the next planned stop',
+    ],
+    standards: ['ASTM A128 (manganese steel castings)', 'ASTM A532 (abrasion-resistant cast irons)', 'EN 10204 type 3.1 (material certificate)'],
+    makes: ['Caterpillar', 'Komatsu', 'Hitachi', 'Liebherr', 'Metso', 'Sandvik', 'Terex', 'Epiroc'],
+  },
+  {
+    slug: 'bearings-drives',
+    range: 'mining',
+    pageTitle: 'Industrial bearings, couplings and gearbox parts',
+    description: 'Request spherical roller bearings, plummer blocks, couplings, gearboxes, chain and V-belts for Australian plant. Send the bearing number with every suffix.',
+    name: 'Bearings and drive parts',
+    short: 'Roller bearings, housings, couplings, gearboxes, chain, sprockets, belts and seals for conveyors, pumps, fans and mills.',
+    icon: 'tabler:settings',
+    intro:
+      'The number on a bearing tells almost everything, if you send all of it. The letters at the end show the bore, the clearance and the cage. A wrong suffix can mean an early failure.',
+    parts: [
+      { name: 'Spherical, cylindrical and tapered roller bearings', note: 'Send the complete number, for example 22220 EK/C3' },
+      { name: 'Ball bearings', note: 'Open, sealed and insulated types' },
+      { name: 'Plummer blocks and split bearings', note: 'Housing, adapter sleeve, seals and locating rings' },
+      { name: 'Slewing rings', note: 'For cranes, stackers and excavators' },
+      { name: 'Shaft couplings', note: 'Grid, gear, jaw, tyre and fluid couplings' },
+      { name: 'Gearboxes and geared motors', note: 'Complete units, gear sets, bearings and seals' },
+      { name: 'Roller chain and sprockets', note: 'By pitch, width and number of teeth' },
+      { name: 'V-belts, timing belts, pulleys and bushes', note: 'Matched sets for drives with several belts' },
+      { name: 'Oil seals and labyrinth seals', note: 'By shaft, housing and width' },
+    ],
+    sendUs: [
+      'Complete bearing number with every prefix and suffix',
+      'Machine, position and shaft speed',
+      'Gearbox plate: type, ratio, output speed and mounting position',
+      'For belts and chain: the code, the length and the number in the set',
+    ],
+    standards: ['ISO 15 (bearing dimensions)', 'ISO 281 (bearing life)', 'ISO 606 (roller chain)', 'ISO 4184 (V-belts)'],
+    makes: ['SKF', 'FAG', 'Timken', 'NSK', 'Cooper', 'SEW-Eurodrive', 'Flender', 'Fenner'],
+  },
+  {
+    slug: 'hydraulics-pneumatics',
+    range: 'mining',
+    pageTitle: 'Hydraulic cylinders, pumps, hoses and air parts',
+    description: 'Request hydraulic cylinders, seal kits, pumps, valves, hoses and air compressor parts for Australian mines and industry. See which sizes and codes to send.',
+    name: 'Hydraulic and pneumatic parts',
+    short: 'Cylinders, pumps, motors, valves, hoses, fittings, seals, filters and compressed air parts.',
+    icon: 'tabler:arrows-horizontal',
+    intro:
+      'For a cylinder, five measurements are enough to start: bore, rod, stroke, closed length and pin size. For a pump or a valve, copy the complete type code. One different letter can change the rotation or the voltage.',
+    parts: [
+      { name: 'Hydraulic cylinders and rods', note: 'Complete, or rods, barrels and glands' },
+      { name: 'Cylinder seal kits', note: 'By maker code, or by bore and rod size' },
+      { name: 'Piston, vane and gear pumps', note: 'Complete type code and direction of rotation' },
+      { name: 'Hydraulic motors', note: 'Gear, vane, orbital and piston types' },
+      { name: 'Directional, pressure and flow valves', note: 'Include the coil voltage and the plug type' },
+      { name: 'Hoses, fittings and adapters', note: 'Thread, hose size, length and working pressure' },
+      { name: 'Filters, accumulators and oil coolers', note: 'Elements, bladders, cores and fans' },
+      { name: 'Pneumatic cylinders, valves and air preparation', note: 'By maker code or ISO size' },
+      { name: 'Air compressor parts', note: 'Filters, separators, valves and sensors' },
+    ],
+    sendUs: [
+      'Type code from the label or the machine parts book',
+      'Bore, rod, stroke, closed length and pin sizes for a cylinder',
+      'Working pressure and fluid',
+      'Thread type and size, or a photo next to a ruler',
+    ],
+    standards: ['ISO 4413 (hydraulic systems)', 'ISO 4414 (pneumatic systems)', 'AS/NZS 3791 and ISO 18752 (hydraulic hose)', 'ISO 6162 (flange connections)'],
+    makes: ['Bosch Rexroth', 'Parker', 'Eaton', 'Danfoss', 'Enerpac', 'SMC', 'Festo', 'Atlas Copco'],
+  },
+  {
+    slug: 'pumps',
+    range: 'process',
+    pageTitle: 'Industrial pumps and pump spare parts',
+    description: 'Request slurry pump parts, impellers, mechanical seals, bearings and complete pumps for Australian mines and process plants. See what to copy from the plate.',
+    name: 'Pumps and pump parts',
+    short: 'Process, slurry, dewatering and dosing pumps, with mechanical seals, impellers, liners and repair kits.',
+    icon: 'tabler:droplet',
+    intro:
+      'Many pump failures start at the seal or the bearings. Send the pump model, the serial number and the impeller diameter from the nameplate, and tell us what the pump moves.',
+    parts: [
+      { name: 'Mechanical seals and seal kits', note: 'Cartridge, component and double seals' },
+      { name: 'Impellers, casings and wear rings', note: 'By model, material and impeller diameter' },
+      { name: 'Slurry pump liners and impellers', note: 'High-chrome iron and rubber' },
+      { name: 'Shafts, sleeves and bearing assemblies', note: 'Complete cartridges or single parts' },
+      { name: 'Diaphragm pump kits', note: 'Diaphragms, balls, seats and air valves' },
+      { name: 'Rotors and stators for progressive cavity pumps', note: 'By pump model and elastomer' },
+      { name: 'Dewatering and submersible pump parts', note: 'Impellers, wear plates, seals and cables' },
+      { name: 'Dosing pump parts', note: 'Pump heads, valves and tubing' },
+      { name: 'Complete pumps', note: 'For the same duty and the same connections' },
+    ],
+    sendUs: [
+      'Pump nameplate: maker, model and serial number',
+      'Impeller diameter, speed and motor output',
+      'Liquid, temperature, solids and pressure',
+      'Part number, or the item number on the sectional drawing',
+    ],
+    standards: ['ISO 2858 and ISO 5199 (process pumps)', 'API 610 and API 682 (oil and gas pumps and seals)', 'AS 2417 (pump acceptance tests)'],
+    makes: ['Warman', 'Grundfos', 'KSB', 'Goulds', 'Flygt', 'Wilden', 'Sulzer', 'Flowserve'],
+  },
+  {
+    slug: 'valves-flanges-gaskets',
+    range: 'process',
+    pageTitle: 'Industrial valves, flanges, gaskets and fittings',
+    description: 'Request industrial valves, flanges, gaskets and stud bolts for Australian oil and gas, mining and water sites. With material certificates where you need them.',
+    name: 'Valves, flanges and gaskets',
+    short: 'Gate, ball, butterfly, check and control valves, actuators, flanges, gaskets, stud bolts and pipe fittings.',
+    icon: 'tabler:circuit-valve',
+    intro:
+      'A valve must suit the pressure class, the material, the end connections and the medium. The data sheet has all four. Send it, or send a photo of the valve plate or a line from your valve list.',
+    parts: [
+      { name: 'Gate, globe and check valves', note: 'Cast steel, forged steel and stainless steel' },
+      { name: 'Ball valves', note: 'Floating and trunnion, soft or metal seat' },
+      { name: 'Butterfly and knife gate valves', note: 'For water, slurry and process duty' },
+      { name: 'Control valves and positioners', note: 'Complete valves, trims and repair kits' },
+      { name: 'Pressure relief and safety valves', note: 'Give the set pressure, the size and the medium' },
+      { name: 'Valve actuators and limit switch boxes', note: 'Pneumatic and electric, with the Ex marking if needed' },
+      { name: 'Flanges, forged and butt weld fittings', note: 'By size, class, schedule and material grade' },
+      { name: 'Gaskets', note: 'Spiral wound, ring joint and cut sheet' },
+      { name: 'Stud bolts and nuts', note: 'For example B7 and 2H, by diameter and length' },
+    ],
+    sendUs: [
+      'Valve tag, data sheet or a photo of the valve plate',
+      'Size, pressure class and end connections',
+      'Body, seat and trim material',
+      'Medium, temperature and pressure',
+      'Certificates that your site needs, for example EN 10204 3.1',
+    ],
+    standards: ['ASME B16.34, API 600 and API 6D (valves)', 'ASME B16.5, AS 2129 and AS 4087 (flanges)', 'ASME B16.20 (metallic gaskets)', 'API 607 (fire test for quarter-turn valves)', 'EN 10204 type 3.1 (material certificate)'],
+    makes: ['Fisher', 'Keystone', 'Velan', 'KITZ', 'Rotork', 'Samson', 'Crosby', 'Flexitallic'],
+  },
+  {
+    slug: 'electrical-ex-equipment',
+    range: 'process',
+    pageTitle: 'Electrical and hazardous area (Ex) equipment',
+    description: 'Request Ex junction boxes, cable glands, hazardous area lighting, motors, starters and obsolete PLC parts for Australian plants. Checked against your zone.',
+    name: 'Electrical and Ex equipment',
+    short: 'Ex junction boxes, cable glands, lighting, motors, starters, drives, switchgear and discontinued control parts.',
+    icon: 'tabler:bolt',
+    intro:
+      'In a hazardous area the marking decides, not the shape. Send the zone, the gas group and the temperature class with the part number. We compare the certificate with them before we quote.',
+    parts: [
+      { name: 'Ex junction boxes and control stations', note: 'Stainless steel and polyester, with terminals and glands' },
+      { name: 'Cable glands', note: 'Armoured and unarmoured, Ex d, Ex e and industrial' },
+      { name: 'Hazardous area lighting', note: 'LED floodlights, linear lights and portable lights' },
+      { name: 'Electric motors', note: 'Safe area and Ex, by frame, output, speed and mounting' },
+      { name: 'Starters, contactors and overloads', note: 'By maker code and coil voltage' },
+      { name: 'Variable speed drives and soft starters', note: 'Complete units, fans, boards and keypads' },
+      { name: 'Circuit breakers and switchgear parts', note: 'Current and discontinued ranges' },
+      { name: 'PLC modules and operator panels', note: 'Including discontinued series' },
+      { name: 'Plugs, sockets and decontactors', note: 'Industrial, mining and Ex types' },
+    ],
+    sendUs: [
+      'Part number, or a clear photo of the label',
+      'Zone, gas group and temperature class',
+      'Voltage, current, frequency and IP rating',
+      'Cable outside diameter and armour type for glands',
+    ],
+    standards: ['AS/NZS 60079 series and IECEx', 'AS/NZS 3000 (wiring rules)', 'AS/NZS 61439 (switchgear assemblies)', 'AS 60529 (IP ratings)'],
+    makes: ['ABB', 'Siemens', 'Schneider Electric', 'Allen-Bradley', 'Eaton', 'Stahl', 'Marechal', 'WEG'],
+  },
+  {
+    slug: 'process-instruments',
+    range: 'process',
+    pageTitle: 'Process instruments, transmitters and gas detectors',
+    description: 'Request pressure transmitters, gauges, thermocouples, flow meters and gas detectors for Australian plants. With calibration and Ex certificates where needed.',
+    name: 'Process instruments and gas detection',
+    short: 'Pressure, temperature, level and flow instruments, gas detectors, solenoid valves and instrument fittings.',
+    icon: 'tabler:gauge',
+    intro:
+      'An instrument code is long because it lists the range, the output, the connection and the certificate. Copy all of it, or send a photo of the tag plate. We check the calibration and the certificates that your loop needs.',
+    parts: [
+      { name: 'Pressure and differential pressure transmitters', note: 'Range, output, process connection and Ex marking' },
+      { name: 'Pressure and temperature gauges', note: 'Dial size, range, connection and filling' },
+      { name: 'Thermocouples, RTDs and thermowells', note: 'Type, length, sheath and head' },
+      { name: 'Level transmitters and switches', note: 'Radar, ultrasonic, float and capacitive' },
+      { name: 'Flow meters', note: 'Magnetic, ultrasonic, Coriolis and turbine' },
+      { name: 'Fixed and portable gas detectors', note: 'Sensors, calibration caps and spare cells' },
+      { name: 'Solenoid valves and coils', note: 'Include the voltage and the Ex marking' },
+      { name: 'Instrument valves, manifolds and tube fittings', note: 'Size, thread and material' },
+      { name: 'Load cells and vibration sensors', note: 'Capacity, sensitivity and cable length' },
+    ],
+    sendUs: [
+      'Complete model code from the tag plate',
+      'Range, units and output signal',
+      'Process connection and wetted material',
+      'Ex marking, and the calibration certificate that you need',
+    ],
+    standards: ['AS/NZS 60079 series and IECEx', 'AS/NZS 60079.29.1 (gas detectors)', 'IEC 61508 (functional safety)', 'EN 837 (pressure gauges)'],
+    makes: ['Rosemount', 'Endress+Hauser', 'Yokogawa', 'WIKA', 'VEGA', 'Honeywell', 'Dräger', 'ASCO'],
+  },
+  {
+    slug: 'data-centre-equipment',
+    range: 'datacentre',
+    pageTitle: 'Data centre cooling, power and rack parts',
+    description: 'Request CRAC unit parts, EC fans, UPS batteries, rack PDUs, containment and sensors for Australian data centres. For planned replacement and urgent faults.',
+    name: 'Data centre cooling and power',
+    short: 'CRAC and CRAH parts, UPS batteries and modules, rack PDUs, containment, sensors and liquid cooling parts.',
+    icon: 'tabler:server-2',
+    intro:
+      'A data centre has a spare cooling unit until the first one fails. After that, the part on the shelf decides. Send the unit model and the alarm code, and tell us how much redundancy is left.',
+    parts: [
+      { name: 'CRAC and CRAH unit parts', note: 'EC fans, compressors, valves, humidifier parts and controllers' },
+      { name: 'In-row and rear door cooler parts', note: 'Fans, pumps, coils and sensors' },
+      { name: 'Chiller and pump parts', note: 'Compressors, seals, valves and drives' },
+      { name: 'Liquid cooling parts', note: 'Couplings, hoses, manifolds, pumps and filters' },
+      { name: 'UPS batteries, fans and power modules', note: 'By UPS model and battery block code' },
+      { name: 'Rack PDUs and transfer switches', note: 'Basic, metered and switched' },
+      { name: 'Racks, containment and blanking panels', note: 'Doors, panels, brushes and seals' },
+      { name: 'Temperature, pressure and leak sensors', note: 'For the room, the rack and the pipework' },
+      { name: 'Air filters', note: 'By size, class and quantity for each change' },
+    ],
+    sendUs: [
+      'Unit maker, model and serial number',
+      'Alarm or error code',
+      'Quantity, and the redundancy that is left',
+      'Site access rules and the delivery window',
+    ],
+    standards: ['IEC 62040 (UPS)', 'IEC 60297 (19-inch racks)', 'ISO/IEC 22237 (data centre facilities)', 'AS/NZS 5149 (refrigerating systems)'],
+    makes: ['Stulz', 'Vertiv', 'Schneider Electric', 'Eaton', 'ebm-papst', 'Rittal', 'Legrand', 'Danfoss'],
+  },
+  {
     slug: 'compressors',
+    range: 'hvac',
     pageTitle: 'Industrial HVAC and refrigeration compressors',
     description: 'Request replacement compressors and service parts for mine switchrooms, LNG plants and analyser shelters. Identify the unit using both equipment labels.',
     name: 'Compressors and compressor parts',
@@ -49,6 +331,7 @@ export const categories: ProductCategory[] = [
   },
   {
     slug: 'coils-heat-exchangers',
+    range: 'hvac',
     pageTitle: 'Replacement HVAC coils and heat exchangers',
     description: 'Request a condenser coil, evaporator coil or heat exchanger for industrial HVAC equipment. Include dimensions, connection locations and coating requirements.',
     name: 'Coils and heat exchangers',
@@ -75,6 +358,7 @@ export const categories: ProductCategory[] = [
   },
   {
     slug: 'fans-motors',
+    range: 'hvac',
     pageTitle: 'Industrial HVAC fans, motors and drives',
     description: 'Request fan motors, complete fan assemblies and drives for Australian mine switchrooms and industrial cooling units. See which nameplate details to include.',
     name: 'Fans, motors and drives',
@@ -103,6 +387,7 @@ export const categories: ProductCategory[] = [
   },
   {
     slug: 'controls-instrumentation',
+    range: 'hvac',
     pageTitle: 'HVAC controllers, sensors and instrumentation',
     description: 'Identify HVAC controllers, sensors and switches for analyser shelters and control rooms. Request a quote with the original order code and revision.',
     name: 'Controls and instrumentation',
@@ -131,6 +416,7 @@ export const categories: ProductCategory[] = [
   },
   {
     slug: 'refrigeration-components',
+    range: 'hvac',
     pageTitle: 'Refrigeration valves, coils and filter driers',
     description: 'Request industrial refrigeration valves, solenoid coils, filter driers and service parts. Identify individual components using labels and connection details.',
     name: 'Valves and refrigeration components',
@@ -159,6 +445,7 @@ export const categories: ProductCategory[] = [
   },
   {
     slug: 'dampers-airflow',
+    range: 'hvac',
     pageTitle: 'Industrial HVAC dampers and actuators',
     description: 'Request HVAC damper assemblies, replacement actuators and intake louvres for industrial facilities. Include the original model and site specification.',
     name: 'Dampers and air distribution',
@@ -185,6 +472,7 @@ export const categories: ProductCategory[] = [
   },
   {
     slug: 'filters-air-quality',
+    range: 'hvac',
     pageTitle: 'Switchroom HVAC filters and air treatment',
     description: 'Request replacement filters for mine switchrooms, E-houses and analyser shelters. Specify each filter stage, frame dimensions and quantity per change.',
     name: 'Filters and air treatment',
@@ -211,6 +499,7 @@ export const categories: ProductCategory[] = [
   },
   {
     slug: 'heaters-electrical',
+    range: 'hvac',
     pageTitle: 'HVAC duct heaters and electrical spares',
     description: 'Request HVAC duct heaters, elements and electrical spares. Identify the assembly and individual component using nameplate details and equipment drawings.',
     name: 'Heaters and electrical parts',
@@ -238,4 +527,5 @@ export const categories: ProductCategory[] = [
   },
 ];
 
+export const inRange = (id: Range) => categories.filter((c) => c.range === id);
 export const getCategory = (slug: string) => categories.find((c) => c.slug === slug);

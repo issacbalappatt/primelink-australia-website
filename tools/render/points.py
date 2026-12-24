@@ -1,4 +1,6 @@
 """Project item anchors into the open frame and write them for the website."""
+import os
+_H = os.path.dirname(os.path.abspath(__file__)); _W = os.path.join(os.environ.get('RENDER_OUT', os.path.join(_H, 'work')), ''); _R = os.path.join(_H, '..', '..', '')
 import json
 from final import *
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -22,5 +24,5 @@ for k,pts in P.items():
         w=its[oi].ob.matrix_world @ C(p)
         q=world_to_camera_view(sc,cam.o,w); r.append([round(q.x,4),round(1-q.y,4)])
     out[k]={'crop':[round(x,4) for x in CROPS[k]],'label':r[0],'items':r[1:]}
-json.dump(out,open(F+'points.json','w'),indent=1)
+json.dump(out,open(_W + 'final/points.json','w'),indent=1)
 for k,v in out.items(): print(k,v)
