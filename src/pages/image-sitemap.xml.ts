@@ -1,5 +1,7 @@
 import type { APIRoute } from 'astro';
 import { site } from '../config/site';
+import { lineupGroups } from '../data/lineup';
+import { unitGroups } from '../data/unit';
 import { categories } from '../data/products';
 import { topics } from '../data/topics';
 import { industries } from '../data/industries';
@@ -8,12 +10,16 @@ import { pageImages } from '../data/page-images';
 
 const large = (key: string) => `/img/${key}-${key.startsWith('parts/') ? 1800 : 2000}.webp`;
 
+// Stage loads close-ups on selection. They belong to the interactive diagram.
+const closeUps = (dir: string, groups: { slug: string }[]) =>
+  groups.map(({ slug }) => `/img/${dir}/close/${slug}.webp`);
+
 /** Tells image search which rendered images belong to which page. */
 const pages: [string, string[]][] = [
-  ['/', ['/img/range/closed-2880.webp', '/img/range/open-2880.webp', '/img/scenes/nameplate-2000.webp']],
-  ['/products/hvac-refrigeration/', ['/img/unit/closed-2880.webp', '/img/unit/open-2880.webp']],
+  ['/', ['/img/range/closed-2880.webp', '/img/range/open-2880.webp', '/img/scenes/nameplate-2000.webp', '/img/scenes/exbox-2000.webp', ...closeUps('range', lineupGroups)]],
+  ['/products/hvac-refrigeration/', ['/img/unit/closed-2880.webp', '/img/unit/open-2880.webp', ...closeUps('unit', unitGroups)]],
   ['/products/', categories.map((c) => `/img/parts/${c.slug}-1800.webp`)],
-  ...categories.map((c): [string, string[]] => [`/products/${c.slug}/`, [`/img/parts/${c.slug}-1800.webp`, `/img/${c.range === 'hvac' ? 'unit' : 'range'}/close/${c.slug}.webp`]]),
+  ...categories.map((c): [string, string[]] => [`/products/${c.slug}/`, [`/img/parts/${c.slug}-1800.webp`]]),
   ...topics.map((t): [string, string[]] => [t.parent === 'equipment' ? `/equipment/${t.slug}/` : `/products/${t.parent}/${t.slug}/`, [`/img/parts/${t.image}-1800.webp`]]),
   ['/guides/hazardous-area-zones/', ['/img/scenes/exbox-2000.webp']],
   ['/quality/', ['/img/scenes/exbox-2000.webp']],
