@@ -124,19 +124,28 @@ const schema = [{
     <div class="wrap grid gap-x-16 gap-y-10 lg:grid-cols-12">
       <div class="lg:col-span-4">
         <h2 class="t-h2 text-ink">Your critical spares list</h2>
-        <p class="mt-4 text-graphite">Add parts one by one, then download the list for Excel or send it to us for a quote. The list stays in this browser. We do not see it until you send it.</p>
+        <p class="mt-4 text-graphite">Add one part at a time. The planning CSV includes your costs. The quote uses only part names and quantities. Check the quantities against stock on hand before sending.</p>
         <p class="mt-4"><a class="link" href="/downloads/critical-spares-list.csv" download>Download an empty list (CSV)</a></p>
       </div>
       <div class="lg:col-span-8">
         <p id="cs-empty" class="border-t-2 border-ink pt-4 text-graphite">No parts yet. Use “Add it to my list” above.</p>
         <div id="cs-list" hidden>
           <ul id="cs-items" class="border-t-2 border-ink"></ul>
+          <p id="cs-scope" class="mt-5 text-graphite"></p>
+          <div id="cs-file" class="mt-4" hidden>
+            <p class="text-graphite">This list is too long to fill in the form automatically. Download the quote CSV, check the quantities, then attach the file to your request.</p>
+            <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <button id="cs-rfq-csv" type="button" class="btn btn-primary">Download quote CSV</button>
+              <a class="link inline-flex min-h-11 items-center" href="/request-a-quote/?category=mixed#quote-attachments">Open the form to attach the CSV</a>
+            </div>
+          </div>
           <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             <a id="cs-quote-list" href="/request-a-quote/" class="btn btn-primary">Ask for a quote for the list</a>
-            <button id="cs-csv" type="button" class="btn btn-outline">Download as CSV</button>
+            <button id="cs-csv" type="button" class="btn btn-outline">Download planning CSV</button>
             <button id="cs-clear" type="button" class="link py-2">Clear the list</button>
           </div>
         </div>
+        <p id="cs-unsaved" class="mt-4 text-graphite" role="alert" hidden>Changes could not be saved in this browser. Download the planning CSV before leaving the page.</p>
         <p id="cs-said" class="sr-only" role="status"></p>
       </div>
     </div>
@@ -208,7 +217,7 @@ const schema = [{
   .cs-line b { position: absolute; bottom: 0; width: 1.5px; background: var(--color-ink); }
   .cs-line b::before { content: ''; position: absolute; top: 0; left: -3.75px; width: 9px; height: 9px; border-radius: 50%; background: var(--color-ink); }
   .cs-line i { position: absolute; height: 0.8rem; min-width: 2px; background: var(--color-air); opacity: 0.8; }
-  .cs-item { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1.5rem; border-bottom: 1px solid var(--color-line); padding-block: 0.85rem; }
+  .cs-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; overflow-wrap: anywhere; gap: 0.25rem 1.5rem; border-bottom: 1px solid var(--color-line); padding-block: 0.85rem; }
   @media (max-width: 47.99rem) {
     .cs-fields > label { grid-template-columns: 1fr 10.4rem; gap: 0.75rem; }
     .cs-num { grid-template-columns: 5.6rem 1fr; }
@@ -218,6 +227,7 @@ const schema = [{
 </style>
 
 <script>
+  import { spareQuote, quoteCsv, sparesCsv } from '../../data/spares-quote';
   import { about, examples, failures, often, sparePlan, tableRow, timeline, verdict, type SpareCase } from '../../data/spares';
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const form = $<HTMLFormElement>('cs');
@@ -228,8 +238,15 @@ const schema = [{
   interface Item { part: string; keep: number; c: SpareCase }
   const store = 'primelink-spares';
   let items: Item[] = [];
-  try { const v = JSON.parse(localStorage.getItem(store) ?? '[]'); if (Array.isArray(v)) items = v.filter((x) => x?.c && x.keep >= 0).slice(0, 50); } catch { /* the list then starts empty */ }
-  const save = () => { try { localStorage.setItem(store, JSON.stringify(items)); } catch { /* private window: the list lasts until the page closes */ } };
+  try { const v = JSON.parse(localStorage.getItem(store) ?? '[]'); if (Array.isArray(v)) items = v.filter((x) => x?.c && typeof x.part === 'string' && Number.isInteger(x.keep) && x.keep >= 0); } catch { /* the list then starts empty */ }
+  const save = () => {
+    try {
+      localStorage.setItem(store, JSON.stringify(items));
+      $('cs-unsaved').hidden = true;
+    } catch {
+      $('cs-unsaved').hidden = false;
+    }
+  };
 
   const read = (): SpareCase | null => {
     let ok = true;
@@ -245,17 +262,12 @@ const schema = [{
     return ok ? (c as unknown as SpareCase) : null;
   };
   const partName = () => field('part').value.trim() || 'Spare part';
-  const quoteUrl = (list: { part: string; keep: number }[]) => {
-    const q = new URLSearchParams({ category: 'mixed' });
-    for (const i of list) { q.append('line', i.part); q.append('qty', String(Math.max(1, i.keep))); }
-    return `/request-a-quote/?${q}`;
-  };
-
   let now: Item | null = null;
   const run = () => {
     const c = read();
     const add = $<HTMLButtonElement>('cs-add');
     add.disabled = !c;
+    $('cs-quote').hidden = !c;
     if (!c) {
       now = null;
       $('cs-title').textContent = 'Check the numbers';
@@ -285,7 +297,7 @@ const schema = [{
     }));
     $('cs-span').textContent = `The line shows ${t.label}: ${often(failures(c))} a part fails, and a new one takes ${c.weeks} ${c.weeks === 1 ? 'week' : 'weeks'}.`;
     line.setAttribute('aria-label', $('cs-span').textContent!);
-    $<HTMLAnchorElement>('cs-quote').href = quoteUrl([now]);
+    $<HTMLAnchorElement>('cs-quote').href = spareQuote([now]).href!;
   };
 
   const show = () => {
@@ -302,8 +314,17 @@ const schema = [{
       li.append(text, del);
       return li;
     }));
-    const wanted = items.filter((i) => i.keep);
-    $<HTMLAnchorElement>('cs-quote-list').href = quoteUrl(wanted.length ? wanted : items);
+    const { href, omitted, priceOneEach } = spareQuote(items);
+    const link = $<HTMLAnchorElement>('cs-quote-list');
+    link.hidden = !href;
+    if (href) link.href = href;
+    else link.removeAttribute('href');
+    $('cs-file').hidden = href !== null;
+    const scope = $('cs-scope');
+    scope.hidden = !omitted && !priceOneEach;
+    scope.textContent = priceOneEach
+      ? 'The calculator suggests holding none of these parts. The quote asks for a price for one of each.'
+      : 'The quote includes only parts with a suggested stock quantity above zero. The planning CSV includes every part.';
   };
   $('cs-add').addEventListener('click', () => {
     if (!now) return;
@@ -315,16 +336,18 @@ const schema = [{
     $('my-list').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
   $('cs-clear').addEventListener('click', () => { items = []; save(); show(); $('cs-said').textContent = 'The list is empty.'; $('cs-add').focus(); });
-  $('cs-csv').addEventListener('click', () => {
-    // A leading = + - or @ would run as a formula in Excel.
-    const cell = (v: string | number) => `"${String(v).replace(/^([=+\-@\t])/, "'$1").replace(/"/g, '""')}"`;
-    const head = ['Part', 'Keep on the shelf', 'Machines that use it', 'Years between failures', 'Normal order time (weeks)', 'Days to run again with an empty shelf', 'Cost of one day stopped (A$)', 'Price each (A$)', 'Holding cost (% a year)'];
-    const rows = items.map((i) => [i.part, i.keep, i.c.installed, i.c.years, i.c.weeks, i.c.days, i.c.dayCost, i.c.price, Math.round(i.c.holding * 1000) / 10]);
+  const download = (csv: string, filename: string) => {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(['\ufeff', [head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
-    a.download = 'critical-spares-list.csv';
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = filename;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  $('cs-rfq-csv').addEventListener('click', () => download(quoteCsv(items), 'spares-quote.csv'));
+  $('cs-csv').addEventListener('click', () => {
+    const head = ['Part', 'Keep on the shelf', 'Machines that use it', 'Years between failures', 'Normal order time (weeks)', 'Days to run again with an empty shelf', 'Cost of one day stopped (A$)', 'Price each (A$)', 'Holding cost (% a year)'];
+    const rows = items.map((i) => [i.part, i.keep, i.c.installed, i.c.years, i.c.weeks, i.c.days, i.c.dayCost, i.c.price, Math.round(i.c.holding * 1000) / 10]);
+    download(sparesCsv([head, ...rows]), 'critical-spares-list.csv');
   });
 
   document.querySelectorAll<HTMLButtonElement>('#cs [data-example]').forEach((b) => b.addEventListener('click', () => {
