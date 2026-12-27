@@ -74,17 +74,24 @@ const help: Record<string, (keyof typeof pages)[]> = {
 };
 
 const guide = Object.hasOwn(guides, i.slug) ? guides[i.slug as keyof typeof guides] : null;
+// The offshore guide lists overlapping scopes (actuator or complete damper).
+const shutdown = guide && (i.slug === 'mining-minerals' || i.slug === 'lng-gas-processing') ? guide : null;
+const list = new URLSearchParams({ category: 'mixed' });
+shutdown?.lines.forEach(({ part }) => list.append('line', shutdown.context + ' / ' + part));
 
 ---
 
-<Base title={title} description={`${i.short} See the source, the price and the lead time for every part.`} keywords={i.keywords}>
+<Base title={title} description={shutdown?.description ?? `${i.short} See the source, the price and the lead time for every part.`} keywords={i.keywords}>
   <ShotHero title={heading} lead={i.short} crumbs={[{ label: 'Industries', href: '/industries/' }, { label: i.name }]} {...pageImages[i.slug]}>
     <a href="/request-a-quote/" class="btn btn-primary mt-7">Request a quote</a>
   </ShotHero>
 
   <section class="py-14 md:py-20">
     <div class="wrap grid gap-12 lg:grid-cols-12">
-      <p class="t-lead text-ink lg:col-span-6">{i.intro}</p>
+      <div class="lg:col-span-6">
+        <p class="t-lead text-ink">{i.intro}</p>
+        {guide && <a class="link mt-4 inline-flex min-h-11 items-center" href="#parts-guide">{guide.heading} checklist</a>}
+      </div>
       <div class="lg:col-span-5 lg:col-start-8">
         <h2 class="t-h3 text-ink">You can ask us for</h2>
         <ul class="mt-3 border-b border-line">{i.focus.map((f) => <li class="border-t border-line py-2.5 text-graphite">{f}</li>)}</ul>
@@ -143,10 +150,16 @@ const guide = Object.hasOwn(guides, i.slug) ? guides[i.slug as keyof typeof guid
             </div>
           ))}
         </dl>
+        {shutdown && (
+          <div class="mt-6">
+            <a class="btn btn-primary" href={`/request-a-quote/?${list}`}>Start a quote with all three parts</a>
+            <p class="mt-3 max-w-3xl text-steel">Each row starts at one. Remove any parts you don’t need, set the quantities and add the equipment tags and required date in Notes.</p>
+          </div>
+        )}
         {i.slug === 'offshore-platforms' && (
           <p class="mt-6 text-steel">For hazardous areas, review the <a class="link" href="/insights/replacing-ex-rated-fan-motors/">fan motor identification checklist</a> and list the <a class="link" href="/insights/documentation-pack-checklist/">documents your site requires</a>.</p>
         )}
-        <p class="mt-6 text-steel">For several items, <a class="link" href="/request-a-quote/?category=mixed">attach a shutdown spares list</a> with quantities and required dates. For a discontinued model, see <a class="link" href="/services/obsolete-parts/">obsolete part sourcing</a>.</p>
+        <p class="mt-6 text-steel">Already have a list? <a class="link" href="/request-a-quote/?category=mixed#quote-attachments">Attach your shutdown spreadsheet</a>. For a discontinued model, see <a class="link" href="/services/obsolete-parts/">obsolete part sourcing</a>.</p>
       </div>
     </section>
   )}
