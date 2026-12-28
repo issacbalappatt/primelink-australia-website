@@ -73,6 +73,33 @@ const schema = [{
     </div>
   </section>
 
+  {s.slug === 'obsolete-parts' && (
+    <section class="border-t border-line py-14 md:py-20" aria-labelledby="hvac-search">
+      <div class="wrap grid gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-4">
+          <h2 id="hvac-search" class="t-h2 text-ink">Identify a discontinued HVAC part</h2>
+          <p class="mt-4 text-graphite">The unit serial number helps identify the original build. If someone has replaced a component since then, include its current label as well.</p>
+        </div>
+        <dl class="rows lg:col-span-7 lg:col-start-6">
+          <div>
+            <dt>Mine switchroom fan motor</dt>
+            <dd>
+              Match the motor plate to the fan assembly. Include the shaft diameter and mounting details if the existing impeller must stay.
+              <a class="link mt-2 flex min-h-11 w-fit items-center" href="/request-a-quote/?request=obsolete&category=fans-motors&part=Mine%20switchroom%20%2F%20Fan%20motor">Request a fan motor search</a>
+            </dd>
+          </div>
+          <div>
+            <dt>Analyser shelter HVAC controller</dt>
+            <dd>
+              Record the controller order code and hardware revision. Identify the display and input modules you need to keep, and attach the wiring diagram if available.
+              <a class="link mt-2 flex min-h-11 w-fit items-center" href="/request-a-quote/?request=obsolete&category=controls-instrumentation&part=Analyser%20shelter%20%2F%20HVAC%20controller">Request a controller search</a>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  )}
+
   {s.steps && (
     <section class="border-y border-line bg-fog-2 py-14 md:py-20">
       <div class="wrap grid gap-8 lg:grid-cols-12">

@@ -50,7 +50,18 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
             </details>
             <div id="obsolete-help" hidden class="mt-4 rounded-[var(--radius-card)] border border-line bg-fog-2 p-4">
               <p class="font-semibold text-ink">Discontinued part search</p>
-              <p class="mt-2 text-steel">Include the full model suffix and a photo of the original label. In Notes, tell us whether you need an exact match or can consider alternatives for site approval.</p>
+              <p class="mt-2 text-steel">Include the full code, suffix and revision from the part label. Attach a photo if you have one.</p>
+              <label class="field mt-4">
+                <span>What can we quote? (optional)</span>
+                <select class="input" name="topic" disabled aria-describedby="replacement-note">
+                  <option value="Discontinued part search">Not specified</option>
+                  <option value="Discontinued part search - exact match only">Exact match only</option>
+                  <option value="Discontinued part search - original or maker’s successor for site review">Original or successor</option>
+                  <option value="Discontinued part search - alternatives for site review">Alternatives for review</option>
+                  <option value="Discontinued part search - check restrictions for each line">Varies by item</option>
+                </select>
+              </label>
+              <p id="replacement-note" class="mt-2 text-steel">A successor is the maker’s replacement. Your site still needs to approve any change. If requirements vary, mark each part in Notes or on your spreadsheet.</p>
             </div>
             <div id="lines" class="mt-6 grid gap-4">
               <div class="line grid gap-3 rounded-[var(--radius-card)] border border-line p-4 md:grid-cols-[1.2fr_1fr_1.6fr_5rem_auto] md:items-end md:border-0 md:p-0" data-line>
@@ -332,14 +343,10 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
   family.addEventListener('change', updateHelp);
   updateHelp();
 
-  const obsolete = params.get('request') === 'obsolete';
-  if (obsolete) {
-    document.getElementById('obsolete-help')!.hidden = false;
-    const topic = document.createElement('input');
-    topic.type = 'hidden';
-    topic.name = 'topic';
-    topic.value = 'Discontinued part search';
-    form.append(topic);
+  if (params.get('request') === 'obsolete') {
+    const panel = document.getElementById('obsolete-help')!;
+    panel.hidden = false;
+    panel.querySelector<HTMLSelectElement>('select[name="topic"]')!.disabled = false;
   }
 
   initForm(form, {

@@ -129,3 +129,21 @@ test('GET cannot send and best-effort IP limit rejects the sixth request', async
     assert.equal((await run(form(), env, { 'CF-Connecting-IP': '192.0.2.1' })).status, 429);
   } finally { globalThis.fetch = realFetch; }
 });
+
+test('discontinued RFQ keeps the sourcing restriction separate from the part code and notes', async () => {
+  const fd = form({ form: 'Request for quote', company: 'Test Company', country: 'Australia',
+    topic: 'Discontinued part search - exact match only', notes: 'Keep the display',
+    'line_part[]': 'CTRL-01/B', 'line_desc[]': 'Analyser shelter / HVAC controller' });
+  fd.delete('message');
+  let text;
+  globalThis.fetch = async (_url, options) => {
+    text = JSON.parse(options.body).text;
+    return Response.json({ id: 'discontinued-test' });
+  };
+  try {
+    assert.equal((await run(fd)).status, 200);
+    assert.ok(text.includes('Topic: Discontinued part search - exact match only'));
+    assert.ok(text.includes('Notes: Keep the display'));
+    assert.ok(text.includes('CTRL-01/B | Analyser shelter / HVAC controller'));
+  } finally { globalThis.fetch = realFetch; }
+});
