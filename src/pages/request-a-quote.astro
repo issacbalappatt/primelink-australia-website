@@ -5,6 +5,7 @@ import PageHero from '../components/PageHero.astro';
 import { site } from '../config/site';
 import { categories } from '../data/products';
 
+const makers = [...new Set(categories.flatMap(category => category.makes))].sort();
 const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test report', 'Material certificate (3.1)', 'Certificate of origin', 'Not sure yet'];
 ---
 
@@ -63,10 +64,13 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
               </label>
               <p id="replacement-note" class="mt-2 text-steel">A successor is the maker’s replacement. Your site still needs to approve any change. If requirements vary, mark each part in Notes or on your spreadsheet.</p>
             </div>
+            <datalist id="quote-makers">
+              {makers.map(name => <option value={name} />)}
+            </datalist>
             <div id="lines" class="mt-6 grid gap-4">
               <div class="line grid gap-3 rounded-[var(--radius-card)] border border-line p-4 md:grid-cols-[1.2fr_1fr_1.6fr_5rem_auto] md:items-end md:border-0 md:p-0" data-line>
                 <label class="field"><span>Part number</span><input name="line_part[]" class="input" autocomplete="off" /></label>
-                <label class="field"><span>Maker</span><input name="line_maker[]" class="input" autocomplete="off" /></label>
+                <label class="field"><span>Maker</span><input name="line_maker[]" list="quote-makers" class="input" autocomplete="off" /></label>
                 <label class="field"><span>Description</span><input name="line_desc[]" class="input" autocomplete="off" /></label>
                 <label class="field"><span>Qty</span><input name="line_qty[]" type="number" min="1" value="1" class="input" /></label>
                 <button type="button" class="remove-line grid size-11 place-items-center rounded-[var(--radius-btn)] text-steel hover:bg-fog hover:text-ink" aria-label="Remove this line" hidden>
@@ -174,6 +178,7 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
 </Base>
 
 <script>
+  import { quotePart } from '../utils/quote-part';
   import { initForm } from '../scripts/forms';
 
   const form = document.getElementById('rfq-form') as HTMLFormElement;
@@ -302,10 +307,10 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
 
   // Keep the equipment maker separate from the part number or description.
   const params = new URLSearchParams(location.search);
-  const maker = params.get('make');
+  const makers = Array.from(form.querySelectorAll<HTMLOptionElement>('#quote-makers option'), option => option.value);
+  const { maker, part } = quotePart(params, makers);
   const makerInput = template.querySelector<HTMLInputElement>('[name="line_maker[]"]');
-  if (maker && makerInput && !makerInput.value) makerInput.value = maker.trim().slice(0, 100);
-  const part = params.get('part');
+  if (maker && makerInput && !makerInput.value) makerInput.value = maker;
   const cat = params.get('category');
   if (part) {
     const looksLikeNumber = /\d/.test(part) && part.trim().split(/\s+/).length <= 2;
