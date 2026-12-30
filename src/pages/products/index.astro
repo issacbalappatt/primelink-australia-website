@@ -247,7 +247,7 @@ const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort
       : hasGuide ? 'Use the checklist above or request a quote below' : '';
     empty.classList.toggle('hidden', hits.length > 0 || hasGuide);
     rfq.href = quote('', part);
-    rfq.textContent = maker ? 'Request a quote for ' + maker + ' parts' : 'Request a quote';
+    rfq.setAttribute('aria-label', maker ? 'Request a quote for ' + maker + ' parts' : 'Request a quote');
     list.classList.toggle('hidden', hits.length === 0);
     for (const { row, title, detail, value } of hits) {
       const item = document.createElement('li');
