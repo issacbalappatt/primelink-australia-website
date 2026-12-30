@@ -67,9 +67,10 @@ const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort
     <div class="wrap">
       <p id="search-count" class="t-label"></p>
       <ul id="search-list" class="mt-4 divide-y divide-line border-y border-line"></ul>
-      <div id="search-empty" class="hidden rounded-[var(--radius-card)] bg-fog p-8">
-        <p class="t-h3 text-ink">No matching part type in the catalogue</p>
-        <p class="mt-2 text-steel">Check the spelling or use the code from the equipment label. You can attach a photo to your quote request.</p>
+      <div id="search-empty" class="hidden rounded-[var(--radius-card)] bg-fog p-5 md:p-8">
+        <p class="t-h3 text-ink">Need help identifying the part?</p>
+        <p class="mt-2 text-steel">Try a longer code or a part type. If the label is worn, send the characters you can read and the equipment model.</p>
+        <a id="search-photo" class="link mt-2 inline-flex min-h-11 items-center" href="/request-a-quote/#quote-attachments">Attach a label photo to your request</a>
       </div>
       <div class="mt-5 flex flex-wrap items-center gap-4">
         <a id="search-rfq" href="/request-a-quote/" class="btn btn-primary">Request a quote</a>
@@ -163,6 +164,8 @@ const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort
 <script is:inline type="application/json" id="part-index" set:html={JSON.stringify(index)} />
 
 <script>
+  import { makerLookup } from '../../utils/quote-part';
+
   type Row = { name: string; pageTitle: string; short: string; slug: string; makes: string[]; parts: { name: string; note: string }[] };
   const data: Row[] = JSON.parse(document.getElementById('part-index')?.textContent || '[]');
   const input = document.getElementById('cat-search') as HTMLInputElement | null;
@@ -173,10 +176,11 @@ const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort
   const rfq = document.getElementById('search-rfq') as HTMLAnchorElement;
 
   const photo = document.getElementById('photo-rfq') as HTMLAnchorElement;
+  const searchPhoto = document.getElementById('search-photo') as HTMLAnchorElement;
   const obsolete = document.querySelectorAll<HTMLAnchorElement>('a[data-obsolete]');
 
   const normalise = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '');
-  const makers = new Map(data.flatMap(row => row.makes.map(m => [normalise(m), m] as const)));
+  const lookup = makerLookup(data.flatMap(row => row.makes));
 
   const guides = document.getElementById('application-guides')!;
   const guideLinks = guides.querySelectorAll<HTMLElement>('[data-guide]');
@@ -200,19 +204,9 @@ const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort
     const q = input?.value.trim() || '';
     const hasGuide = showGuides(normalise(q).length >= 2 ? q : '');
     list.replaceChildren();
-    // Match whole words at the start only. Preserve punctuation and case in part numbers.
-    const words = q.split(/\s+/);
-    let maker = '';
-    let part = q;
-    for (let n = Math.min(2, words.length); n > 0; n--) {
-      const match = makers.get(normalise(words.slice(0, n).join(' ')));
-      if (match) {
-        maker = match;
-        part = words.slice(n).join(' ');
-        break;
-      }
-    }
-    const terms = part.split(/\s+/).map(normalise).filter(Boolean);
+    const { maker, part } = lookup(q);
+    // A one-character fragment can match dozens of unrelated descriptions.
+    const terms = normalise(part).length < 2 ? [] : part.split(/\s+/).map(normalise).filter(Boolean);
     const quote = (slug: string, value: string, discontinued = false) => {
       const params = new URLSearchParams();
       if (maker) params.set('make', maker);
@@ -222,7 +216,7 @@ const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort
       return '/request-a-quote/' + (params.toString() ? '?' + params.toString() : '');
     };
     // Keep both routes usable before a search and reset them when the query is cleared.
-    photo.href = quote('', part) + '#quote-attachments';
+    photo.href = searchPhoto.href = quote('', part) + '#quote-attachments';
     obsolete.forEach(link => { link.href = quote('', part, true); });
     if (normalise(q).length < 2) {
       section.classList.add('hidden');
@@ -232,9 +226,10 @@ const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort
     const byMake = !!maker && !part;
     let hits = families.flatMap(row => {
       if (byMake) return [{ row, title: row.name, detail: 'View typical parts', value: '' }];
+      if (!terms.length) return [];
       return row.parts.filter(p => {
         const fields = [p.name, p.note, row.name, ...row.makes].map(normalise);
-        return terms.length && terms.every(t => fields.some(f => f.includes(t)));
+        return terms.every(t => fields.some(f => f.includes(t)));
       }).map(p => ({ row, title: p.name, detail: row.name + ', ' + p.note, value: p.name }));
     });
     // A family description can match even when no specific part does.
@@ -252,7 +247,7 @@ const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort
       : hasGuide ? 'Use the checklist above or request a quote below' : '';
     empty.classList.toggle('hidden', hits.length > 0 || hasGuide);
     rfq.href = quote('', part);
-    rfq.textContent = maker ? 'Request a ' + maker + ' quote' : 'Request a quote';
+    rfq.textContent = maker ? 'Request a quote for ' + maker + ' parts' : 'Request a quote';
     list.classList.toggle('hidden', hits.length === 0);
     for (const { row, title, detail, value } of hits) {
       const item = document.createElement('li');
@@ -276,6 +271,9 @@ const manufacturers = Array.from(new Set(categories.flatMap(c => c.makes))).sort
   };
   input?.addEventListener('input', run);
   const make = new URLSearchParams(location.search).get('make');
-  if (input && make && data.some(r => r.makes.includes(make))) input.value = make;
+  if (input && make) {
+    const parsed = lookup(make);
+    if (parsed.maker && !parsed.part) input.value = parsed.maker;
+  }
   run();
 </script>
