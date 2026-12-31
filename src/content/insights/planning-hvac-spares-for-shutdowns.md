@@ -8,13 +8,13 @@ minutes: 2
 
 Start with the work orders for this shutdown. Last year's list may include a unit that has since been replaced, or miss a change to a filter bank. Check each tag against the current equipment register before combining quantities.
 
-[Open the shutdown RFQ form](/request-a-quote/?category=mixed) to download a blank CSV or attach your own spreadsheet.
+Download a parts list for [mine switchroom cooling](/industries/mining-minerals/#parts-guide) or [analyser shelter HVAC](/industries/lng-gas-processing/#parts-guide). Each CSV includes three typical parts and a checklist for identifying them. For other equipment, [get a blank RFQ template](/request-a-quote/?category=mixed).
 
 ## Build the list by equipment tag
 
 Use one line for each combination of equipment tag and part number. Record the maker, full model suffix, quantity, unit of measure and required site date. Put the work order reference in Notes so the receiving team can match each line to the job.
 
-For example, a [mine switchroom](/industries/mining-minerals/#parts-guide) has two cooling units. Each takes four intake filters and the work order covers one change per unit. A fan motor may also be needed after inspection.
+For example, a mine switchroom has two cooling units. Each takes four intake filters and the work order covers one change per unit. A fan motor may also be needed after inspection.
 
 - **Unit A, planned.** Four [intake filters](/products/filters-air-quality/). Record the actual frame dimensions and grade.
 - **Unit B, planned.** Four filters. Check the label on Unit B before using Unit A’s part number.

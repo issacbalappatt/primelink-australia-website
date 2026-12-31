@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spareQuote, quoteCsv } from '../src/data/spares-quote.ts';
+import { guides } from '../src/data/parts-guides.ts';
+import { spareQuote, quoteCsv, shutdownCsv } from '../src/data/spares-quote.ts';
 
 const parts = Array.from({ length: 51 }, (_, n) => ({ part: 'Filter ' + n, keep: n + 1 }));
 
@@ -37,3 +38,19 @@ test('disclose zero stock exclusions or one of each when all are zero', () => {
   assert.equal(spareQuote([zero]).priceOneEach, true);
   assert.deepEqual(spareQuote([zero]).lines, [{ part: 'Motor', quantity: 1 }]);
 });
+
+for (const slug of ['mining-minerals', 'lng-gas-processing']) {
+  test(slug + ' shutdown list matches the guide and leaves buyer inputs blank', () => {
+    const guide = guides[slug];
+    const [header, ...rows] = shutdownCsv(guide).split('\r\n');
+    assert.equal(rows.length, 3);
+    const columns = header.slice(2, -1).split('","');
+    for (const name of ['Equipment tag', 'Quantity', 'Planned or contingency', 'Required on site YYYY-MM-DD', 'Alternatives permitted']) {
+      assert.ok(columns.includes(name));
+    }
+    guide.lines.forEach(({ part, details }, i) => {
+      assert.equal(rows[i], '"' + guide.context + ' / ' + part + '",' +
+        '"",'.repeat(columns.length - 2) + '"' + details.replaceAll('"', '""') + '"');
+    });
+  });
+}

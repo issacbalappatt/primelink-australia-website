@@ -33,3 +33,25 @@ export function quoteCsv(items: Spare[]) {
   const { lines } = spareQuote(items);
   return sparesCsv([['Part', 'Quantity'], ...lines.map(({ part, quantity }) => [part, quantity])]);
 }
+
+// Use the same descriptions as the online quote. Quantities and site decisions belong to the buyer.
+export function shutdownCsv(guide: { context: string; lines: { part: string; details: string }[] }) {
+  const rows = guide.lines.map(line => ({
+    'Description': guide.context + ' / ' + line.part,
+    'Equipment tag': '',
+    'Equipment model': '',
+    'Manufacturer': '',
+    'Part number': '',
+    'Quantity': '',
+    'Unit': '',
+    'Planned or contingency': '',
+    'Work order': '',
+    'Required on site YYYY-MM-DD': '',
+    'Delivery postcode and country': '',
+    'Alternatives permitted': '',
+    'Certificates or documents required': '',
+    'Notes': '',
+    'Identification checklist': line.details,
+  }));
+  return sparesCsv([Object.keys(rows[0]), ...rows.map(row => Object.values(row))]);
+}

@@ -6,6 +6,7 @@ import FamilyRows from '../../components/FamilyRows.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { industries, type Industry } from '../../data/industries';
 import { guides } from '../../data/parts-guides';
+import { shutdownCsv } from '../../data/spares-quote';
 import { sendLines } from '../../data/send-lists';
 import { getCategory } from '../../data/products';
 import { midSentence } from '../../utils/text';
@@ -152,8 +153,14 @@ shutdown?.lines.forEach(({ part }) => list.append('line', shutdown.context + ' /
         </dl>
         {shutdown && (
           <div class="mt-6">
-            <a class="btn btn-primary" href={`/request-a-quote/?${list}`}>Start a quote with all three parts</a>
-            <p class="mt-3 max-w-3xl text-steel">Each row starts at one. Remove any parts you don’t need, set the quantities and add the equipment tags and required date in Notes.</p>
+            <a class="btn btn-primary max-w-full whitespace-normal" href={`/request-a-quote/?${list}`}>Start a quote with all three parts</a>
+            <p class="mt-3 max-w-3xl text-steel">Each row starts at one. Remove any parts you don’t need, set the quantities and add equipment tags in Notes. Use the Required by field for the site date.</p>
+            <a
+              class="link mt-4 inline-flex min-h-11 items-center"
+              download={`PrimeLink-${shutdown.context.toLowerCase().replaceAll(' ', '-')}-RFQ.csv`}
+              href={`data:text/csv;charset=utf-8,${encodeURIComponent(shutdownCsv(shutdown))}`}
+            >Download the {shutdown.context.toLowerCase()} parts list (CSV)</a>
+            <p class="mt-1 max-w-3xl text-steel">The spreadsheet includes the three parts above and what to check for each. Delete unused rows and use a separate row for each equipment tag. Enter quantities and mark which parts are only needed after inspection.</p>
           </div>
         )}
         {i.slug === 'offshore-platforms' && (
