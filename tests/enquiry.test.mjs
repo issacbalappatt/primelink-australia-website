@@ -147,3 +147,49 @@ test('discontinued RFQ keeps the sourcing restriction separate from the part cod
     assert.ok(text.includes('CTRL-01/B | Analyser shelter / HVAC controller'));
   } finally { globalThis.fetch = realFetch; }
 });
+
+test('nameplate RFQ preserves the maker and quantity even without a readable part code', async () => {
+  const fd = form({ form: 'Request for quote', company: 'Test Company', country: 'Australia',
+    'line_part[]': '', 'line_maker[]': 'Danfoss', 'line_desc[]': '', 'line_qty[]': '4' });
+  const sent = [];
+  globalThis.fetch = async (_url, options) => {
+    sent.push(JSON.parse(options.body));
+    return Response.json({ id: 'photo-test' });
+  };
+  try {
+    assert.equal((await run(fd)).status, 400);
+    fd.append('attachments', new File(['label'], 'label.jpg', { type: 'image/jpeg' }));
+    assert.equal((await run(fd)).status, 200);
+    assert.match(sent[0].text, /1\. Maker: Danfoss .*Qty: 4/);
+    assert.equal(sent[0].attachments[0].filename, 'label.jpg');
+    fd.set('line_maker[]', '');
+    assert.equal((await run(fd)).status, 200);
+    assert.match(sent[1].text, /1\. .*Qty: 4/);
+    fd.set('line_qty[]', '1');
+    assert.equal((await run(fd)).status, 200);
+    assert.doesNotMatch(sent[2].text, /Qty:/);
+    fd.set('line_maker[]', 'Danfoss');
+    fd.set('line_qty[]', '0');
+    assert.equal((await run(fd)).status, 400);
+    assert.equal(sent.length, 3);
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test('mixed RFQ retains partial rows without assigning their details to other parts', async () => {
+  const fd = form({ form: 'Request for quote', company: 'Test Company', country: 'Australia', category: 'mixed' });
+  for (const [code, maker, desc, qty] of [['A-1', 'A', 'Filter', '2'], ['', 'B', '', '7'], ['C-3', '', 'Coil', '3']]) {
+    fd.append('line_part[]', code);
+    fd.append('line_maker[]', maker);
+    fd.append('line_desc[]', desc);
+    fd.append('line_qty[]', qty);
+  }
+  let text;
+  globalThis.fetch = async (_url, options) => {
+    text = JSON.parse(options.body).text;
+    return Response.json({ id: 'mixed-test' });
+  };
+  try {
+    assert.equal((await run(fd)).status, 200);
+    assert.match(text, /1\. A-1 \| A \| Filter \| Qty: 2\n2\. Maker: B .*Qty: 7\n3\. C-3 \| Coil \| Qty: 3/);
+  } finally { globalThis.fetch = realFetch; }
+});

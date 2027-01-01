@@ -78,6 +78,9 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
                 </button>
               </div>
             </div>
+            <p id="part-hint" class="mt-3 text-steel" hidden>
+              Missing a part number? Add a description or <a href="#quote-attachments" class="link">attach a label photo or parts list</a>. For multiple photos, match each filename to a line in Notes.
+            </p>
             <button id="add-line" type="button" class="btn btn-outline mt-4 disabled:opacity-50">
               <Icon name="tabler:plus" class="size-5" aria-hidden="true" />Add another part
             </button>
@@ -213,8 +216,19 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
     for (const file of files) transfer.items.add(file);
     picker.files = transfer.files;
   };
+  const lines = document.getElementById('lines')!;
+  const partHint = document.getElementById('part-hint')!;
+  const updatePartHint = () => {
+    partHint.hidden = selected.length > 0 || !Array.from(lines.querySelectorAll('[data-line]')).some(row => {
+      const field = (name: string) => row.querySelector<HTMLInputElement>(`[name="line_${name}[]"]`)!.value.trim();
+      return !field('part') && !field('desc') && Boolean(field('maker') || Number(field('qty')) > 1);
+    });
+  };
+  lines.addEventListener('input', updatePartHint);
+
   const renderFiles = () => {
     selected = Array.from(picker.files ?? []);
+    updatePartHint();
     review.hidden = selected.length === 0;
     clearFiles.hidden = canCombine;
     const total = selected.reduce((sum, file) => sum + file.size, 0);
@@ -273,7 +287,6 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
   });
   renderFiles();
 
-  const lines = document.getElementById('lines')!;
   const addBtn = form.querySelector<HTMLButtonElement>('#add-line')!;
   const lineLimit = form.querySelector<HTMLElement>('#line-limit')!;
   const maxRows = 50; // Matches the enquiry endpoint.
@@ -281,6 +294,7 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
 
   const refresh = () => {
     const rows = lines.querySelectorAll<HTMLElement>('[data-line]');
+    updatePartHint();
     addBtn.disabled = rows.length >= maxRows;
     lineLimit.hidden = !addBtn.disabled;
     rows.forEach((r, i) => {

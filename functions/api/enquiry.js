@@ -56,7 +56,10 @@ export async function onRequest({ request, env }) {
       if (entry.length > 12000) return fail('A field is too long. Please attach your detailed parts list instead.');
     }
   }
-  if (fieldCount > 300 || totalText > 60000 || parts.length > 50) return fail('Please attach a spares list for requests with more than 50 lines.');
+  const makers = fd.getAll('line_maker[]');
+  const quantities = fd.getAll('line_qty[]');
+  const rowCount = Math.max(parts.length, descriptions.length, makers.length, quantities.length);
+  if (fieldCount > 300 || totalText > 60000 || rowCount > 50) return fail('Please attach a spares list for requests with more than 50 lines.');
 
   const files = fd.getAll('attachments').filter((v) => typeof v !== 'string' && v.size > 0);
   if (files.length > 5 || files.reduce((sum, file) => sum + file.size, 0) > MAX_BYTES) return fail('Attach up to 5 files, 10 MB combined.', 413);
@@ -79,15 +82,21 @@ export async function onRequest({ request, env }) {
     topic: 'Topic', message: 'Message', category: 'Product family', ex_rating: 'Hazardous-area rating',
     required_by: 'Required by', delivery_point: 'Delivery point', notes: 'Notes' };
   const lines = [kind, '', ...Object.entries(labels).flatMap(([key, label]) => value(key) ? [label + ': ' + value(key)] : [])];
-  const makers = fd.getAll('line_maker[]');
-  const quantities = fd.getAll('line_qty[]');
   if (isQuote) {
     lines.push('', 'Parts:');
-    for (let i = 0; i < Math.max(parts.length, descriptions.length); i++) {
-      if (!String(parts[i] || '').trim() && !String(descriptions[i] || '').trim()) continue;
+    for (let i = 0; i < rowCount; i++) {
+      const code = String(parts[i] || '').trim();
+      const maker = String(makers[i] || '').trim();
+      const description = String(descriptions[i] || '').trim();
       const qty = String(quantities[i] || '1');
+      // A photo can identify a part. Ignore only untouched rows, including the default quantity.
+      if (!code && !description && !maker && qty === '1') continue;
       if (!/^[1-9]\d{0,5}$/.test(qty)) return fail('Please enter a valid quantity for each part.');
-      lines.push((i + 1) + '. ' + [parts[i], makers[i], descriptions[i]].filter(Boolean).join(' | ') + ' | Qty: ' + qty);
+      const details = code || description
+        ? [code, maker, description]
+        : [maker && 'Maker: ' + maker, 'Part number and description not supplied'];
+      const note = !code && !description && qty === '1' ? ' (form default, confirm quantity)' : '';
+      lines.push((i + 1) + '. ' + details.filter(Boolean).join(' | ') + ' | Qty: ' + qty + note);
     }
     lines.push('', 'Documents: ' + fd.getAll('documents').join(', '));
   }
