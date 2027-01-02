@@ -67,9 +67,10 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
             <datalist id="quote-makers">
               {makers.map(name => <option value={name} />)}
             </datalist>
-            <div id="lines" class="mt-6 grid gap-4">
+            <p id="paste-help" class="t-small mt-6 text-steel">Paste spreadsheet rows into a blank Part number field. Copy codes and quantities in adjacent columns without headings. Codes alone start at one each.</p>
+            <div id="lines" class="mt-3 grid gap-4">
               <div class="line grid gap-3 rounded-[var(--radius-card)] border border-line p-4 md:grid-cols-[1.2fr_1fr_1.6fr_5rem_auto] md:items-end md:border-0 md:p-0" data-line>
-                <label class="field"><span>Part number</span><input name="line_part[]" class="input" autocomplete="off" /></label>
+                <label class="field"><span>Part number</span><input name="line_part[]" aria-describedby="paste-help" class="input" autocomplete="off" /></label>
                 <label class="field"><span>Maker</span><input name="line_maker[]" list="quote-makers" class="input" autocomplete="off" /></label>
                 <label class="field"><span>Description</span><input name="line_desc[]" class="input" autocomplete="off" /></label>
                 <label class="field"><span>Qty</span><input name="line_qty[]" type="number" min="1" value="1" class="input" /></label>
@@ -78,6 +79,7 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
                 </button>
               </div>
             </div>
+            <p id="paste-status" role="status" class="t-small text-ink empty:hidden"></p>
             <p id="part-hint" class="mt-3 text-steel" hidden>
               Missing a part number? Add a description or <a href="#quote-attachments" class="link">attach a label photo or parts list</a>. For multiple photos, match each filename to a line in Notes.
             </p>
@@ -182,6 +184,7 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
 
 <script>
   import { quotePart } from '../utils/quote-part';
+  import { pastedParts } from '../utils/pasted-parts';
   import { initForm } from '../scripts/forms';
 
   const form = document.getElementById('rfq-form') as HTMLFormElement;
@@ -305,17 +308,58 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
     });
   };
 
-  addBtn.addEventListener('click', () => {
+  const blankRow = () => {
     const row = template.cloneNode(true) as HTMLElement;
     row.querySelectorAll('input').forEach((inp) => (inp.value = inp.type === 'number' ? '1' : ''));
+    return row;
+  };
+  addBtn.addEventListener('click', () => {
+    const row = blankRow();
     lines.appendChild(row);
     refresh();
     row.querySelector('input')?.focus();
+  });
+  const pasteStatus = document.getElementById('paste-status')!;
+  lines.addEventListener('input', () => { pasteStatus.textContent = ''; });
+  lines.addEventListener('paste', (event) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || input.name !== 'line_part[]') return;
+    const text = event.clipboardData?.getData('text/plain') ?? '';
+    if (!text.includes('\t') && !/[\r\n]/.test(text.trimEnd())) return;
+    event.preventDefault();
+    const row = input.closest<HTMLElement>('[data-line]')!;
+    row.before(pasteStatus);
+    const occupied = Array.from(row.querySelectorAll('input')).some(field =>
+      field.type === 'number' ? field.value !== '1' : field.value !== '');
+    if (occupied) {
+      pasteStatus.textContent = 'Nothing changed. Choose Add another part and paste into the new blank row.';
+      return;
+    }
+    const result = pastedParts(text, maxRows - lines.querySelectorAll('[data-line]').length + 1);
+    if (!result.rows) {
+      pasteStatus.textContent = 'Nothing changed. ' + result.error;
+      return;
+    }
+    let current = row;
+    for (const [index, item] of result.rows.entries()) {
+      if (index) {
+        const next = blankRow();
+        current.after(next);
+        current = next;
+      }
+      current.querySelector<HTMLInputElement>('[name="line_part[]"]')!.value = item.code;
+      current.querySelector<HTMLInputElement>('[name="line_qty[]"]')!.value = item.qty;
+    }
+    refresh();
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    pasteStatus.textContent = result.rows.length + (result.rows.length === 1 ? ' row added.' : ' rows added.') +
+      (result.withQty ? ' Check the codes and quantities.' : ' Each quantity starts at one. Check before sending.');
   });
   lines.addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement).closest('.remove-line');
     if (!btn) return;
     btn.closest('[data-line]')?.remove();
+    lines.dispatchEvent(new Event('input', { bubbles: true }));
     refresh();
   });
 
@@ -336,8 +380,7 @@ const docs = ['Certificate of conformity', 'IECEx or ATEX certificate', 'Test re
   params.getAll('line').slice(0, maxRows).forEach((name, i) => {
     let row = template;
     if (i > 0 || part) {
-      row = template.cloneNode(true) as HTMLElement;
-      row.querySelectorAll('input').forEach((inp) => (inp.value = inp.type === 'number' ? '1' : ''));
+      row = blankRow();
       lines.appendChild(row);
     }
     row.querySelector<HTMLInputElement>('[name="line_desc[]"]')!.value = name.slice(0, 200);
